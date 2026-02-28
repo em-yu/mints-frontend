@@ -1,5 +1,5 @@
 
-import { machineState } from "./MachineState.svelte";
+import { programState } from "./ProgramState.svelte.js";
 
 const websocket = new WebSocket("ws://localhost:8001/");
 
@@ -27,19 +27,29 @@ websocket.onclose = () => {
 
 function processResponse(d) {
 
-  console.log("received ");
-  console.log(d);
+  // console.log("received ");
+  // console.log(d);
 
-  if ("X" in d && "Y" in d && "Z" in d) {
-    machineState.x = d["X"];
-    machineState.y = d["Y"];
-    machineState.z = d["Z"];
+  if ("machine" in d) {
+    if ("x" in d.machine)
+      programState.machine.x = d.machine["x"];
+    if ("y" in d.machine)
+      programState.machine.y = d.machine["y"];
+    if ("z" in d.machine)
+      programState.machine.z = d.machine["z"];
+  }
+
+  if ("program" in d) {
+    if ("status" in d.program)
+      programState.program.status = d.program["status"]
+    if ("data" in d.program)
+      programState.program.data = d.program["data"]
   }
 
 }
 
 websocket.addEventListener("message", ({ data }) => {
-    console.log(data);
+    // console.log(data);
     const d = JSON.parse(data);
     processResponse(d);
 });

@@ -4,6 +4,7 @@
     import Button from "./ui-components/Button.svelte";
     import VectorInput from "./ui-components/VectorInput.svelte";
     import Viewer from "./Viewer.svelte";
+    import ToggleSelect from "./ui-components/ToggleSelect.svelte";
 
     function sendToSocket(event) {
         send({
@@ -14,7 +15,7 @@
     function addNewPathPoint(x, y, z) {
         console.log(`${x}, ${y}, ${z}`);
         send({
-            "event": "SEND",
+            "event": "SET",
             "input_data": { "path_pt": [x, y, z] }
         })
     }
@@ -34,7 +35,59 @@
         return s;
     }
 
-    let inputValues = {'x': 0, 'y': 0, 'z': 0};
+    let activeProgram = $state("Planned path");
+
+    let inputValues = $state({'x': 0, 'y': 0, 'z': 0});
+
+    let vector = [0, 0];
+
+    function handleKeydown(e) {
+        console.log(e);
+        if (activeProgram == "Jog") {
+            // let vector = [0, 0];
+            if (e.key == 'd') vector[0] = 1;
+            if (e.key == 'a') vector[0] = -1;
+            if (e.key == 's') vector[1] = -1;
+            if (e.key == 'w') vector[1] = 1;
+        }
+    }
+
+    function handleKeyUp(e) {
+        console.log(e);
+        if (activeProgram == "Jog") {
+            // let vector = [0, 0];
+            if (e.key == 'd') vector[0] = 0;
+            if (e.key == 'a') vector[0] = 0;
+            if (e.key == 's') vector[1] = 0;
+            if (e.key == 'w') vector[1] = 0;
+        }
+    }
+
+    function jogLoop() {
+        send({
+            "event": "SET",
+            "input_data": { "direction": vector }
+        })
+
+        if (activeProgram == "Jog") {
+            requestAnimationFrame(jogLoop);
+        }
+        // Stop jog loop if we're not in this program anymore
+    }
+
+
+    $effect(() => {
+        // When the active program is changed, send that info to backend
+        send({
+            "event": "SWITCH_PROGRAM",
+            "input_data": activeProgram
+        });
+
+        if (activeProgram == "Jog") {
+            // Start the job loop
+            jogLoop();
+        }
+    })
     
 </script>
 
@@ -42,6 +95,7 @@
 
 main {
     background-color: rgb(17, 17, 17);
+    color: white;
     height: 100%;
     width: 100%;
     overflow: hidden;
@@ -53,7 +107,8 @@ main {
     display: flex;
     flex-direction: column;
     gap: 5px;
-    color: white;
+    color: inherit;
+    background-color: inherit;
     padding: 20px;
     min-width: 300px;
 }
@@ -84,7 +139,13 @@ main {
             {/each}
         </div>
 
+        <h2>Programs</h2>
+        <!-- <div> -->
+            <ToggleSelect options={["Jog", "Planned path"]} bind:value={activeProgram}/>
+        <!-- </div> -->
+
         <h2>Program commands</h2>
+        {#if activeProgram == "Planned path"}
         <div class="program-controls">
             <!-- Add pt to path: TODO: X, Y, Z inputs + button -->
             <VectorInput values={inputValues} update={() => console.log(inputValues)}/>
@@ -94,6 +155,13 @@ main {
         </div>
 
         <!-- <h2>Program</h2> -->
+
+        {:else if activeProgram == "Jog"}
+            <div>Jog: use keyboard WASD to move machine in XY</div>
+            <Button onclick={() => addNewPathPoint(inputValues['x'], inputValues['y'], inputValues['z'])}>
+                add point
+            </Button>
+        {/if}
         <div class="program-controls">
             <Button onclick={() => sendToSocket("START_PROGRAM")}>
                 start
@@ -110,3 +178,6 @@ main {
         <Viewer/>
     <!-- </div> -->
 </main>
+
+
+<svelte:window onkeydown={handleKeydown} onkeyup={handleKeyUp} />

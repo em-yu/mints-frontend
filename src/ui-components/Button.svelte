@@ -8,7 +8,7 @@
 
 	button {
 		color: inherit;
-		background: transparent;
+		background: inherit;
 		font-size: inherit;
 		display: flex;
 		align-items: center;
@@ -20,12 +20,12 @@
 	}
 
 	button:hover {
-		background: rgba(255, 255, 255, 0.1);
+		background: rgb(68, 68, 68);
 		transition: background-color 0.5s;
 	}
 
 	button:active {
-		background: rgba(255, 255, 255, 0.2);
+		background: rgb(68, 68, 68);
 		transition: background-color 0.2s;
 	}
 	button:disabled {

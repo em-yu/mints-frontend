@@ -39,7 +39,7 @@
 
     let inputValues = $state({'x': 0, 'y': 0, 'z': 0});
 
-    let vector = [0, 0];
+    let vector = [0, 0, 0];
 
     function handleKeydown(e) {
         console.log(e);
@@ -49,6 +49,9 @@
             if (e.key == 'a') vector[0] = -1;
             if (e.key == 's') vector[1] = -1;
             if (e.key == 'w') vector[1] = 1;
+            if (e.key == 'w') vector[1] = 1;
+            if (e.key == 'ArrowUp') vector[2] = 1;
+            if (e.key == 'ArrowDown') vector[2] = -1;
         }
     }
 
@@ -60,6 +63,8 @@
             if (e.key == 'a') vector[0] = 0;
             if (e.key == 's') vector[1] = 0;
             if (e.key == 'w') vector[1] = 0;
+            if (e.key == 'ArrowUp') vector[2] = 0;
+            if (e.key == 'ArrowDown') vector[2] = 0;
         }
     }
 
@@ -158,9 +163,9 @@ main {
 
         {:else if activeProgram == "Jog"}
             <div>Jog: use keyboard WASD to move machine in XY</div>
-            <Button onclick={() => addNewPathPoint(inputValues['x'], inputValues['y'], inputValues['z'])}>
+            <!-- <Button onclick={() => addNewPathPoint(inputValues['x'], inputValues['y'], inputValues['z'])}>
                 add point
-            </Button>
+            </Button> -->
         {/if}
         <div class="program-controls">
             <Button onclick={() => sendToSocket("START_PROGRAM")}>

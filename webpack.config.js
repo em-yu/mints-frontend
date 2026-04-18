@@ -50,6 +50,13 @@ module.exports = {
 				  'raw-loader',
 				  'glslify-loader'
 				]
+			},
+			{
+				test: /\.svg$/,
+				exclude: /node_modules/,
+				use: [
+				  'raw-loader'
+				]
 			}
 		]
 	},

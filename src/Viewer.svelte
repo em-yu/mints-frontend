@@ -9,12 +9,12 @@
     import { onMount } from 'svelte';
 
     import { programState } from './ProgramState.svelte';
+    import { initScene, resizeCanvas, updateEndEffectorPos } from './threeScene.js';
 
     // import fragmentShader from './shaders/fragment.glsl';
     // import vertexShader from './shaders/vertex.glsl';
 
     let backgroundColor = "rgb(17, 17, 17)";
-    // let contrastColor = "rgb(255, 255, 255)";
 
 
     let canvasDOM;
@@ -23,8 +23,8 @@
     let viewportWidth = $state(0);
     let viewportHeight = $state(0);
 
-    let renderer, scene, camera;
-    let endEffectorGeometry;
+    // let renderer, scene, camera;
+    // let endEffectorGeometry;
     // let geometry, material;
 
     // $: viewportWidth, viewportHeight, dimensionsNeedUpdate = true;
@@ -32,10 +32,10 @@
     let dimensionsNeedUpdate = true;
 
     onMount(() => {
-        renderer = new THREE.WebGLRenderer({
-            canvas: canvasDOM,
-            antialias: true
-        });
+        // renderer = new THREE.WebGLRenderer({
+        //     canvas: canvasDOM,
+        //     antialias: true
+        // });
 
         // Capture
         CanvasCapture.init(
@@ -44,56 +44,54 @@
 
         CanvasCapture.bindKeyToPNGSnapshot('o', {dpi: 300, name: "viewer_3d"}); 
 
-        renderer.setClearColor(new THREE.Color( backgroundColor ));
+        initScene(canvasDOM);
+
+        // renderer.setClearColor(new THREE.Color( backgroundColor ));
 
 
-        scene = new THREE.Scene();
+        // scene = new THREE.Scene();
 
-        camera = new THREE.PerspectiveCamera( 25, canvasDOM.clientWidth / canvasDOM.clientWidth, 0.1, 1000 );
-        // camera = new THREE.OrthographicCamera();
-        camera.position.set(50, 50, 30);
-        camera.up.set(0, 0, 1);
-        camera.lookAt(0, 0, 0);
-        // camera.updateMatrix();
-        let controls = new OrbitControls( camera, renderer.domElement );
-        controls.update();
+        // camera = new THREE.PerspectiveCamera( 25, canvasDOM.clientWidth / canvasDOM.clientWidth, 0.1, 1000 );
+        // // camera = new THREE.OrthographicCamera();
+        // camera.position.set(50, 50, 30);
+        // camera.up.set(0, 0, 1);
+        // camera.lookAt(0, 0, 0);
+        // // camera.updateMatrix();
+        // let controls = new OrbitControls( camera, renderer.domElement );
+        // controls.update();
 
-        let radius = 0.5;
-        let geometry = new THREE.SphereGeometry( radius, 10, 10 );
+        // let radius = 0.5;
+        // let geometry = new THREE.SphereGeometry( radius, 10, 10 );
 
-        const material = new THREE.MeshBasicMaterial({color: 0x44aa88});
-        endEffectorGeometry = new THREE.Mesh( geometry, material );
-        scene.add( endEffectorGeometry );
+        // const material = new THREE.MeshBasicMaterial({color: 0x44aa88});
+        // endEffectorGeometry = new THREE.Mesh( geometry, material );
+        // scene.add( endEffectorGeometry );
 
-        const size = 100;
-        const divisions = 10;
-        const gridHelper = new THREE.GridHelper( size, divisions );
-        gridHelper.rotateX(Math.PI/2);
-        scene.add( gridHelper );
+        // const size = 100;
+        // const divisions = 10;
+        // const gridHelper = new THREE.GridHelper( size, divisions );
+        // gridHelper.rotateX(Math.PI/2);
+        // scene.add( gridHelper );
 
-        // renderer.render(scene, camera);
+        // // renderer.render(scene, camera);
 
-        renderer.setAnimationLoop( animate );
+        // renderer.setAnimationLoop( animate );
 
     });
 
     $effect(() => {
         resizeCanvasToDisplaySize();
         
-        if (endEffectorGeometry != undefined) {
-            endEffectorGeometry.position.set(programState.machine.x, programState.machine.y, programState.machine.z);
-
-            // console.log(endEffectorGeometry.position);
-        }
+        updateEndEffectorPos(programState.machine.x, programState.machine.y, programState.machine.z);
 
     });
 
-    function animate() {
-        // console.log("draw scene");
-        renderer.render( scene, camera );
+    // function animate() {
+    //     // console.log("draw scene");
+    //     renderer.render( scene, camera );
 
-        CanvasCapture.checkHotkeys();
-    }
+    //     CanvasCapture.checkHotkeys();
+    // }
 
 
     function resizeCanvasToDisplaySize() {
@@ -103,12 +101,10 @@
 
         // console.log("resizing");
 
-        if (!canvasDOM || !canvasContainerDOM || !renderer)
+        if (!canvasDOM || !canvasContainerDOM)
             return;
 
-        renderer.setSize(parentWidth, parentHeight);
-        camera.aspect = parentWidth / parentHeight;
-        camera.updateProjectionMatrix();
+        resizeCanvas(parentWidth, parentHeight)
 
     }
 

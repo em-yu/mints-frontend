@@ -6,93 +6,56 @@
     import Viewer from "./Viewer.svelte";
     import ToggleSelect from "./ui-components/ToggleSelect.svelte";
 
+    import PathMakingProgram from "./PathMakingProgram.svelte";
+    import PathPlayingProgram from "./PathPlayingProgram.svelte";
+
+
+    let programs = [
+        { name: "Record Dip Path", component: PathMakingProgram, props: {saveKey: "DIP_PATH", ctrlProgram: "Jog"} },
+        { name: "Play SVG", component: PathPlayingProgram, props: {playKey: "MAIN_DRAWING", ctrlProgram: "Execute"} },
+        { name: "Play Dip Path", component: PathPlayingProgram, props: {playKey: "DIP_PATH", ctrlProgram: "Execute"} },
+    ]
+
+    let activeProgram = $state(programs[0]);
+
+    // temporary: load debug SVG
+
+    // import { SVG } from '@svgdotjs/svg.js'
+    // import svgDrawing from "./input/drawing_1.svg";
+    // console.log(svgDrawing);
+    // const svgPts = SVG().svg(svgDrawing);
+    // console.log(svgPts.find("path"));
+
+    // svgPts.find("path").forEach((path) => console.log(path.array()));
+
+
+
     function sendToSocket(event) {
         send({
             "event": event
         })
     }
 
-    function addNewPathPoint(x, y, z) {
-        console.log(`${x}, ${y}, ${z}`);
-        send({
-            "event": "SET",
-            "input_data": { "path_pt": [x, y, z] }
-        })
-    }
-
-    function formatArray(arr) {
-        let s = "["
-        for (let i = 0; i < arr.length; i++) {
-            if (Array.isArray(arr[i])) {
-                s += formatArray(arr[i]);
-                s += i < arr.length - 1 ? ",<br/> " : "]";
-            }
-            else {
-                s += arr[i].toFixed(3);
-                s += i < arr.length - 1 ? ", " : "]";
-            }
-        }
-        return s;
-    }
-
-    let activeProgram = $state("Planned path");
-
-    let inputValues = $state({'x': 0, 'y': 0, 'z': 0});
-
-    let vector = [0, 0, 0];
-
-    function handleKeydown(e) {
-        console.log(e);
-        if (activeProgram == "Jog") {
-            // let vector = [0, 0];
-            if (e.key == 'd') vector[0] = 1;
-            if (e.key == 'a') vector[0] = -1;
-            if (e.key == 's') vector[1] = -1;
-            if (e.key == 'w') vector[1] = 1;
-            if (e.key == 'w') vector[1] = 1;
-            if (e.key == 'ArrowUp') vector[2] = 1;
-            if (e.key == 'ArrowDown') vector[2] = -1;
-        }
-    }
-
-    function handleKeyUp(e) {
-        console.log(e);
-        if (activeProgram == "Jog") {
-            // let vector = [0, 0];
-            if (e.key == 'd') vector[0] = 0;
-            if (e.key == 'a') vector[0] = 0;
-            if (e.key == 's') vector[1] = 0;
-            if (e.key == 'w') vector[1] = 0;
-            if (e.key == 'ArrowUp') vector[2] = 0;
-            if (e.key == 'ArrowDown') vector[2] = 0;
-        }
-    }
-
-    function jogLoop() {
-        send({
-            "event": "SET",
-            "input_data": { "direction": vector }
-        })
-
-        if (activeProgram == "Jog") {
-            requestAnimationFrame(jogLoop);
-        }
-        // Stop jog loop if we're not in this program anymore
-    }
+    // function addNewPathPoint(x, y, z) {
+    //     console.log(`${x}, ${y}, ${z}`);
+    //     send({
+    //         "event": "SET",
+    //         "input_data": { "path_pt": [x, y, z] }
+    //     })
+    // }
 
 
-    $effect(() => {
-        // When the active program is changed, send that info to backend
-        send({
-            "event": "SWITCH_PROGRAM",
-            "input_data": activeProgram
-        });
+    // let inputValues = $state({'x': 0, 'y': 0, 'z': 0});
 
-        if (activeProgram == "Jog") {
-            // Start the job loop
-            jogLoop();
-        }
-    })
+
+    // $effect(() => {
+    //     // When the active program is changed, send that info to backend
+    //     send({
+    //         "event": "SWITCH_PROGRAM",
+    //         "input_data": activeProgram.ctrlProgram
+    //     });
+
+    // })
     
 </script>
 
@@ -136,37 +99,31 @@ main {
         </div>
 
         <div>
-            program status = {programState.program.status} <br/>
-            program data = <br/>
-            {#each Object.entries(programState.program.data) as [key, value]}
-                {key}: <br/>
-                {@html Array.isArray(value) ? formatArray(value) : value}
-            {/each}
+            program status = {programState.program.status}
         </div>
 
         <h2>Programs</h2>
         <!-- <div> -->
-            <ToggleSelect options={["Jog", "Planned path"]} bind:value={activeProgram}/>
+            <ToggleSelect options={programs.map((p) => { return {"value": p, "label": p.name}})} bind:value={activeProgram}/>
         <!-- </div> -->
 
         <h2>Program commands</h2>
-        {#if activeProgram == "Planned path"}
-        <div class="program-controls">
+        <activeProgram.component {...activeProgram.props} />
+
+        <!-- {#if activeProgram == "Planned path"} -->
+        <!-- <div class="program-controls"> -->
             <!-- Add pt to path: TODO: X, Y, Z inputs + button -->
-            <VectorInput values={inputValues} update={() => console.log(inputValues)}/>
+            <!-- <VectorInput values={inputValues} update={() => console.log(inputValues)}/>
             <Button onclick={() => addNewPathPoint(inputValues['x'], inputValues['y'], inputValues['z'])}>
                 add point
-            </Button>
-        </div>
+            </Button> -->
+        <!-- </div> -->
 
         <!-- <h2>Program</h2> -->
 
-        {:else if activeProgram == "Jog"}
-            <div>Jog: use keyboard WASD to move machine in XY</div>
-            <!-- <Button onclick={() => addNewPathPoint(inputValues['x'], inputValues['y'], inputValues['z'])}>
-                add point
-            </Button> -->
-        {/if}
+        <!-- {:else if activeProgram == "Jog"} -->
+            <!-- <PathMakingProgram saveKey="DIP_PATH"/> -->
+        <!-- {/if} -->
         <div class="program-controls">
             <Button onclick={() => sendToSocket("START_PROGRAM")}>
                 start
@@ -185,4 +142,4 @@ main {
 </main>
 
 
-<svelte:window onkeydown={handleKeydown} onkeyup={handleKeyUp} />
+

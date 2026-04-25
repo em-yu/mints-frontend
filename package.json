@@ -17,6 +17,7 @@
     "file-loader": "^6.2.0",
     "glslify-loader": "^2.0.0",
     "mini-css-extract-plugin": "^2.10.0",
+    "paper": "^0.12.18",
     "raw-loader": "^4.0.2",
     "svelte": "^5.53.5",
     "svelte-loader": "^3.2.4",

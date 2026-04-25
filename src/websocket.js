@@ -1,5 +1,5 @@
 
-import { programState } from "./ProgramState.svelte.js";
+import { programState, setStatus } from "./ProgramState.svelte.js";
 
 const websocket = new WebSocket("ws://localhost:8001/");
 
@@ -41,7 +41,7 @@ function processResponse(d) {
 
   if ("program" in d) {
     if ("status" in d.program)
-      programState.program.status = d.program["status"]
+      setStatus(d.program["status"]);
     if ("data" in d.program)
       programState.program.data = d.program["data"]
   }

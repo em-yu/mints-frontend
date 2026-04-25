@@ -16,11 +16,11 @@
 
 	let { update = () => {}, options = [], value = $bindable(""), disabled = false, toggleKey = undefined } = $props();
 
-	// let selectedIdx = $derived(options.findIndex((el) => {
-	// 	return getValue(el) == value;
-	// }));
+	let selectedIdx = $derived(options.findIndex((el) => {
+		return getValue(el) == value;
+	}));
 
-	let selectedIdx = $state(0);
+	// let selectedIdx = $state(0);
 
 	let togglingDirection = $state(1);
 </script>

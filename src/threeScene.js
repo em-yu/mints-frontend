@@ -138,6 +138,4 @@ export const addSegmentinLine = (pathObject, positionA, positionB, color = 0xFF0
     pathLineGeometry.computeBoundingBox();
 
     pathObject.frustumCulled = false;
-
-    console.log(scene);
 }

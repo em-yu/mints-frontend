@@ -1,6 +1,6 @@
 <script>
     import { send } from "./websocket.js";
-    import { programState } from "./ProgramState.svelte.js";
+    import { programState, registerStatusChangeCallback } from "./ProgramState.svelte.js";
     import Button from "./ui-components/Button.svelte";
     import VectorInput from "./ui-components/VectorInput.svelte";
     import Viewer from "./Viewer.svelte";
@@ -8,54 +8,100 @@
 
     import PathMakingProgram from "./PathMakingProgram.svelte";
     import PathPlayingProgram from "./PathPlayingProgram.svelte";
+    import SVGLoader from "./SVGLoader.svelte";
 
 
-    let programs = [
-        { name: "Record Dip Path", component: PathMakingProgram, props: {saveKey: "DIP_PATH", ctrlProgram: "Jog"} },
-        { name: "Play SVG", component: PathPlayingProgram, props: {playKey: "MAIN_DRAWING", ctrlProgram: "Execute"} },
-        { name: "Play Dip Path", component: PathPlayingProgram, props: {playKey: "DIP_PATH", ctrlProgram: "Execute"} },
-    ]
-
-    let activeProgram = $state(programs[0]);
-
-    // temporary: load debug SVG
-
-    // import { SVG } from '@svgdotjs/svg.js'
-    // import svgDrawing from "./input/drawing_1.svg";
-    // console.log(svgDrawing);
-    // const svgPts = SVG().svg(svgDrawing);
-    // console.log(svgPts.find("path"));
-
-    // svgPts.find("path").forEach((path) => console.log(path.array()));
-
-
-
-    function sendToSocket(event) {
-        send({
-            "event": event
-        })
+    let programs = {
+        "load": { 
+            name: "Load SVG", 
+            component: SVGLoader, 
+            display: true, 
+            props: {
+                loadKey: "MAIN_DRAWING", 
+                scale: 0.25, 
+                ctrlProgram: undefined
+            } 
+        },
+        "record_dip": { 
+            name: "Record Dip Path", 
+            component: PathMakingProgram, 
+            display: true, 
+            props: {
+                saveKey: "DIP_PATH", 
+                ctrlProgram: "Jog"
+            } 
+        },
+        "play_main": { 
+            name: "Play SVG", 
+            component: PathPlayingProgram, 
+            display: true, 
+            props: {
+                playKey: "MAIN_DRAWING", 
+                ctrlProgram: "Execute",
+                autoPlayMode: true, 
+                transitions: [
+                    {
+                        "name": "pause",
+                        "eventKey": "FN_PAUSE"
+                    }
+                ]
+            } 
+        },
+        "play_dip": { 
+            name: "Play Dip Path", 
+            component: PathPlayingProgram, 
+            display: true, 
+            props: {
+                playKey: "DIP_PATH", 
+                ctrlProgram: "Execute",
+                autoPlayMode: true, 
+            } 
+        },
+        "pause": { 
+            name: "Pausing", 
+            component: PathPlayingProgram, 
+            display: true, 
+            props: {
+                playKey: "RETRACT_PATH", 
+                relativeMode: true, 
+                autoPlayMode: true, 
+                ctrlProgram: "Execute"
+            } 
+        },
     }
 
-    // function addNewPathPoint(x, y, z) {
-    //     console.log(`${x}, ${y}, ${z}`);
-    //     send({
-    //         "event": "SET",
-    //         "input_data": { "path_pt": [x, y, z] }
-    //     })
-    // }
+    let plugBoard = {
+        "play_main": {
+            "FN_PAUSE": "pause"
+        },
+        "pause": {
+            "EV_FINISHED": "play_dip"
+        },
+        "play_dip": {
+            "EV_FINISHED": "play_main"
+        }
+    }
 
+    let activeProgramKey = $state("load")
+    let activeProgram = $derived(programs[activeProgramKey]);
 
-    // let inputValues = $state({'x': 0, 'y': 0, 'z': 0});
+    function triggerTransition(eventKey) {
+        // TODO: here maybe make sure we save the current program data in store
+        if (activeProgramKey in plugBoard && eventKey in plugBoard[activeProgramKey])
+            activeProgramKey = plugBoard[activeProgramKey][eventKey];
+    }
 
+    const onStatusChange = (status) => {
+        console.log("status changed to:");
+        console.log(status);
 
-    // $effect(() => {
-    //     // When the active program is changed, send that info to backend
-    //     send({
-    //         "event": "SWITCH_PROGRAM",
-    //         "input_data": activeProgram.ctrlProgram
-    //     });
+        if (status == "FINISHED") {
+            triggerTransition("EV_FINISHED");
+        }
+    }
 
-    // })
+    registerStatusChangeCallback(onStatusChange);
+
     
 </script>
 
@@ -81,12 +127,6 @@ main {
     min-width: 300px;
 }
 
-.program-controls {
-    display: flex;
-    flex-direction: row;
-    gap: 10px;
-}
-
 </style>
 
 <main>
@@ -104,37 +144,17 @@ main {
 
         <h2>Programs</h2>
         <!-- <div> -->
-            <ToggleSelect options={programs.map((p) => { return {"value": p, "label": p.name}})} bind:value={activeProgram}/>
+            <ToggleSelect options={Object.entries(programs).filter((o) => o[1].display).map((o) => { return {"value": o[0], "label": o[1].name}})} bind:value={activeProgramKey}/>
         <!-- </div> -->
 
         <h2>Program commands</h2>
-        <activeProgram.component {...activeProgram.props} />
-
-        <!-- {#if activeProgram == "Planned path"} -->
-        <!-- <div class="program-controls"> -->
-            <!-- Add pt to path: TODO: X, Y, Z inputs + button -->
-            <!-- <VectorInput values={inputValues} update={() => console.log(inputValues)}/>
-            <Button onclick={() => addNewPathPoint(inputValues['x'], inputValues['y'], inputValues['z'])}>
-                add point
-            </Button> -->
-        <!-- </div> -->
-
-        <!-- <h2>Program</h2> -->
-
-        <!-- {:else if activeProgram == "Jog"} -->
-            <!-- <PathMakingProgram saveKey="DIP_PATH"/> -->
-        <!-- {/if} -->
-        <div class="program-controls">
-            <Button onclick={() => sendToSocket("START_PROGRAM")}>
-                start
-            </Button>
-            <Button onclick={() => sendToSocket("PAUSE_PROGRAM")}>
-                pause
-            </Button>
-            <Button onclick={() => sendToSocket("RESUME_PROGRAM")}>
-                resume
-            </Button>
+        <div>
+            Key = {activeProgramKey}
         </div>
+        <activeProgram.component {...activeProgram.props} onTransition={triggerTransition}/>
+
+
+
     </div> 
     <!-- <div> -->
         <Viewer/>

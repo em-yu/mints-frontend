@@ -69,7 +69,7 @@
     // -- Transmit real-time user input updates to control loop -- 
     let animFrameReq;
     function jogLoop() {
-        console.log("jog loop");
+        // console.log("jog loop");
         send({
             "event": "SET",
             "input_data": { "direction": vector }
@@ -80,10 +80,15 @@
 
 
     onMount(() => {
+        console.log("PathMaking mount")
         send({
             "event": "SWITCH_PROGRAM",
             "input_data": ctrlProgram
         });
+
+        send({
+            "event": "START_PROGRAM" // start by default
+        })
 
 
         jogLoop();

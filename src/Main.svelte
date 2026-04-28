@@ -1,6 +1,6 @@
 <script>
     import { send } from "./websocket.js";
-    import { programState, registerStatusChangeCallback } from "./ProgramState.svelte.js";
+    import { programState, registerStatusChangeCallback, freezeCurrentProgramState } from "./ProgramState.svelte.js";
     import Button from "./ui-components/Button.svelte";
     import VectorInput from "./ui-components/VectorInput.svelte";
     import Viewer from "./Viewer.svelte";
@@ -39,12 +39,12 @@
                 playKey: "MAIN_DRAWING", 
                 ctrlProgram: "Execute",
                 autoPlayMode: true, 
-                transitions: [
-                    {
-                        "name": "pause",
-                        "eventKey": "FN_PAUSE"
-                    }
-                ]
+                // transitions: [
+                //     {
+                //         "name": "pause",
+                //         "eventKey": "FN_PAUSE"
+                //     }
+                // ]
             } 
         },
         "play_dip": { 
@@ -70,25 +70,44 @@
         },
     }
 
-    let plugBoard = {
-        "play_main": {
-            "FN_PAUSE": "pause"
-        },
+    const eventPlugBoard = {
+       
         "pause": {
-            "EV_FINISHED": "play_dip"
+            "FINISHED": "play_dip"
         },
         "play_dip": {
-            "EV_FINISHED": "play_main"
+            "FINISHED": "play_main"
+        },
+
+    }
+
+    const buttonPlugBoard = {
+        "play_main": {
+            "Dip Brush": "pause"
+        },
+        "load": {
+            "Play Main Drawing": "play_main",
+            "Record Dipping": "record_dip",
+        },
+        "record_dip": {
+            "Play Main Drawing": "play_main"
         }
     }
 
     let activeProgramKey = $state("load")
     let activeProgram = $derived(programs[activeProgramKey]);
 
-    function triggerTransition(eventKey) {
+    function switchProgram(newProgram) {
+        freezeCurrentProgramState(activeProgramKey, programState.program.data);
+        activeProgramKey = newProgram;
+    }
+
+    function triggerEventTransition(eventKey) {
         // TODO: here maybe make sure we save the current program data in store
-        if (activeProgramKey in plugBoard && eventKey in plugBoard[activeProgramKey])
-            activeProgramKey = plugBoard[activeProgramKey][eventKey];
+        if (activeProgramKey in eventPlugBoard && eventKey in eventPlugBoard[activeProgramKey]) {
+            // Save state
+            switchProgram(eventPlugBoard[activeProgramKey][eventKey]);
+        }
     }
 
     const onStatusChange = (status) => {
@@ -96,7 +115,7 @@
         console.log(status);
 
         if (status == "FINISHED") {
-            triggerTransition("EV_FINISHED");
+            triggerEventTransition("FINISHED");
         }
     }
 
@@ -127,6 +146,10 @@ main {
     min-width: 300px;
 }
 
+.active {
+    color: #c54edd;
+}
+
 </style>
 
 <main>
@@ -144,16 +167,27 @@ main {
 
         <h2>Programs</h2>
         <!-- <div> -->
-            <ToggleSelect options={Object.entries(programs).filter((o) => o[1].display).map((o) => { return {"value": o[0], "label": o[1].name}})} bind:value={activeProgramKey}/>
+            <!-- <ToggleSelect options={Object.entries(programs).filter((o) => o[1].display).map((o) => { return {"value": o[0], "label": o[1].name}})} bind:value={activeProgramKey}/> -->
         <!-- </div> -->
+         {#each Object.entries(programs) as [key, value]}
+         <div class:active={key === activeProgramKey}>{value.name}</div>
+         {/each}
 
         <h2>Program commands</h2>
         <div>
             Key = {activeProgramKey}
         </div>
-        <activeProgram.component {...activeProgram.props} onTransition={triggerTransition}/>
+        <activeProgram.component {...activeProgram.props}/>
 
-
+        <!-- TODO: also only put this if there are some BTN_ options -->
+        {#if (activeProgramKey in buttonPlugBoard)}
+        <h2>Switching programs</h2>
+        {#each Object.entries(buttonPlugBoard[activeProgramKey]) as [key, value]}
+            <Button onclick={() => { switchProgram(value); }}>
+            {key}
+            </Button>
+        {/each}
+        {/if}
 
     </div> 
     <!-- <div> -->

@@ -1,6 +1,6 @@
 
 // TODO: don't fully export but use methods to read/write more safely from other scripts
-// also, can we make this not a $state?
+// also, can we make this not a $state? currently we rely on the update mechanism to refresh machine position, but maybe we don't need to?
 export const programState = $state({
     machine: {
         x: 0,
@@ -23,13 +23,31 @@ const perProgramStore = {};
 
 const statusChangeCallbacks = [];
 
+// export const registerProgram = (programKey) => {
+//     perProgramStore[programKey] = {};
+// }
+
+export const freezeCurrentProgramState = (programKey, programStateData) => {
+    perProgramStore[programKey] = programStateData;
+    console.log(perProgramStore);
+}
+
+export const loadPastState = (programKey) => {
+    if (programKey in perProgramStore)
+        return perProgramStore[programKey];
+    else
+        return undefined;
+}
+
 export const registerStatusChangeCallback = (callback) => statusChangeCallbacks.push(callback);
 
 export const setStatus = (newStatus) => {
     // Send event about status change
-    if (newStatus != programState.program.status)
+    if (newStatus != programState.program.status) {
         statusChangeCallbacks.forEach(callback => callback(newStatus));
-    programState.program.status = newStatus;
+        programState.program.status = newStatus;
+    }
+
 }
 
 export const write = (key, value) => {

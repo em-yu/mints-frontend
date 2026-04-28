@@ -6,13 +6,10 @@
     import { initLine, addToScene, deleteFromScene, addSegmentinLine } from "./threeScene.js";
 
     let { 
-            // programKey,
             playKey, 
             ctrlProgram, 
             relativeMode = false, 
             autoPlayMode = false, 
-            onTransition,
-            transitions = []
         } = $props();
 
     let pathObject;
@@ -99,9 +96,10 @@
 
         console.log("sending path");
         // send to control program
+        // TODO: set it up so that we send the correct t value if resuming
         send({
             "event": "SET",
-            "input_data": { "path": pathPts }
+            "input_data": { "path": pathPts, "t": 0 }
         })
     }
 
@@ -117,15 +115,15 @@
 
 </script>
 
-<style>
+<!-- <style>
     .program-controls {
         display: flex;
         flex-direction: row;
         gap: 10px;
     }
-</style>
+</style> -->
 
-<div class="program-controls">
+<!-- <div class="program-controls">
     <Button onclick={startPlay}>
         start
     </Button>
@@ -134,11 +132,4 @@
             {transition.name}
         </Button>
     {/each}
-
-    <!-- <Button onclick={() => sendToSocket("PAUSE_PROGRAM")}>
-        pause
-    </Button>
-    <Button onclick={() => sendToSocket("RESUME_PROGRAM")}>
-        resume
-    </Button> -->
-</div>
+</div> -->

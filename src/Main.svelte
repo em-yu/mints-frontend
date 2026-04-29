@@ -27,7 +27,7 @@
             component: PathMakingProgram, 
             display: true, 
             props: {
-                saveKey: "DIP_PATH", 
+                saveKey: "DIP_PATH_1", 
                 ctrlProgram: "Jog"
             } 
         },
@@ -47,12 +47,22 @@
                 // ]
             } 
         },
-        "play_dip": { 
-            name: "Play Dip Path", 
+        "play_dip_ink": { 
+            name: "Dip in ink", 
             component: PathPlayingProgram, 
             display: true, 
             props: {
-                playKey: "DIP_PATH", 
+                playKey: "DIP_PATH_1", 
+                ctrlProgram: "Execute",
+                autoPlayMode: true, 
+            } 
+        },
+        "play_dip_water": { 
+            name: "Dip in water", 
+            component: PathPlayingProgram, 
+            display: true, 
+            props: {
+                playKey: "DIP_PATH_2", 
                 ctrlProgram: "Execute",
                 autoPlayMode: true, 
             } 
@@ -70,21 +80,18 @@
         },
     }
 
-    const eventPlugBoard = {
+    // const eventPlugBoard = {
        
-        "pause": {
-            "FINISHED": "play_dip"
-        },
-        "play_dip": {
-            "FINISHED": "play_main"
-        },
+    //     "pause": {
+    //         "FINISHED": "play_dip"
+    //     },
+    //     "play_dip": {
+    //         "FINISHED": "play_main"
+    //     },
 
-    }
+    // }
 
     const buttonPlugBoard = {
-        "play_main": {
-            "Dip Brush": "pause"
-        },
         "load": {
             "Play Main Drawing": "play_main",
             "Record Dipping": "record_dip",
@@ -94,28 +101,82 @@
         }
     }
 
+    // Maybe define these interrupt actions independently so that they can be assigned to different programs
+    // (eg if we were to have different kinds of paths we can play)
+    const interruptActions = {
+        "play_main": {
+            "Dip Brush in ink": ["pause", "play_dip_ink"],// "resume"],
+            "Dip Brush in water": ["pause", "play_dip_water"],// "resume"],
+            "Dip Brush in both": ["pause", "play_dip_water", "play_dip_ink"],// "resume"],
+        },
+    };
+
     let activeProgramKey = $state("load")
     let activeProgram = $derived(programs[activeProgramKey]);
 
-    function switchProgram(newProgram) {
-        freezeCurrentProgramState(activeProgramKey, programState.program.data);
+    let initProps = $state({});
+
+    function switchProgram(newProgram, loadProps = {}) {
+        // freezeCurrentProgramState(activeProgramKey, programState.program.data);
         activeProgramKey = newProgram;
+        initProps = loadProps;
     }
 
-    function triggerEventTransition(eventKey) {
-        // TODO: here maybe make sure we save the current program data in store
-        if (activeProgramKey in eventPlugBoard && eventKey in eventPlugBoard[activeProgramKey]) {
-            // Save state
-            switchProgram(eventPlugBoard[activeProgramKey][eventKey]);
-        }
+    let programResolveCallbacks = {};
+
+    async function queuePrograms(mainProgram, interruptProgramsList) {
+        programResolveCallbacks = {};
+        let fnList = interruptProgramsList.map((program) => {
+            let programFn = (resolve, reject) => {
+                // Switch program
+                console.log(`switching from ${activeProgramKey} to ${program}`);
+                switchProgram(program);
+                // Once the program is done, resolve the promise
+                programResolveCallbacks[program] = resolve;
+            };
+            return programFn;
+        });
+
+        // Save main program state
+        let interruptedProgramState = programState.program.data;
+
+        // Chain promises
+        fnList.reduce(
+            (chain, fn) => {
+                return chain.then(val => {
+                    return new Promise((resolve, reject) => {
+                        fn(resolve, reject);
+                    });
+                })
+            }, 
+            Promise.resolve() // initial value
+        ).then(res => {
+            console.log("done with queue!");
+            // Go back to initial program
+            console.log(interruptedProgramState);
+            switchProgram(mainProgram, interruptedProgramState);
+        });
+
     }
+
+    // function triggerEventTransition(eventKey) {
+    //     // TODO: here maybe make sure we save the current program data in store
+    //     if (activeProgramKey in eventPlugBoard && eventKey in eventPlugBoard[activeProgramKey]) {
+    //         // Save state
+    //         switchProgram(eventPlugBoard[activeProgramKey][eventKey]);
+    //     }
+    // }
 
     const onStatusChange = (status) => {
         console.log("status changed to:");
         console.log(status);
 
         if (status == "FINISHED") {
-            triggerEventTransition("FINISHED");
+            if (activeProgramKey in programResolveCallbacks) {
+                console.log("calling promise resolve");
+                programResolveCallbacks[activeProgramKey]();
+            }
+            // triggerEventTransition("FINISHED");
         }
     }
 
@@ -177,9 +238,8 @@ main {
         <div>
             Key = {activeProgramKey}
         </div>
-        <activeProgram.component {...activeProgram.props}/>
+        <activeProgram.component {...activeProgram.props} initProps={initProps}/>
 
-        <!-- TODO: also only put this if there are some BTN_ options -->
         {#if (activeProgramKey in buttonPlugBoard)}
         <h2>Switching programs</h2>
         {#each Object.entries(buttonPlugBoard[activeProgramKey]) as [key, value]}
@@ -189,6 +249,14 @@ main {
         {/each}
         {/if}
 
+        {#if (activeProgramKey in interruptActions)}
+        <h2>Interrupt actions queues</h2>
+        {#each Object.entries(interruptActions[activeProgramKey]) as [key, value]}
+            <Button onclick={() => { queuePrograms(activeProgramKey, value); }}>
+            {key}
+            </Button>
+        {/each}
+        {/if}
     </div> 
     <!-- <div> -->
         <Viewer/>

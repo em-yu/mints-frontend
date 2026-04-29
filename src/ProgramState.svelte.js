@@ -13,7 +13,8 @@ export const programState = $state({
     },
     applicationStore: {
         "RETRACT_PATH": [[0, 0, 5]],
-        "DIP_PATH": [[0, 0, 0],[10, 0, 0],[10, 10, 0]],
+        "DIP_PATH_1": [[0, 0, 0],[10, 0, 0],[10, 10, 0]],
+        "DIP_PATH_2": [[0, 0, 0],[-10, 0, 0],[-10, -10, 0]],
     }
 });
 

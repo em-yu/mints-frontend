@@ -10,6 +10,7 @@
             ctrlProgram, 
             relativeMode = false, 
             autoPlayMode = false, 
+            initProps = {}
         } = $props();
 
     let pathObject;
@@ -28,6 +29,7 @@
 
     $effect(() => {
         console.log(playKey);
+        console.log(initProps);
         console.log("props changed");
         // Run init without tracking changes on the variables inside it
         untrack(() => init());
@@ -97,9 +99,11 @@
         console.log("sending path");
         // send to control program
         // TODO: set it up so that we send the correct t value if resuming
+        let t = "t" in initProps ? initProps.t : -1;
+        console.log(`t = ${t}`);
         send({
             "event": "SET",
-            "input_data": { "path": pathPts, "t": 0 }
+            "input_data": { "path": pathPts, "t": t }
         })
     }
 

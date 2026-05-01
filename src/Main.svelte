@@ -8,7 +8,10 @@
 
     import PathMakingProgram from "./PathMakingProgram.svelte";
     import PathPlayingProgram from "./PathPlayingProgram.svelte";
+    import PathPlayingProgram2 from "./PathPlayingProgram2.svelte";
     import SVGLoader from "./SVGLoader.svelte";
+
+    import { ActionQueue, programQueue } from "./ActionQueue.js";
 
 
     let programs = {
@@ -33,7 +36,7 @@
         },
         "play_main": { 
             name: "Play SVG", 
-            component: PathPlayingProgram, 
+            component: PathPlayingProgram2, 
             display: true, 
             props: {
                 playKey: "MAIN_DRAWING", 
@@ -159,6 +162,27 @@
 
     }
 
+    function testPause() {
+        let interruptQueue = new ActionQueue();
+        // TODO: change the 3D view to display the other toolpath
+        // Pen up
+        interruptQueue.addToQueue("GO_TO", {"target": [programState.machine.x, programState.machine.y, 10]});
+
+        // Other motions
+        interruptQueue.addToQueue("GO_TO", {"target": [0, 0, -10]});
+        interruptQueue.addToQueue("GO_TO", {"target": [1, 1, 20]});
+
+        // Resume (go back to place of interruption)
+        // TODO: if we are in a travel move, then no need to append these
+        interruptQueue.addToQueue("GO_TO", {"target": [programState.machine.x, programState.machine.y, 10]});
+        interruptQueue.addToQueue("GO_TO", {"target": [programState.machine.x, programState.machine.y, programState.machine.z]});
+        programQueue.insert(interruptQueue);
+
+        // Whenever the interrupt is done, switch view back to the main program
+        // TODO: i should figure out how we make this cause the view to change
+        interruptQueue.registerResolveCallback(() => console.log("done with pausing"));
+    }
+
     // function triggerEventTransition(eventKey) {
     //     // TODO: here maybe make sure we save the current program data in store
     //     if (activeProgramKey in eventPlugBoard && eventKey in eventPlugBoard[activeProgramKey]) {
@@ -252,7 +276,8 @@ main {
         {#if (activeProgramKey in interruptActions)}
         <h2>Interrupt actions queues</h2>
         {#each Object.entries(interruptActions[activeProgramKey]) as [key, value]}
-            <Button onclick={() => { queuePrograms(activeProgramKey, value); }}>
+            <!-- <Button onclick={() => { queuePrograms(activeProgramKey, value); }}> -->
+            <Button onclick={() => { testPause(); }}>
             {key}
             </Button>
         {/each}

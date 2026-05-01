@@ -30,21 +30,35 @@ function processResponse(d) {
   // console.log("received ");
   // console.log(d);
 
-  if ("machine" in d) {
-    if ("x" in d.machine)
-      programState.machine.x = d.machine["x"];
-    if ("y" in d.machine)
-      programState.machine.y = d.machine["y"];
-    if ("z" in d.machine)
-      programState.machine.z = d.machine["z"];
-  }
+    if ("machine" in d) {
+        if ("x" in d.machine)
+            programState.machine.x = d.machine["x"];
+        if ("y" in d.machine)
+            programState.machine.y = d.machine["y"];
+        if ("z" in d.machine)
+            programState.machine.z = d.machine["z"];
+    }
 
-  if ("program" in d) {
-    if ("status" in d.program)
-      setStatus(d.program["status"]);
-    if ("data" in d.program)
-      programState.program.data = d.program["data"]
-  }
+    if ("program" in d) {
+        if ("status" in d.program) {
+            // setStatus(d.program["status"]);
+            let newStatus = d.program["status"];
+            if (newStatus != programState.program.status) {
+                programState.program.status = newStatus;
+                if (newStatus == "FINISHED") {
+                    // Execute resolve callback
+                    if (actionResolveMap.has(d.program["action_ID"])) {
+                        actionResolveMap.get(d.program["action_ID"])();
+                        // Delete entry
+                        actionResolveMap.delete(d.program["action_ID"]);
+                    }
+                }
+            }
+
+        }
+        if ("data" in d.program)
+            programState.program.data = d.program["data"]
+    }
 
 }
 
@@ -55,13 +69,35 @@ websocket.addEventListener("message", ({ data }) => {
 });
 
 export const send = (message) => {
-  connectionPromise
-    .then(() => {
-      console.log("sent message to websocket: " + JSON.stringify(message));
-      websocket.send(JSON.stringify(message, function(k, v) { return v === undefined ? null : v; }));
-    })
-    .catch(() => {
-      console.error("Websocket couldn't connect, can't send message.")
-    })
+    connectionPromise
+        .then(() => {
+            console.log("sent message to websocket: " + JSON.stringify(message));
+            websocket.send(JSON.stringify(message, function(k, v) { return v === undefined ? null : v; }));
+        })
+        .catch(() => {
+            console.error("Websocket couldn't connect, can't send message.")
+        })
 
+}
+
+const actionResolveMap = new Map();
+
+export const executeAction = (action, resolveCallback) => {
+    send({
+        "event": "EXECUTE_PROGRAM",
+        "program_key": action.programKey,
+        "init_data": action.initProps,
+        "action_ID": action.ID
+    });
+
+    actionResolveMap.set(action.ID, resolveCallback);
+
+}
+
+export const cancelAction = (actionID) => {
+    send({
+        "event": "PAUSE_PROGRAM",
+        "action_ID": actionID
+    });
+    actionResolveMap.delete(actionID);
 }

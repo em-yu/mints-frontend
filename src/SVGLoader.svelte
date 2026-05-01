@@ -30,9 +30,12 @@
         // TODO: handle pen up etc
         let toolpathPoints = [];
 
+        let segments = [];
+
         svgShape.children.forEach((child) => {
             if (child instanceof paper.Path) {
                 console.log(child);
+                let segmentPts = [];
                 child.segments.forEach((segment, idx) => {
                     let x = segment.point.x * scale;
                     let y = segment.point.y * scale;
@@ -45,20 +48,40 @@
                     let pt3D = [x, y, penDown];
                     toolpathPoints.push(pt3D);
 
+                    segmentPts.push([x, y]);
+
                     // Last pt
                     if (idx == child.segments.length) {
                         let lastPt = [x, y, penUp];
                         toolpathPoints.push(lastPt);
                     }
-                })
+                });
+
+                segments.push(segmentPts);
             }
 
         });
 
-        console.log(toolpathPoints);
-        write(loadKey, toolpathPoints);
+        // Test: huge procedural set of segments for stress testing
+        // let segmentCount = 10;
+        // let max = 20;
+        // for (let i = 0; i < segmentCount; i++) {
+        //     let ptA = [Math.random() * max, Math.random() * max];
+        //     let ptB = [Math.random() * max, Math.random() * max];
+        //     segments.push([ptA, ptB]);
+        // }
 
+        // let length = 50;
+        // let divisions = 5;
+        // let longSegment = [];
+        // for (let i = 0; i < divisions; i++) {
+        //     longSegment.push([i * length / divisions, 0]);
+        // }
+        // segments.push(longSegment);
 
+        // console.log(toolpathPoints);
+        // write(loadKey, toolpathPoints);
+        write(loadKey, segments);
 
     })
 

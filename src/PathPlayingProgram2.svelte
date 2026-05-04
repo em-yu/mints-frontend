@@ -4,8 +4,7 @@
     import { send } from "./websocket.js";
     import { addValueToArray, programState, read, registerStatusChangeCallback } from "./ProgramState.svelte";
     import { initLine, addToScene, deleteFromScene, addSegmentinLine } from "./threeScene.js";
-    // import { ActionQueue } from "./ActionQueue.js";
-    import { mainQueue, ActionQueue, Action } from "./ActionQueue.js";
+    import { mainQueue, CallbackAction, Action } from "./ActionQueue.js";
 
 
     let { 
@@ -104,6 +103,10 @@
                 }
             })
         })
+
+        mainQueue.append(new CallbackAction(() => console.log("finished executing main path")));
+        // Note: just adding with then doesn't really work in cases where we rebuild the queue after an insertion
+        // mainQueue.promiseTail.then(() => console.log("done with playing path"));
 
         // TODO: do we even need relative mode??
         // if (relativeMode) {

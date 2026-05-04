@@ -11,7 +11,7 @@
     import PathPlayingProgram2 from "./PathPlayingProgram2.svelte";
     import SVGLoader from "./SVGLoader.svelte";
 
-    import { ActionQueue, mainQueue, Action } from "./ActionQueue.js";
+    import { mainQueue, Action } from "./ActionQueue.js";
 
 
     let programs = {

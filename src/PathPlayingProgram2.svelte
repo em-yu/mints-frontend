@@ -5,7 +5,7 @@
     import { addValueToArray, programState, read, registerStatusChangeCallback } from "./ProgramState.svelte";
     import { initLine, addToScene, deleteFromScene, addSegmentinLine } from "./threeScene.js";
     // import { ActionQueue } from "./ActionQueue.js";
-    import { programQueue, ActionQueue } from "./ActionQueue.js";
+    import { mainQueue, ActionQueue, Action } from "./ActionQueue.js";
 
 
     let { 
@@ -87,6 +87,7 @@
                     // queue go to pt, Z_UP
                     let targetStart = [pt[0], pt[1], Z_UP];
                     actionQueue.addToQueue("GO_TO", {"target": targetStart});
+                    // mainQueue.append(new Action("GO_TO", {"target": targetStart}));
                     pathPts.push(targetStart);
                 }
 
@@ -94,6 +95,7 @@
                 let target = [pt[0], pt[1], Z_DOWN];
 
                 actionQueue.addToQueue("GO_TO", {"target": target});
+                // mainQueue.append(new Action("GO_TO", {"target": target}));
 
                 pathPts.push(target);
                 
@@ -101,6 +103,7 @@
                     // queue go to pt, Z_UP
                     let targetEnd = [pt[0], pt[1], Z_UP];
                     actionQueue.addToQueue("GO_TO", {"target": targetEnd});
+                    // mainQueue.append(new Action("GO_TO", {"target": targetEnd}));
                     pathPts.push(targetEnd);
                 }
             })
@@ -135,13 +138,21 @@
 
         console.log("executing path");
         // actionQueue.execute().then(() => console.log("all path queue finished!"));
-        programQueue.append(actionQueue, "action queue");
+        mainQueue.append(actionQueue, "action queue");
 
         // test
         let testQueue = new ActionQueue();
         testQueue.addToQueue("GO_TO", {"target": [-10, -10, 0]});
         testQueue.addToQueue("GO_TO", {"target": [-20, -20, 0]});
-        programQueue.append(testQueue, "test queue");
+        testQueue.registerResolveCallback(() => console.log("done with test 1"));
+        mainQueue.append(testQueue, "test queue");
+
+        let testQueue2 = new ActionQueue();
+        testQueue2.addToQueue("GO_TO", {"target": [10, -10, 0]});
+        testQueue2.addToQueue("GO_TO", {"target": [20, -20, 0]});
+        testQueue2.registerResolveCallback(() => console.log("done with test 2"));
+        mainQueue.append(testQueue2, "test queue 2");
+
 
         // send to control program
         // TODO: set it up so that we send the correct t value if resuming

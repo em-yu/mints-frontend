@@ -11,7 +11,7 @@
     import PathPlayingProgram2 from "./PathPlayingProgram2.svelte";
     import SVGLoader from "./SVGLoader.svelte";
 
-    import { ActionQueue, programQueue } from "./ActionQueue.js";
+    import { ActionQueue, mainQueue, Action } from "./ActionQueue.js";
 
 
     let programs = {
@@ -163,24 +163,40 @@
     }
 
     function testPause() {
-        let interruptQueue = new ActionQueue();
+        console.log("CLICK PAUSE");
+        let interruptQueue1 = new ActionQueue();
         // TODO: change the 3D view to display the other toolpath
         // Pen up
-        interruptQueue.addToQueue("GO_TO", {"target": [programState.machine.x, programState.machine.y, 10]});
+        interruptQueue1.addToQueue("GO_TO", {"target": [programState.machine.x, programState.machine.y, 10]});
 
         // Other motions
-        interruptQueue.addToQueue("GO_TO", {"target": [0, 0, -10]});
-        interruptQueue.addToQueue("GO_TO", {"target": [1, 1, 20]});
+        interruptQueue1.addToQueue("GO_TO", {"target": [0, 0, -10]});
+        interruptQueue1.addToQueue("GO_TO", {"target": [1, 1, 20]});
 
         // Resume (go back to place of interruption)
         // TODO: if we are in a travel move, then no need to append these
-        interruptQueue.addToQueue("GO_TO", {"target": [programState.machine.x, programState.machine.y, 10]});
-        interruptQueue.addToQueue("GO_TO", {"target": [programState.machine.x, programState.machine.y, programState.machine.z]});
-        programQueue.insert(interruptQueue);
+        let interruptQueue2 = new ActionQueue();
+        interruptQueue2.addToQueue("GO_TO", {"target": [programState.machine.x, programState.machine.y, 10]});
+        interruptQueue2.addToQueue("GO_TO", {"target": [programState.machine.x, programState.machine.y, programState.machine.z]});
+        mainQueue.pauseAndResumeAfter([interruptQueue1, interruptQueue2]);
 
         // Whenever the interrupt is done, switch view back to the main program
         // TODO: i should figure out how we make this cause the view to change
-        interruptQueue.registerResolveCallback(() => console.log("done with pausing"));
+        interruptQueue1.registerResolveCallback(() => console.log("done with pausing 1"));
+        interruptQueue2.registerResolveCallback(() => console.log("done with pausing 2"));
+
+        // let interruptActions = [];
+        // // Pen up
+        // interruptActions.push(new Action("GO_TO", {"target": [programState.machine.x, programState.machine.y, 10]}));
+        // // Other motions
+        // interruptActions.push(new Action("GO_TO", {"target": [0, 0, -10]}));
+        // interruptActions.push(new Action("GO_TO", {"target": [1, 1, 20]}));
+
+        // // Resume (go back to place of interruption)
+        // // TODO: if we are in a travel move, then no need to append these
+        // interruptActions.push(new Action("GO_TO", {"target": [programState.machine.x, programState.machine.y, 10]}));
+        // interruptActions.push(new Action("GO_TO", {"target": [programState.machine.x, programState.machine.y, programState.machine.z]}));
+        // mainQueue.pauseAndResumeAfter(interruptActions);
     }
 
     // function triggerEventTransition(eventKey) {

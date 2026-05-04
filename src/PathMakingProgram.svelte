@@ -5,7 +5,7 @@
     import { addValueToArray, programState, read } from "./ProgramState.svelte";
     import { initLine, addToScene, deleteFromScene, addSegmentinLine } from "./threeScene.js";
 
-    let { saveKey, ctrlProgram } = $props();
+    let { saveKey } = $props();
 
     // let saveKey = "DIP_PATH";
 
@@ -80,10 +80,11 @@
 
 
     onMount(() => {
-        console.log("PathMaking mount")
+        console.log("PathMaking mount");
+        console.log(read(saveKey));
         send({
             "event": "SWITCH_PROGRAM",
-            "input_data": ctrlProgram
+            "input_data": "Jog"
         });
 
         send({

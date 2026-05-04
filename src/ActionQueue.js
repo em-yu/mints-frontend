@@ -54,6 +54,7 @@ export class CallbackAction {
                 console.log("called cancel callback");
                 reject(new Error("Cancelled by user"));
             }
+            resolve();
         });
 
         return promise;

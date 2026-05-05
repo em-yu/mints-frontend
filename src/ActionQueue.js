@@ -11,9 +11,10 @@ function assignID() {
 
 export class Action {
     
-    constructor(programKey, initProps) {
+    constructor(programKey, initProps = {}) {
         this.programKey = programKey;
         this.initProps = initProps;
+        // this.component = component;
         this.ID = assignID();
 
         this.cancelCallback = () => {};
@@ -72,6 +73,10 @@ class ExecutionQueue {
         this.currentAction = undefined;
 
         this.queue = [];
+    }
+
+    getCurrentAction() {
+        return this.currentAction;
     }
 
     append(action, debugMsg="") {

@@ -1,15 +1,13 @@
 <script>
     import { onDestroy, onMount } from 'svelte';
     import Button from "./ui-components/Button.svelte";
-    import { send } from "./websocket.js";
     import { addValueToArray, programState, read } from "./ProgramState.svelte";
     import { initLine, addToScene, deleteFromScene, addSegmentinLine } from "./threeScene.js";
 
-    let { saveKey } = $props();
+    let { saveKey, switchProgram = () => {} } = $props();
 
     // let saveKey = "DIP_PATH";
 
-    let vector = [0, 0, 0];
 
     // -- State visualization -- 
     let pathObject;
@@ -44,55 +42,9 @@
     }
 
 
-    // Listening to user input
-    function handleKeydown(e) {
-        console.log(e);
-        if (e.key == 'd') vector[0] = 1;
-        if (e.key == 'a') vector[0] = -1;
-        if (e.key == 'w') vector[1] = -1;
-        if (e.key == 's') vector[1] = 1;
-        if (e.key == 'ArrowUp') vector[2] = 1;
-        if (e.key == 'ArrowDown') vector[2] = -1;
-    }
-
-    function handleKeyUp(e) {
-        console.log(e);
-        // let vector = [0, 0];
-        if (e.key == 'd') vector[0] = 0;
-        if (e.key == 'a') vector[0] = 0;
-        if (e.key == 'w') vector[1] = 0;
-        if (e.key == 's') vector[1] = 0;
-        if (e.key == 'ArrowUp') vector[2] = 0;
-        if (e.key == 'ArrowDown') vector[2] = 0;
-    }
-
-    // -- Transmit real-time user input updates to control loop -- 
-    let animFrameReq;
-    function jogLoop() {
-        // console.log("jog loop");
-        send({
-            "event": "SET",
-            "input_data": { "direction": vector }
-        })
-
-        animFrameReq = requestAnimationFrame(jogLoop);
-    }
-
-
     onMount(() => {
         console.log("PathMaking mount");
         console.log(read(saveKey));
-        send({
-            "event": "SWITCH_PROGRAM",
-            "input_data": "Jog"
-        });
-
-        send({
-            "event": "START_PROGRAM" // start by default
-        })
-
-
-        jogLoop();
 
         // Initialize 3D viewer primitives
         pathObject = initLine();
@@ -111,25 +63,17 @@
 
     onDestroy(() => {
         deleteFromScene(pathObject);
-
-        // Stop listening for user input
-        if (animFrameReq)
-            cancelAnimationFrame(animFrameReq);
     });
 
 </script>
 
-
-<div>Jog: use keyboard WASD to move machine in XY</div>
-<div>Add current point to path:</div>
-
-<Button onclick={() => saveCurrentPosition()}>
-    add point
-</Button>
+<div>Add current position to path:</div>
 
 <div>
     path = <br/>
         {@html formatArray(read(saveKey))} <br/>
 </div>
 
-<svelte:window onkeydown={handleKeydown} onkeyup={handleKeyUp} />
+<Button onclick={() => saveCurrentPosition()}>
+    add point
+</Button>

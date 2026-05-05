@@ -104,6 +104,10 @@ class ExecutionQueue {
         // return this.promiseTail;
     }
 
+    concatenate(actionList) {
+        actionList.forEach(action => this.append(action));
+    }
+
     insert(insertedActions) {
 
         // Copy the current queue and reset it first

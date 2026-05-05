@@ -2,14 +2,14 @@
     import { onDestroy, onMount, untrack } from 'svelte';
     import Button from "./ui-components/Button.svelte";
     import { send } from "./websocket.js";
-    import { programs, programState, read, registerStatusChangeCallback } from "./ProgramState.svelte";
+    import { programs, programState, read } from "./ProgramState.svelte";
     import { initLine, addToScene, deleteFromScene, addSegmentinLine } from "./threeScene.js";
     import { mainQueue, CallbackAction, Action } from "./ActionQueue.js";
 
 
     let { 
-            playKey, 
-            interruptPrograms = []
+            pathPoints, 
+            // interruptPrograms = []
         } = $props();
 
     let pathObject;
@@ -22,7 +22,8 @@
     // let retractZ = 5;
 
     onMount(() => {
-        // init();
+        if (pathPoints)
+            previewPath(pathPoints);
         // console.log(programKey);
         // Switch program => we don't need it anymore since we now set program key along with other parameters 
         // send({
@@ -38,10 +39,11 @@
     });
 
     $effect(() => {
-        console.log(playKey);
+        console.log(pathPoints);
         console.log("props changed");
         // Run init without tracking changes on the variables inside it
-        untrack(() => init());
+        // untrack(() => init());
+        previewPath(pathPoints);
 
     });
 
@@ -121,6 +123,8 @@
     function previewPath(points, color="#2495D1") {
         if (points == undefined || points.length == 0)
             return;   
+
+        console.log(points);
 
         // Initialize 3D viewer primitives
         if (pathObject)

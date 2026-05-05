@@ -1,4 +1,5 @@
 <script>
+    import JogUI from './JogUI.svelte';
     import { onDestroy, onMount } from 'svelte';
     import Button from "./ui-components/Button.svelte";
     import { addValueToArray, programState, read } from "./ProgramState.svelte";
@@ -66,6 +67,8 @@
     });
 
 </script>
+
+<JogUI/>
 
 <div>Add current position to path:</div>
 

@@ -13,6 +13,8 @@
     // -- State visualization -- 
     let pathObject;
 
+    let dlAnchorElem;
+
     function formatArray(arr) {
         if (arr == undefined)
             return "[]";
@@ -40,6 +42,17 @@
             let ptB = pathPts[pathPts.length - 1];
             addSegmentinLine(pathObject, ptA, ptB);
         }
+    }
+    function getFileName() {
+        return `${new Date().toISOString()}_${saveKey}`;
+    }
+
+    function exportPath() {
+        let data = read(saveKey);
+        let dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data));
+        dlAnchorElem.setAttribute("href",     dataStr     );
+        dlAnchorElem.setAttribute("download", `${getFileName()}_path.json`);
+        dlAnchorElem.click();
     }
 
 
@@ -80,3 +93,11 @@
 <Button onclick={() => saveCurrentPosition()}>
     add point
 </Button>
+
+<Button onclick={() => exportPath()}>
+    export path
+</Button>
+
+<a id="downloadAnchorElem" style="display:none" bind:this={dlAnchorElem}>
+download
+</a>

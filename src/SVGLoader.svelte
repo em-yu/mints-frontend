@@ -6,9 +6,8 @@
     // import { SVG } from '@svgdotjs/svg.js'
     import svgDrawing from "./input/drawing_1.svg";
     import paper from 'paper';
-    import { tool } from "paper/dist/paper-core";
 
-    let { loadKey, scale } = $props();
+    let { writeKey, scale } = $props();
 
     // const svgPts = SVG().svg(svgDrawing);
     // console.log(svgPts.find("path"));
@@ -81,7 +80,7 @@
 
         // console.log(toolpathPoints);
         // write(loadKey, toolpathPoints);
-        write(loadKey, segments);
+        write(writeKey, segments);
 
     })
 

@@ -6,9 +6,10 @@
     import { motionPrograms } from "./MotionPrograms.js";
 
 
-    let activeProgramKey = $state("load");
+    let activeProgramKey = $state("procedural_lines");
+    // let activeProgramKey = $state("load");
     let activeProgram = $derived(motionPrograms[activeProgramKey]);
-    let programProps = $state({});
+    let interpretedProps = $state({});
 
     function switchProgram(program) {
         let prevProgramKey = activeProgramKey;
@@ -19,30 +20,33 @@
             props[key] = interpretProp(value);
         }
         console.log(props);
-        let ExecutorClass = activeProgram.executor;
-        let executor = new ExecutorClass(props);
-        let actions = executor.buildQueue();
+        if (activeProgram.executor) {
+            let ExecutorClass = activeProgram.executor;
+            let executor = new ExecutorClass(props);
+            let actions = executor.buildQueue();
 
-        if (program.type == "insert") {
-            actions.push(new CallbackAction(() => {
-                console.log("going back to " + prevProgramKey);
-                switchProgram({
-                    program: prevProgramKey,
-                    type: 'resume'
-                });
-            }))
-            mainQueue.insert(actions);
-        }
-        else if (program.type == "append") {
-            mainQueue.concatenate(actions);
-        }
-        else if (program.type == "replace") {
-            mainQueue.reset();
-            mainQueue.concatenate(actions);
-        }
+            if (program.type == "insert") {
+                actions.push(new CallbackAction(() => {
+                    console.log("going back to " + prevProgramKey);
+                    switchProgram({
+                        program: prevProgramKey,
+                        type: 'resume'
+                    });
+                }))
+                mainQueue.insert(actions);
+            }
+            else if (program.type == "append") {
+                mainQueue.concatenate(actions);
+            }
+            else if (program.type == "replace") {
+                mainQueue.reset();
+                mainQueue.concatenate(actions);
+            }
 
-        programProps = executor.getProps();
-        console.log(programProps);
+            interpretedProps = executor.getProps();
+            console.log(interpretedProps);
+        }
+        
 
     }
 
@@ -126,7 +130,7 @@ main {
             Key = {activeProgramKey}
         </div> -->
 
-        <activeProgram.ui {...activeProgram.props} {...programProps}/>
+        <activeProgram.ui {...activeProgram.props} {...interpretedProps}/>
 
 <!-- 
         {#each activeProgram.uiComponents as programKey}

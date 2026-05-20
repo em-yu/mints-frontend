@@ -15,21 +15,6 @@ export const motionPrograms = {
         label: "Dipping in ink",
         ui: PathPlayingUI,
     },
-    // "dip_water": {
-    //     label: "Dipping in water",
-    //     component: PathPlayingProgram,
-    //     props: {playKey: "DIP_PATH_2"}
-    // },
-    // "retract_pen": {
-    //     label: "Retracting pen",
-    //     component: PathPlayingProgram,
-    //     props: {playKey: "RETRACT_PATH"}
-    // },
-    // "engage_pen": {
-    //     label: "Engaging pen",
-    //     component: PathPlayingProgram,
-    //     props: {playKey: "ENGAGE_PATH"}
-    // },
     "jog": {
         label: "Free jog (keyboard)",
         executor: JogExecutor,
@@ -57,22 +42,6 @@ export const motionPrograms = {
                 program: "play_main",
                 type: "replace"
             },
-                // {
-                //     label: "Dip in ink",
-                //     programs: ["retract_pen", "dip_ink", "engage_pen"]
-                // },
-                // {
-                //     label: "Dip in water", 
-                //     programs: ["retract_pen", "dip_water", "engage_pen"]
-                // },
-                // {
-                //     label: "Dip in water + ink", 
-                //     programs: ["retract_pen", "dip_water", "dip_ink", "engage_pen"]
-                // },
-                // {
-                //     label: "Pause and jog",
-                //     programs: ["retract_pen", "jog", "engage_pen"]
-                // }
             ]
     },
     "load": { 
@@ -128,5 +97,29 @@ export const motionPrograms = {
                 type: "replace"
             }
         ]
+    },
+    "play_tests": {
+        executor: Segments2DExecutor,
+        props: { segments2D: "TEST_ROW", translate: "TEST_ORIGIN", Z_UP: "Z_UP", Z_DOWN: "Z_DOWN" },
+        label: "Start dipping tests", 
+        ui: PathPlayingUI,
+        // finishCallbacks: [
+        //     {
+        //         program: "jog_test",
+        //     },
+        //     {
+        //         fn: "() => { TEST_ORIGIN[1] +=  }"
+        //     },
+        //     {
+        //         program: "play_tests"
+        //     }
+        // ],
+        switchPrograms: [
+            {
+                label: "Pause and jog",
+                program: "jog",
+                type: "insert"
+            },
+            ]
     },
 }

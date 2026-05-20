@@ -1,5 +1,7 @@
 
-import { programState } from "./ProgramState.svelte.js";
+import { programState, applicationData } from "./ProgramState.svelte.js";
+import { createVariable } from "./Variable.js";
+import { Program } from "./Program.js";
 
 const websocket = new WebSocket("ws://localhost:8001/");
 
@@ -27,37 +29,47 @@ websocket.onclose = () => {
 
 function processResponse(d) {
 
-  // console.log("received ");
-  // console.log(d);
+//   console.log("received ");
+//   console.log(d);
 
-    if ("machine" in d) {
-        if ("x" in d.machine)
-            programState.machine.x = d.machine["x"];
-        if ("y" in d.machine)
-            programState.machine.y = d.machine["y"];
-        if ("z" in d.machine)
-            programState.machine.z = d.machine["z"];
-    }
-
-    if ("program" in d) {
-        if ("status" in d.program) {
-            let newStatus = d.program["status"];
-            if (newStatus != programState.program.status) {
-                programState.program.status = newStatus;
-                if (newStatus == "FINISHED") {
-                    // Execute resolve callback
-                    if (actionResolveMap.has(d.program["action_ID"])) {
-                        actionResolveMap.get(d.program["action_ID"])();
-                        // Delete entry
-                        actionResolveMap.delete(d.program["action_ID"]);
-                    }
-                }
+    if ("type" in d) {
+        if (d["type"] == "INIT_APP_DATA") {
+            loadApplicationData(d.data);
+        }
+        else if (d["type"] == "UPDATE_MACHINE_STATE") {
+            if ("machine" in d["data"]) {
+                let machineData = d.data.machine
+                if ("x" in machineData)
+                    programState.machine.x = machineData["x"];
+                if ("y" in machineData)
+                    programState.machine.y = machineData["y"];
+                if ("z" in machineData)
+                    programState.machine.z = machineData["z"];
             }
 
+            if ("program" in d["data"]) {
+                if ("status" in d.data.program) {
+                    let newStatus = d.data.program["status"];
+                    if (newStatus != programState.program.status) {
+                        programState.program.status = newStatus;
+                        if (newStatus == "FINISHED") {
+                            // Execute resolve callback
+                            if (actionResolveMap.has(d.data.program["action_ID"])) {
+                                actionResolveMap.get(d.data.program["action_ID"])();
+                                // Delete entry
+                                actionResolveMap.delete(d.data.program["action_ID"]);
+                            }
+                        }
+                    }
+
+                }
+                // if ("data" in d.program)
+                //     programState.program.data = d.program["data"]
+            }
         }
-        if ("data" in d.program)
-            programState.program.data = d.program["data"]
     }
+
+    
 
 }
 
@@ -99,4 +111,34 @@ export const cancelAction = (actionID) => {
         "action_ID": actionID
     });
     actionResolveMap.delete(actionID);
+}
+
+export function saveApplicationData(fileName="test") {
+    send({
+        "event": "SAVE_APP_DATA",
+        "fileName": fileName,
+        "data": {
+            "variables": applicationData.variables.map(variable => variable.toJSON()),
+            "programs": applicationData.programs.map(program => program.toJSON())
+        }
+    });
+}
+
+const loadApplicationData = (data) => {
+    console.log(data);
+    applicationData.variables = [];
+    applicationData.programs = [];
+    
+    data.variables.forEach(variableData => {
+        let variable = createVariable(variableData.type, variableData.name);
+        variable.fromJSON(variableData);
+        console.log(variable);
+        applicationData.variables.push(variable);
+    })
+
+    data.programs.forEach(programData => {
+        let program = new Program();
+        program.fromJSON(programData);
+        applicationData.programs.push(program);
+    })
 }

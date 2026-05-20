@@ -10,7 +10,7 @@ export const programState = $state({
     },
     program: {
         status: "UNDEFINED",
-        data: {}
+        // data: {}
     },
     applicationStore: {
         "RETRACT_PATH": [["machine_x", "machine_y", 10]],
@@ -23,6 +23,11 @@ export const programState = $state({
         "Z_DOWN": 0
     }
 });
+
+export const applicationData = $state({
+    "variables": [],
+    "programs": []
+})
 
 // TODO: we will need a way to indicate for non component programs, what imperative code they call to
 // execute their logic (eg the interrupt programs here all use GO_TO program, but we could imagine different kinds in the future)

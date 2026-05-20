@@ -4,6 +4,8 @@
     import Viewer from "./Viewer.svelte";
     import { mainQueue, CallbackAction, Action } from "./ActionQueue.js";
     import { motionPrograms } from "./MotionPrograms.js";
+    import VariableManager from "./VariableManager.svelte";
+    import ApplicationManager from "./ApplicationManager.svelte";
 
 
     let activeProgramKey = $state("procedural_lines");
@@ -99,7 +101,7 @@ main {
     flex-direction: row;
 }
 
-.control-bar {
+.control-col {
     display: flex;
     flex-direction: column;
     gap: 5px;
@@ -112,9 +114,7 @@ main {
 </style>
 
 <main>
-    <div class="control-bar">
-        <!-- <h1>Motion Programming UI</h1> -->
-
+    <!-- <div class="control-bar">
         <h2>State</h2>
         <div>
             position = [ {programState.machine.x.toFixed(3)}, {programState.machine.y.toFixed(3)}, {programState.machine.z.toFixed(3)} ]
@@ -126,18 +126,8 @@ main {
 
 
         <h2>Program commands</h2>
-        <!-- <div>
-            Key = {activeProgramKey}
-        </div> -->
 
         <activeProgram.ui {...activeProgram.props} {...interpretedProps}/>
-
-<!-- 
-        {#each activeProgram.uiComponents as programKey}
-        {@const uiOb = uiComponents[programKey]}
-            <h3>{uiOb.label}</h3>
-            <uiOb.component {...uiComponents[programKey].props}/>
-        {/each} -->
 
         {#each activeProgram.switchPrograms as program}
             <Button onclick={() => switchProgram(program)}>
@@ -151,8 +141,11 @@ main {
         </Button>
     {/each}
 
-    </div> 
-
+    </div>  -->
+    <div class="control-col">
+        <ApplicationManager/>
+        <VariableManager/>
+    </div>
     <Viewer/>
 
 </main>

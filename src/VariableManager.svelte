@@ -2,22 +2,45 @@
     import { applicationData } from "./ProgramState.svelte";
     import Button from "./ui-components/Button.svelte";
     import Parameter from "./ui-components/Parameter.svelte";
-    import { createVariable } from "./Variable";
+    import VariableCreate from "./VariableCreate.svelte";
+    import VariableEdit from "./VariableEdit.svelte";
+    import { createVariable } from "./Variable.svelte.js";
 
-    let newVarName = "";
-    let newVarType = "PATH";
+    let newVarName = $state("");
+    let newVarType = $state("PATH");
 
-    function add() {
-        let variable = createVariable(newVarType, newVarName);
+    let editVar = $state(undefined);
+
+    function toggleVariableVisibility(variable) {
         console.log(variable);
-        if (variable)
-            applicationData.variables.push(variable);
+        variable.toggleVisibility();
+    }
+
+    function editVariable(variable) {
+        editVar = variable;
     }
 
 </script>
 
 
 <style>
+
+    .var-button {
+        padding: 5px;
+        margin-bottom: 5px;
+        border-bottom: 1px solid white;
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .var-actions {
+        display: flex;
+        flex-direction: row;
+        gap: 2px;
+    }
 
 </style>
 
@@ -27,27 +50,31 @@
     <h2>Variables</h2>
     <div>
         {#each applicationData.variables as variable}
-        <div>
-            {variable.name} ({variable.type})
+        <div class="var-button">
+            <div>
+                {variable.name} ({variable.type})
+            </div>
+            <div class="var-actions">
+                <Button onclick={() => toggleVariableVisibility(variable)}>
+                {#if variable.visible}
+                    <i class="material-icons">visibility</i>
+                {:else}
+                    <i class="material-icons">visibility_off</i>
+                {/if}
+                </Button>
+                <Button onclick={() => editVariable(variable)}>
+                    <i class="material-icons">edit</i>
+                </Button>
+            </div>
         </div>
         {/each}
     </div>
-    <div>
-        <h2>Create</h2>
-        <Parameter label="Name">
-            <input bind:value={newVarName}/>
-        </Parameter>
-        <Parameter label="Type" bind:value={newVarType}>
-            <select>
-                <option>PATH</option>
-                <option>POINT</option>
-                <option>VALUE</option>
-            </select>
-        </Parameter>
-        <Button onclick={add}>
-            Add variable
-        </Button>
-    </div>
+    {#if editVar}
+        <VariableEdit variable={editVar} onDone={() => {editVar = undefined;}}/>
+    {:else}
+        <VariableCreate/>
+    {/if}
+
 
 
 </div> 

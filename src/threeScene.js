@@ -139,3 +139,14 @@ export const addSegmentinLine = (pathObject, positionA, positionB, color = 0xFF0
 
     pathObject.frustumCulled = false;
 }
+
+export const initSphere = ({radius = 0.5, color = 0x44aa88}) => {
+    console.log(radius);
+    console.log(color);
+    let geometry = new THREE.SphereGeometry( radius, 10, 10 );
+
+    const material = new THREE.MeshBasicMaterial({color: color});
+    let ob = new THREE.Mesh( geometry, material );
+    return ob;
+    // scene.add( ob );
+}

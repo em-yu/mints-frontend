@@ -1,10 +1,30 @@
-
+import { initLine, addToScene, deleteFromScene, addSegmentinLine, initSphere } from "./threeScene.js";
 
 
 export class Variable {
 
+    // We wrap these properties in $state() to enable svelte to reactively update the UI when they're changed
     constructor(name) {
-        this.name = name;
+        this.name = $state(name);
+        this.visible = $state(false);
+    }
+
+    toggleVisibility() {
+        this.visible = !this.visible;
+        if (this.visible) {
+            this.display();
+        }
+        else {
+            this.hide();
+        }
+    }
+
+    display() {
+        console.error("unimplemented!");
+    }
+
+    hide() {
+        console.error("unimplemented!");
     }
 
     toJSON() {
@@ -25,14 +45,39 @@ export class Path extends Variable {
         // Format: [ [x, y, z], [x, y, z], ... ]
         this.points = [];
         this.type = "PATH";
+
+        this.pathObject = undefined;
     }
 
     addPoint(point) {
         this.points.push(point);
+        this.display(); // not the most efficient, would be nice to just append the new point
     }
 
     display() {
         // render path in three.js scene
+        // console.log("display path");
+        // Initialize 3D viewer primitives
+        if (this.pathObject)
+            deleteFromScene(this.pathObject);
+        this.pathObject = initLine();
+        addToScene(this.pathObject);
+
+        // preview travel move
+        // addSegmentinLine(pathObject, machinePos, pathPts[0], "#f5dd42");
+
+        for (let i = 0; i < this.points.length - 1; i++) {
+            let ptA = this.points[i];
+            let ptB = this.points[i + 1];
+            addSegmentinLine(this.pathObject, ptA, ptB, "#2495D1");
+        }
+    }
+
+    hide() {
+        // delete three.js objects
+        // console.log("hide path");
+        if (this.pathObject)
+            deleteFromScene(this.pathObject);
     }
 
     toJSON() {
@@ -55,14 +100,30 @@ export class Point extends Variable {
         // Format: [x, y, z]
         this.type = "POINT";
         this.coordinates = [];
+        
+        this.pointObject = undefined;
     }
 
     set(point) {
         this.coordinates = point;
+        this.display();
     }
 
     display() {
         // render path in three.js scene
+        if (this.pointObject)
+            deleteFromScene(this.pointObject);
+
+        this.pointObject = initSphere({color: "#2495D1"});
+        addToScene(this.pointObject);
+        console.log(this.pointObject);
+        if (this.coordinates.length == 3)
+            this.pointObject.position.set(...this.coordinates);
+    }
+
+    hide() {
+        if (this.pointObject)
+            deleteFromScene(this.pointObject);
     }
 
     toJSON() {
@@ -92,6 +153,9 @@ export class Value extends Variable {
 
     display() {
         // render path in three.js scene
+    }
+
+    hide() {
     }
 
     toJSON() {

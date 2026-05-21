@@ -38,11 +38,11 @@
         // });
 
         // Capture
-        CanvasCapture.init(
-            document.getElementById('viewer'),
-        );
+        // CanvasCapture.init(
+        //     document.getElementById('viewer'),
+        // );
 
-        CanvasCapture.bindKeyToPNGSnapshot('o', {dpi: 300, name: "viewer_3d"}); 
+        // CanvasCapture.bindKeyToPNGSnapshot('o', {dpi: 300, name: "viewer_3d"}); 
 
         initScene(canvasDOM);
 

@@ -1,13 +1,14 @@
 <script>
     import { onMount } from "svelte";
+    import Parameter from "./ui-components/Parameter.svelte";
 
     import { write } from "./ProgramState.svelte";
 
     // import { SVG } from '@svgdotjs/svg.js'
-    import svgDrawing from "./input/drawing_1.svg";
+    // import svgDrawing from "./input/drawing_1.svg";
     import paper from 'paper';
 
-    let { writeKey, scale } = $props();
+    let { variable } = $props();
 
     // const svgPts = SVG().svg(svgDrawing);
     // console.log(svgPts.find("path"));
@@ -15,51 +16,65 @@
     // svgPts.find("path").forEach((path) => console.log(path.array()));
 
     let canvasDOM;
+    let project;
 
-    let penDown = 0;
-    let penUp = 5;
+    let files = $state();
+    let scale = $state(1);
+
+    // let penDown = 0;
+    // let penUp = 5;
 
     onMount(() => {
-        console.log(svgDrawing);
-        let project = paper.setup(canvasDOM).project;
-        // console.log(project);
-        let svgShape = project.importSVG(svgDrawing, {expandShapes: true});
-        // console.log(svgShape);
+        project = paper.setup(canvasDOM).project;
+    })
 
-        // TODO: handle pen up etc
-        let toolpathPoints = [];
+    function load() {
+        console.log(files);
 
-        let segments = [];
+        let file = files[0];
+        if (!file) return;
 
-        svgShape.children.forEach((child) => {
-            if (child instanceof paper.Path) {
-                console.log(child);
-                let segmentPts = [];
-                child.segments.forEach((segment, idx) => {
-                    let x = segment.point.x * scale;
-                    let y = segment.point.y * scale;
-                    // First pt
-                    if (idx == 0) {
-                        let firstPt = [x, y, penUp];
-                        toolpathPoints.push(firstPt);
-                    }
+        const reader = new FileReader();
+        reader.readAsText(file, 'UTF-8');
+        reader.onload = (({ target }) => {
+            console.log(target.result);
 
-                    let pt3D = [x, y, penDown];
-                    toolpathPoints.push(pt3D);
+            let svgShape = project.importSVG(target.result, {expandShapes: true});
+            console.log(svgShape);
 
-                    segmentPts.push([x, y]);
+            // TODO: handle pen up etc
+            let toolpathPoints = [];
 
-                    // Last pt
-                    if (idx == child.segments.length) {
-                        let lastPt = [x, y, penUp];
-                        toolpathPoints.push(lastPt);
-                    }
-                });
+            let segments = [];
 
-                segments.push(segmentPts);
-            }
+            console.log(scale);
 
+            svgShape.children.forEach((child) => {
+                if (child instanceof paper.Path) {
+                    console.log(child);
+                    let segmentPts = [];
+                    child.segments.forEach((segment, idx) => {
+                        let x = segment.point.x * scale;
+                        let y = segment.point.y * scale;
+
+                        segmentPts.push([x, y]);
+
+                    });
+
+                    segments.push(segmentPts);
+                }
+
+            });
+
+            variable.segments = segments;
+            console.log(variable);
+            variable.display();
         });
+
+        return;
+        
+        // console.log(project);
+        
 
         // Test: huge procedural set of segments for stress testing
         // let segmentCount = 10;
@@ -80,12 +95,20 @@
 
         // console.log(toolpathPoints);
         // write(loadKey, toolpathPoints);
-        write(writeKey, segments);
+        // write(writeKey, segments);
 
-    })
+    }
 
 </script>
 
 <div id="paper-canvas-container" style="display: none" >
     <canvas id="viewer" bind:this={canvasDOM}></canvas>
 </div>
+
+<h2>Load SVG</h2>
+<Parameter label="SVG">
+    <input type="file" onchange={load} bind:files/>
+</Parameter>
+<Parameter label="Scale">
+    <input type="number" step="0.1" min="0.1" bind:value={scale}/>
+</Parameter>

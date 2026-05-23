@@ -27,6 +27,7 @@
         <option>PATH</option>
         <option>POINT</option>
         <option>VALUE</option>
+        <option>SEGMENTS</option>
     </select>
 </Parameter>
 <Button onclick={add}>

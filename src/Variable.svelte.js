@@ -171,6 +171,63 @@ export class Value extends Variable {
     }
 }
 
+export class PathSegments extends Variable {
+
+    constructor(name) {
+        super(name);
+        // Format: [ [[x, y, z], [x, y, z], ...], [...] ]
+        this.segments = [];
+        this.type = "SEGMENTS";
+
+        this.pathObject = undefined;
+    }
+
+    // addPoint(point) {
+    //     this.points.push(point);
+    //     this.display(); // not the most efficient, would be nice to just append the new point
+    // }
+
+    display() {
+        // render path in three.js scene
+        // console.log("display path");
+        // Initialize 3D viewer primitives
+        if (this.pathObject)
+            deleteFromScene(this.pathObject);
+        this.pathObject = initLine();
+        addToScene(this.pathObject);
+
+        for (let s = 0; s < this.segments.length - 1; s++) {
+            for (let i = 0; i < this.segments[s].length - 1; i++) {
+                let ptA = this.segments[s][i];
+                ptA.push(0); // adding z
+                let ptB = this.segments[s][i + 1];
+                ptB.push(0); // adding z
+                addSegmentinLine(this.pathObject, ptA, ptB, "#2495D1");
+            }
+        }
+
+    }
+
+    hide() {
+        // delete three.js objects
+        // console.log("hide path");
+        if (this.pathObject)
+            deleteFromScene(this.pathObject);
+    }
+
+    toJSON() {
+        let data = super.toJSON();
+        data.type = "SEGMENTS";
+        data.segments = this.segments;
+        return data;
+    }
+
+    fromJSON(jsonData) {
+        super.fromJSON(jsonData);
+        this.segments = jsonData.segments;
+    }
+}
+
 export function createVariable(type, name) {
     let variable;
     switch(type) {
@@ -182,6 +239,9 @@ export function createVariable(type, name) {
             break;
         case "VALUE":
             variable = new Value(name);
+            break;
+        case "SEGMENTS":
+            variable = new PathSegments(name);
             break;
     }
     return variable;

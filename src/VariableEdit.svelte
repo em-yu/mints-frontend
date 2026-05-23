@@ -4,6 +4,7 @@
     import JogUI from "./JogUI.svelte";
     import ToggleSelect from "./ui-components/ToggleSelect.svelte";
     import { programState } from './ProgramState.svelte';
+    import SVGLoader from './SVGLoader.svelte';
 
 
     let { variable, onDone = () => {} } = $props();
@@ -62,6 +63,12 @@
         <div>
             <ToggleSelect options={["x", "y", "z"]} bind:value={valueDimension}/>
             <Button onclick={setValue}>Set</Button>
+        </div>
+    {:else if variable.type == "SEGMENTS"}
+        <div>
+            <!-- <Button onclick={addPoint}>Add point</Button> -->
+             <SVGLoader variable={variable}/>
+
         </div>
     {:else}
         Variable type {variable.type} unknown.

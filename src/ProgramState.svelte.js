@@ -25,9 +25,30 @@ export const programState = $state({
 });
 
 export const applicationData = $state({
-    "variables": [],
-    "programs": []
+    "variables": {},
+    "programs": {}
 })
+
+let nextVarID = 0;
+export const getNextVariableUID = () => {
+    while (nextVarID in applicationData.variables) {
+        nextVarID++;
+    }
+    return nextVarID;
+}
+
+let nextProgID = 0;
+export const getNextProgramUID = () => {
+    while (nextProgID in applicationData.programs) {
+        nextProgID++;
+    }
+    return nextProgID;
+}
+
+export const getVariablesByType = (type) => {
+    // console.log()
+    return Object.values(applicationData.variables).filter((variable) => variable.type == type);
+}
 
 // TODO: we will need a way to indicate for non component programs, what imperative code they call to
 // execute their logic (eg the interrupt programs here all use GO_TO program, but we could imagine different kinds in the future)

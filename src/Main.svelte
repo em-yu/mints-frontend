@@ -6,6 +6,7 @@
     import { motionPrograms } from "./MotionPrograms.js";
     import VariableManager from "./VariableManager.svelte";
     import ApplicationManager from "./ApplicationManager.svelte";
+    import ProgramManager from "./ProgramManager.svelte";
 
 
     let activeProgramKey = $state("procedural_lines");
@@ -103,12 +104,12 @@ main {
 
 .control-col {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     gap: 5px;
     color: inherit;
     background-color: inherit;
     padding: 20px;
-    min-width: 300px;
+    /* min-width: 300px; */
 }
 
 </style>
@@ -145,6 +146,7 @@ main {
     <div class="control-col">
         <ApplicationManager/>
         <VariableManager/>
+        <ProgramManager/>
     </div>
     <Viewer/>
 

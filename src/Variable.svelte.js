@@ -7,6 +7,11 @@ export class Variable {
     constructor(name) {
         this.name = $state(name);
         this.visible = $state(false);
+        this.ID = -1;
+    }
+
+    setID(id) {
+        this.ID = id;
     }
 
     toggleVisibility() {
@@ -29,12 +34,14 @@ export class Variable {
 
     toJSON() {
         return {
-            "name": this.name
+            "name": this.name,
+            "ID": this.ID
         };
     }
 
     fromJSON(jsonData) {
         this.name = jsonData.name;
+        this.ID = jsonData.ID;
     }
 }
 
@@ -199,10 +206,8 @@ export class PathSegments extends Variable {
         for (let s = 0; s < this.segments.length - 1; s++) {
             for (let i = 0; i < this.segments[s].length - 1; i++) {
                 let ptA = this.segments[s][i];
-                ptA.push(0); // adding z
                 let ptB = this.segments[s][i + 1];
-                ptB.push(0); // adding z
-                addSegmentinLine(this.pathObject, ptA, ptB, "#2495D1");
+                addSegmentinLine(this.pathObject, [ptA[0], ptA[1], 0], [ptB[0], ptB[1], 0], "#2495D1");
             }
         }
 

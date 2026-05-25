@@ -1,7 +1,7 @@
 
 import { programState, applicationData } from "./ProgramState.svelte.js";
 import { createVariable } from "./Variable.svelte.js";
-import { Program } from "./Program.js";
+import { Program } from "./Program.svelte.js";
 
 const websocket = new WebSocket("ws://localhost:8001/");
 
@@ -118,27 +118,26 @@ export function saveApplicationData(fileName="test") {
         "event": "SAVE_APP_DATA",
         "fileName": fileName,
         "data": {
-            "variables": applicationData.variables.map(variable => variable.toJSON()),
-            "programs": applicationData.programs.map(program => program.toJSON())
+            "variables": Object.values(applicationData.variables).map(variable => variable.toJSON()),
+            "programs": Object.values(applicationData.programs).map(program => program.toJSON())
         }
     });
 }
 
 const loadApplicationData = (data) => {
     console.log(data);
-    applicationData.variables = [];
-    applicationData.programs = [];
+    applicationData.variables = {};
+    applicationData.programs = {};
     
     data.variables.forEach(variableData => {
         let variable = createVariable(variableData.type, variableData.name);
         variable.fromJSON(variableData);
-        console.log(variable);
-        applicationData.variables.push(variable);
+        applicationData.variables[variable.ID] = variable;
     })
 
     data.programs.forEach(programData => {
         let program = new Program();
         program.fromJSON(programData);
-        applicationData.programs.push(program);
+        applicationData.programs[program.ID] = program;
     })
 }

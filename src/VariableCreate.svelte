@@ -1,5 +1,5 @@
 <script>
-    import { applicationData } from "./ProgramState.svelte";
+    import { applicationData, getNextVariableUID } from "./ProgramState.svelte";
     import Button from "./ui-components/Button.svelte";
     import Parameter from "./ui-components/Parameter.svelte";
     import { createVariable } from "./Variable.svelte.js";
@@ -9,9 +9,11 @@
 
     function add() {
         let variable = createVariable(newVarType, newVarName);
-        console.log(variable);
         if (variable)
-            applicationData.variables.push(variable);
+        {
+            variable.setID(getNextVariableUID());
+            applicationData.variables[variable.ID] = variable;
+        }
     }
 
 </script>

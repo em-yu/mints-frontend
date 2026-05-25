@@ -49,7 +49,7 @@
 
     <h2>Variables</h2>
     <div>
-        {#each applicationData.variables as variable}
+        {#each Object.values(applicationData.variables) as variable}
         <div class="var-button">
             <div>
                 {variable.name} ({variable.type})

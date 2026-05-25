@@ -24,6 +24,10 @@
 
 
 <style>
+    .container {
+        border-bottom: 1px white solid;
+        padding: 10px;
+    }
 
     .var-button {
         padding: 5px;
@@ -45,7 +49,7 @@
 </style>
 
 
-<div>
+<div class="container">
 
     <h2>Variables</h2>
     <div>

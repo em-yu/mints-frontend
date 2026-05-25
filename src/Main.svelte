@@ -7,146 +7,92 @@
     import VariableManager from "./VariableManager.svelte";
     import ApplicationManager from "./ApplicationManager.svelte";
     import ProgramManager from "./ProgramManager.svelte";
+    import ExecutionUI from "./ExecutionUI.svelte";
 
-
-    let activeProgramKey = $state("procedural_lines");
-    // let activeProgramKey = $state("load");
-    let activeProgram = $derived(motionPrograms[activeProgramKey]);
-    let interpretedProps = $state({});
-
-    function switchProgram(program) {
-        let prevProgramKey = activeProgramKey;
-        activeProgramKey = program.program;
-        console.log("switch to " + activeProgramKey);
-        let props = {};
-        for (const [key, value] of Object.entries(activeProgram.props)) {
-            props[key] = interpretProp(value);
-        }
-        console.log(props);
-        if (activeProgram.executor) {
-            let ExecutorClass = activeProgram.executor;
-            let executor = new ExecutorClass(props);
-            let actions = executor.buildQueue();
-
-            if (program.type == "insert") {
-                actions.push(new CallbackAction(() => {
-                    console.log("going back to " + prevProgramKey);
-                    switchProgram({
-                        program: prevProgramKey,
-                        type: 'resume'
-                    });
-                }))
-                mainQueue.insert(actions);
-            }
-            else if (program.type == "append") {
-                mainQueue.concatenate(actions);
-            }
-            else if (program.type == "replace") {
-                mainQueue.reset();
-                mainQueue.concatenate(actions);
-            }
-
-            interpretedProps = executor.getProps();
-            console.log(interpretedProps);
-        }
-        
-
-    }
-
-    // This works somewhat but it is unsatisfactory to have this code be in Main for the interrupts but not for the other types of programs
-    // The best would be to somehow trigger the correct component to get mounted
-
-    // Maybe we reverse it: the actions themselves trigger what component is active, instead of components queuing actions
-    // Because we could imagine switching component upon an action finishing
-    // eg: the case where we have an interrupt + jog
-    // Probably I want to pull the action queuing logic from within the components mount method?
-    // Perhaps it needs to be managed by Main? in switchProgram or smth?
-    // Keep components to be purely responsible for synchronous logic within programs (like jogging interaction, or saving data)
-    // function executeInterruptProgram(program) {
-    //     let interruptActions = [];
-    //     let toolpathPoints = [];
-    //     program.programs.forEach((programKey) => {
-    //         let actionData = motionPrograms[programKey].props;
-    //         let points = read(actionData.playKey);
-    //         // interruptActions.push(new CallbackAction(() => {programStatus = actionData.label}));
-    //         points.forEach((point) => {
-    //             let targetPoint = parsePoint(point);
-    //             toolpathPoints.push(targetPoint);
-    //             interruptActions.push(new Action("GO_TO", {"target": targetPoint}));
-    //         })
-    //     });
-
-    //     // TODO: ideally we want the points to be displayed, but this isn't possible from Main
-    //     // previewPath(toolpathPoints, "#f5dd42");
-
-    //     // interruptActions.push(new CallbackAction(() => {
-    //     //     programStatus = DEFAULT_STATUS;
-    //     //     previewPath(mainPathPoints);
-    //     // }));
-
-
-    //     mainQueue.insert(interruptActions);
-    // }
+    let mode = $state("EDIT");
     
 </script>
 
 <style>
 
-main {
-    background-color: rgb(17, 17, 17);
-    color: white;
-    height: 100%;
-    width: 100%;
-    overflow: hidden;
-    display: flex;
-    flex-direction: row;
-}
+    main {
+        background-color: rgb(17, 17, 17);
+        color: white;
+        height: 100%;
+        width: 100%;
+        overflow: hidden;
+        display: flex;
+        flex-direction: row;
+    }
 
-.control-col {
-    display: flex;
-    flex-direction: row;
-    gap: 5px;
-    color: inherit;
-    background-color: inherit;
-    padding: 20px;
-    /* min-width: 300px; */
-}
+    .sidebar {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .mode-selector {
+        display: flex;
+        flex-direction: row;
+    }
+
+    .mode-selector > button {
+        padding: 10px 20px;
+        font-size: 1.5em;
+        border: none;
+        margin: 0;
+        border-radius: 0;
+        background-color: inherit;
+        color: inherit;
+        cursor: pointer;
+        border-radius: 10px 10px 0 0;
+    }
+
+    .mode-selector > button:hover {
+        background-color: #e1cf08;
+        color: black;
+    }
+
+    .mode-selector > button.selected {
+        background-color: #2495D1;
+        color: white;
+    }
+
+    .mode-ui {
+        display: none;
+        width: 350px;
+        border-top: 4px solid #2495D1;
+        border-right: 4px solid #2495D1;
+        border-radius: 0 10px 0 0;
+        flex-grow: 2;
+        overflow: auto;
+        flex-direction: column;
+    }
+
+    .mode-ui.active {
+        display: flex;
+    }
 
 </style>
 
 <main>
-    <!-- <div class="control-bar">
-        <h2>State</h2>
-        <div>
-            position = [ {programState.machine.x.toFixed(3)}, {programState.machine.y.toFixed(3)}, {programState.machine.z.toFixed(3)} ]
+
+    <div class="sidebar">
+        <div class="mode-selector">
+            <button class:selected={mode == "PLAY"} onclick={() => { mode = "PLAY" }}>
+                play
+            </button>
+            <button class:selected={mode == "EDIT"} onclick={() => { mode = "EDIT" }}>
+                edit
+            </button>
         </div>
-
-        <div>
-            program status = {programState.program.status}
+        <div class="mode-ui" class:active={mode == "PLAY"}>
+            <ExecutionUI/>
         </div>
-
-
-        <h2>Program commands</h2>
-
-        <activeProgram.ui {...activeProgram.props} {...interpretedProps}/>
-
-        {#each activeProgram.switchPrograms as program}
-            <Button onclick={() => switchProgram(program)}>
-                {program.label}
-            </Button>
-        {/each}
-
-        {#each activeProgram.interruptPrograms as program}
-        <Button onclick={() => executeInterruptProgram(program)}>
-            {program.label}
-        </Button>
-    {/each}
-
-    </div>  -->
-    <div class="control-col">
-        <ApplicationManager/>
-        <VariableManager/>
-        <ProgramManager/>
+        <div class="mode-ui" class:active={mode == "EDIT"}>
+            <ApplicationManager/>
+            <VariableManager/>
+            <ProgramManager/>
+        </div>
     </div>
     <Viewer/>
 

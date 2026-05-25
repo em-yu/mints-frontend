@@ -4,7 +4,6 @@
     import ToggleSelect from "./ui-components/ToggleSelect.svelte";
     import { getVariablesByType, programState } from './ProgramState.svelte';
     import Parameter from './ui-components/Parameter.svelte';
-    import { Key } from 'paper/dist/paper-core';
 
 
     let { program, onDone = () => {} } = $props();
@@ -48,7 +47,7 @@
     }
 </style>
 
-<h2>Edit - {program.name}</h2>
+<h3>Edit - {program.name}</h3>
 
 <div class="edit-controls">
 

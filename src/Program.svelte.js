@@ -184,7 +184,7 @@ export class DrawSegments2D extends Program {
                 if (idx == 0) {
                     // queue go to pt, Z_UP
                     let targetStart = [pt[0], pt[1], zUp];
-                    queue.push(new Action("GO_TO", {targetStart}));
+                    queue.push(new Action("GO_TO", {"target": targetStart}));
                     // pathPoints.push(targetStart);
                 }
 
@@ -192,16 +192,33 @@ export class DrawSegments2D extends Program {
                 let target = [pt[0], pt[1], zDown];
 
                 // pathPoints.push(target);
-                queue.push(new Action("GO_TO", {target}));
+                queue.push(new Action("GO_TO", {"target": target}));
                 
                 if (idx == segmentPts.length - 1) {
                     // queue go to pt, Z_UP
                     let targetEnd = [pt[0], pt[1], zUp];
                     // pathPoints.push(targetEnd);
-                    queue.push(new Action("GO_TO", {targetEnd}));
+                    queue.push(new Action("GO_TO", {"target": targetEnd}));
                 }
             })
         });
+
+        return queue;
+    }
+
+    getPauseActions(positionWhenPaused) {
+        let queue = [];
+
+        queue.push(new Action("GO_TO", {"target": [positionWhenPaused.x, positionWhenPaused.y, get("zUp")]}));
+
+        return queue;
+    }
+
+    getResumeActions(positionWhenPaused) {
+        let queue = [];
+
+        queue.push(new Action("GO_TO", {"target": [positionWhenPaused.x, positionWhenPaused.y, get("zUp")]}));
+        queue.push(new Action("GO_TO", {"target": [positionWhenPaused.x, positionWhenPaused.y, get("zDown")]}));
 
         return queue;
     }

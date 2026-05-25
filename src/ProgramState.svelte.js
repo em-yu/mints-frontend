@@ -8,25 +8,31 @@ export const programState = $state({
         y: 0,
         z: 0,
     },
-    program: {
-        status: "UNDEFINED",
-        // data: {}
-    },
-    applicationStore: {
-        "RETRACT_PATH": [["machine_x", "machine_y", 10]],
-        "ENGAGE_PATH": [["machine_x", "machine_y", 10], ["machine_x", "machine_y", "machine_z"]],
-        // "DIP_PATH_1": [[0, 0, 0],[10, 0, 0],[10, 10, 0]],
-        // "DIP_PATH_1": [],
-        "DIP_PATH_1": [[132.523193359375,70.279541015625,10],[132.523193359375,82.623291015625,10],[132.523193359375,82.623291015625,4.21875],[132.523193359375,90.396728515625,4.21875],[132.523193359375,90.396728515625,10.2734375],[132.523193359375,71.763916015625,10.2734375]],
-        "DIP_PATH_2": [[0, 0, 0],[-10, 0, 0],[-10, -10, 0]],
-        "Z_UP": 10,
-        "Z_DOWN": 0
-    }
+    // program: {
+    //     status: "UNDEFINED",
+    //     // data: {}
+    // },
+    // applicationStore: {
+    //     "RETRACT_PATH": [["machine_x", "machine_y", 10]],
+    //     "ENGAGE_PATH": [["machine_x", "machine_y", 10], ["machine_x", "machine_y", "machine_z"]],
+    //     // "DIP_PATH_1": [[0, 0, 0],[10, 0, 0],[10, 10, 0]],
+    //     // "DIP_PATH_1": [],
+    //     "DIP_PATH_1": [[132.523193359375,70.279541015625,10],[132.523193359375,82.623291015625,10],[132.523193359375,82.623291015625,4.21875],[132.523193359375,90.396728515625,4.21875],[132.523193359375,90.396728515625,10.2734375],[132.523193359375,71.763916015625,10.2734375]],
+    //     "DIP_PATH_2": [[0, 0, 0],[-10, 0, 0],[-10, -10, 0]],
+    //     "Z_UP": 10,
+    //     "Z_DOWN": 0
+    // }
 });
 
 export const applicationData = $state({
     "variables": {},
-    "programs": {}
+    "programs": {},
+    "name": "",
+    "sequence": [
+        // program_1, program_2, ...
+    ],
+    "triggers": []
+        // program_ID : [{ name: "human readable name", buttonLabel: "Button label", programs: [program_1, program_2, ...] }]
 })
 
 let nextVarID = 0;

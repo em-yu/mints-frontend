@@ -119,7 +119,12 @@ export function saveApplicationData(fileName="test") {
         "fileName": fileName,
         "data": {
             "variables": Object.values(applicationData.variables).map(variable => variable.toJSON()),
-            "programs": Object.values(applicationData.programs).map(program => program.toJSON())
+            "programs": Object.values(applicationData.programs).map(program => program.toJSON()),
+            "name": fileName,
+            "execution": {
+                "sequence": applicationData.execution.sequence,
+                "triggers": Object.values(applicationData.execution.triggers)
+            }
         }
     });
 }
@@ -128,6 +133,7 @@ const loadApplicationData = (data) => {
     console.log(data);
     applicationData.variables = {};
     applicationData.programs = {};
+    applicationData.name = data.name;
     
     data.variables.forEach(variableData => {
         let variable = createVariable(variableData.type, variableData.name);
@@ -140,4 +146,12 @@ const loadApplicationData = (data) => {
         program.fromJSON(programData);
         applicationData.programs[program.ID] = program;
     })
+
+    applicationData.sequence = data.sequence;
+
+    applicationData.triggers = data.triggers
+    // data.triggers.forEach(triggerData => {
+    //     console.log(triggerData);
+    //     applicationData.triggers[triggerData.programID] = triggerData;
+    // })
 }

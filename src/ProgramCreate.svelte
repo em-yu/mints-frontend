@@ -22,7 +22,7 @@
 
 
 
-<h2>Create</h2>
+<h3>Create</h3>
 <Parameter label="Name">
     <input bind:value={newProgramName}/>
 </Parameter>

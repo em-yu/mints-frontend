@@ -3,7 +3,7 @@
     import Button from "./ui-components/Button.svelte";
     import { send, saveApplicationData } from "./websocket.js";
 
-    let currentAppName = "application";
+    let currentAppName = "test_application";
 
     function loadApplication() {
         send({
@@ -20,11 +20,14 @@
 
 
 <style>
-
+    .container {
+        border-bottom: 1px white solid;
+        padding: 10px;
+    }
 </style>
 
 
-<div>
+<div class="container">
 
     <h2>Application</h2>
     

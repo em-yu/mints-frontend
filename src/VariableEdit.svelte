@@ -47,7 +47,7 @@
     }
 </style>
 
-<h2>Edit - {variable.name}</h2>
+<h3>Edit - {variable.name}</h3>
 
 <div class="edit-controls">
     <JogUI/>

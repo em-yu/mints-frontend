@@ -1,6 +1,7 @@
 <script>
     import ProgramCreate from "./ProgramCreate.svelte";
     import ProgramEdit from "./ProgramEdit.svelte";
+    import ProgramExecutionEdit from "./ProgramExecutionEdit.svelte";
     import { applicationData } from "./ProgramState.svelte";
     import Button from "./ui-components/Button.svelte";
     import Parameter from "./ui-components/Parameter.svelte";
@@ -18,6 +19,11 @@
 
 
 <style>
+
+    .container {
+        border-bottom: 1px white solid;
+        padding: 10px;
+    }
 
     .prog-button {
         padding: 5px;
@@ -39,7 +45,7 @@
 </style>
 
 
-<div>
+<div class="container">
 
     <h2>Programs</h2>
     <div>
@@ -62,6 +68,6 @@
         <ProgramCreate/>
     {/if}
 
-
+    <ProgramExecutionEdit/>
 
 </div> 

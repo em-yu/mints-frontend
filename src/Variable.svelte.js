@@ -24,6 +24,10 @@ export class Variable {
         }
     }
 
+    get() {
+        console.error("unimplemented!");
+    }
+
     display() {
         console.error("unimplemented!");
     }
@@ -56,12 +60,17 @@ export class Path extends Variable {
         this.pathObject = undefined;
     }
 
+    get() {
+        return this.points;
+    }
+
     addPoint(point) {
         this.points.push(point);
         this.display(); // not the most efficient, would be nice to just append the new point
     }
 
     display() {
+        console.log("display path");
         // render path in three.js scene
         // console.log("display path");
         // Initialize 3D viewer primitives
@@ -111,6 +120,10 @@ export class Point extends Variable {
         this.pointObject = undefined;
     }
 
+    get() {
+        return this.coordinates;
+    }
+
     set(point) {
         this.coordinates = point;
         this.display();
@@ -154,6 +167,10 @@ export class Value extends Variable {
         this.value = 0;
     }
 
+    get() {
+        return this.value;
+    }
+
     set(value) {
         this.value = value;
     }
@@ -187,6 +204,10 @@ export class PathSegments extends Variable {
         this.type = "SEGMENTS";
 
         this.pathObject = undefined;
+    }
+
+    get() {
+        return this.segments;
     }
 
     // addPoint(point) {

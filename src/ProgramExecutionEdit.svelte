@@ -7,7 +7,7 @@
 
     function addProgram() {
         if (programToAdd)
-            applicationData.execution.sequence.push(programToAdd.ID);
+            applicationData.sequence.push(programToAdd.ID);
     }
 
     $effect(() => {

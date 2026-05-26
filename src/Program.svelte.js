@@ -1,5 +1,6 @@
 import { applicationData } from "./ProgramState.svelte";
 import { mainQueue, CallbackAction, Action } from "./ActionQueue.js";
+import { initLine, addToScene, deleteFromScene, addSegmentinLine, initSphere } from "./threeScene.js";
 
 export const ExecutionMode = Object.freeze({
     Replace: 0,
@@ -34,6 +35,12 @@ export class Program {
     // }
 
     get(name) {
+
+        return this.getVariable(name).get();
+
+    }
+
+    getVariable(name) {
         if (!name in this.variables) {
             console.error(`Variable ${name} does not exist in program ${this.name}`);
             return;
@@ -41,7 +48,7 @@ export class Program {
 
         let appDataAddress = this.variables[name].address;
 
-        if (!appDataAddress) {
+        if (appDataAddress === undefined) {
             console.error(`Variable ${name} is undefined in program ${this.name}`);
             return;
         }
@@ -52,7 +59,6 @@ export class Program {
         }
 
         return applicationData.variables[appDataAddress];
-
     }
 
     set(name, appDataKey) {
@@ -66,7 +72,9 @@ export class Program {
             console.error(`Variable with key ${appDataKey} does not exist in current application data.`);
             return;
         }
-
+        // console.log(applicationData.variables[appDataKey]);
+        // console.log(this.variables)
+        // console.log(name);
         if (applicationData.variables[appDataKey].type != this.variables[name].type) {
             console.error(`Variable with key ${appDataKey} is of type ${applicationData.variables[appDataKey].type}, cannot be used for type ${this.variables[name].type}.`);
             return;
@@ -150,10 +158,25 @@ export class ExecutePath extends Program {
         let path = this.get("path");
 
         path.forEach(pt => {
-            queue.push(new Action("GO_TO", {pt}));
+            queue.push(new Action("GO_TO", {"target": pt}));
         });
 
         return queue;
+    }
+
+    display() {
+        console.log("display");
+        this.getVariable("path").display();
+    }
+
+    hide() {
+        this.getVariable("path").hide();
+    }
+
+    toJSON() {
+        let data = super.toJSON();
+        data.type = "ExecutePath";
+        return data;
     }
 
 }
@@ -166,6 +189,48 @@ export class DrawSegments2D extends Program {
         this.registerVariable("segments2D", "SEGMENTS");
         this.registerVariable("zUp", "VALUE");
         this.registerVariable("zDown", "VALUE");
+
+        this.threeOb = undefined;
+    }
+
+    display() {
+        if (this.threeOb)
+            deleteFromScene(this.threeOb);
+        this.threeOb = initLine();
+        addToScene(this.threeOb);
+
+        let segments2D = this.get("segments2D");
+        let zUp = this.get("zUp");
+        let zDown = this.get("zDown");
+
+        segments2D.forEach((segmentPts, segmentIdx) => {
+            for (let i = 0; i < segmentPts.length - 1; i++) {
+
+                let ptA = segmentPts[i];
+                let ptB = segmentPts[i + 1];
+
+                if (i == 0) {
+                    addSegmentinLine(this.threeOb, [ptA[0], ptA[1], zUp], [ptA[0], ptA[1], zDown], "#e1cf08");
+                }
+                addSegmentinLine(this.threeOb, [ptA[0], ptA[1], zDown], [ptB[0], ptB[1], zDown], "#2495D1");
+
+                if (i + 1 == segmentPts.length - 1) {
+                    addSegmentinLine(this.threeOb, [ptB[0], ptB[1], zDown], [ptB[0], ptB[1], zUp], "#e1cf08");
+                }
+            }
+
+            if (segmentIdx < segments2D.length - 1) {
+                // Travel move
+                let ptA = segments2D[segmentIdx][segments2D[segmentIdx].length - 1];
+                let ptB = segments2D[segmentIdx + 1][0];
+                addSegmentinLine(this.threeOb, [ptA[0], ptA[1], zUp], [ptB[0], ptB[1], zUp], "#e1cf08");
+            }
+        });
+    }
+
+    hide() {
+        if (this.threeOb)
+            deleteFromScene(this.threeOb);
     }
 
 
@@ -177,6 +242,8 @@ export class DrawSegments2D extends Program {
         let segments2D = this.get("segments2D");
         let zUp = this.get("zUp");
         let zDown = this.get("zDown");
+
+        console.log(segments2D);
 
         segments2D.forEach(segmentPts => {
             segmentPts.forEach((pt, idx) => {
@@ -209,7 +276,7 @@ export class DrawSegments2D extends Program {
     getPauseActions(positionWhenPaused) {
         let queue = [];
 
-        queue.push(new Action("GO_TO", {"target": [positionWhenPaused.x, positionWhenPaused.y, get("zUp")]}));
+        queue.push(new Action("GO_TO", {"target": [positionWhenPaused.x, positionWhenPaused.y, this.get("zUp")]}));
 
         return queue;
     }
@@ -217,10 +284,16 @@ export class DrawSegments2D extends Program {
     getResumeActions(positionWhenPaused) {
         let queue = [];
 
-        queue.push(new Action("GO_TO", {"target": [positionWhenPaused.x, positionWhenPaused.y, get("zUp")]}));
-        queue.push(new Action("GO_TO", {"target": [positionWhenPaused.x, positionWhenPaused.y, get("zDown")]}));
+        queue.push(new Action("GO_TO", {"target": [positionWhenPaused.x, positionWhenPaused.y, this.get("zUp")]}));
+        queue.push(new Action("GO_TO", {"target": [positionWhenPaused.x, positionWhenPaused.y, this.get("zDown")]}));
 
         return queue;
+    }
+
+    toJSON() {
+        let data = super.toJSON();
+        data.type = "DrawSegments2D";
+        return data;
     }
 
 }

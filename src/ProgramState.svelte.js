@@ -8,10 +8,10 @@ export const programState = $state({
         y: 0,
         z: 0,
     },
-    // program: {
-    //     status: "UNDEFINED",
+    program: {
+        status: "UNDEFINED",
     //     // data: {}
-    // },
+    },
     // applicationStore: {
     //     "RETRACT_PATH": [["machine_x", "machine_y", 10]],
     //     "ENGAGE_PATH": [["machine_x", "machine_y", 10], ["machine_x", "machine_y", "machine_z"]],

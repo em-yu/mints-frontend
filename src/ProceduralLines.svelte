@@ -3,7 +3,8 @@
 
     import { write } from "./ProgramState.svelte";
 
-    let { writeKey, width, height } = $props();
+    // let { writeKey, width, height } = $props();
+    let { variable, width = 220, height = 150 } = $props();
 
     onMount(() => {
 
@@ -38,6 +39,8 @@
         let rowHeight = 10; // mm
         let cellHeight = 20; // mm
         let cellWidth = 10; // mm
+        let marginTop = 20;
+        let marginLeft = 20;
         let rowCount = Math.floor(height / rowHeight);
         let colCount = Math.floor(width / cellWidth);
 
@@ -45,8 +48,8 @@
             let zigZag = [];
             // Draw a zig zag shape for the whole row
             for (let colIdx = 0; colIdx < colCount; colIdx++) {
-                let ptA = [colIdx * cellWidth, rowIdx * rowHeight];
-                let ptB = [colIdx * cellWidth + 0.5 * cellWidth, rowIdx * rowHeight + cellHeight];
+                let ptA = [marginLeft + colIdx * cellWidth, marginTop + rowIdx * rowHeight];
+                let ptB = [marginLeft + colIdx * cellWidth + 0.5 * cellWidth, marginTop + rowIdx * rowHeight + cellHeight];
                 zigZag.push(ptA);
                 zigZag.push(ptB);
             }
@@ -64,7 +67,9 @@
 
         // console.log(toolpathPoints);
         // write(loadKey, toolpathPoints);
-        write(writeKey, segments);
+        variable.segments = segments;
+        console.log(variable);
+        variable.display();
 
     })
 

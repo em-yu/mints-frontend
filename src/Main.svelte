@@ -59,7 +59,7 @@
 
     .mode-ui {
         display: none;
-        width: 350px;
+        width: 450px;
         border-top: 4px solid #2495D1;
         border-right: 4px solid #2495D1;
         border-radius: 0 10px 0 0;

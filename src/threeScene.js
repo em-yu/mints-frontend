@@ -22,14 +22,10 @@ export const initScene = (canvasDOM) => {
 
     scene = new THREE.Scene();
 
-    camera = new THREE.PerspectiveCamera( 25, canvasDOM.clientWidth / canvasDOM.clientWidth, 0.1, 1000 );
     // camera = new THREE.OrthographicCamera();
-    camera.position.set(50, 50, 30);
-    camera.up.set(0, 0, 1);
-    camera.lookAt(0, 0, 0);
+
     // camera.updateMatrix();
-    let controls = new OrbitControls( camera, renderer.domElement );
-    controls.update();
+
 
     let radius = 0.5;
     let geometry = new THREE.SphereGeometry( radius, 10, 10 );
@@ -38,11 +34,22 @@ export const initScene = (canvasDOM) => {
     endEffectorGeometry = new THREE.Mesh( geometry, material );
     scene.add( endEffectorGeometry );
 
-    const size = 100;
+    // const size = 100;
+    const size = 180; // 7in
     const divisions = 10;
     const gridHelper = new THREE.GridHelper( size, divisions );
     gridHelper.rotateX(Math.PI/2);
+    gridHelper.translateX(size * 0.5);
+    gridHelper.translateZ(-size * 0.5);
     scene.add( gridHelper );
+
+    camera = new THREE.PerspectiveCamera( 25, canvasDOM.clientWidth / canvasDOM.clientWidth, 1, 5000 );
+    camera.position.set(size * 0.5, size * 0.5, -50);
+    camera.up.set(0, 0, -1);
+    camera.lookAt(size * 0.5, size * 0.5, 0);
+    camera.updateMatrix();
+    let controls = new OrbitControls( camera, renderer.domElement );
+    controls.update();
 
     // Add all objects that were cached (TODO: beware of case where an object was added then deleted before the scene got created?)
     objectsToAdd.forEach((ob) => scene.add(ob));
@@ -72,7 +79,7 @@ export const resizeCanvas = (parentWidth, parentHeight) => {
 export const updateEndEffectorPos = (x, y, z) => {
 
     if (endEffectorGeometry != undefined) {
-        endEffectorGeometry.position.set(x, y, z);
+        endEffectorGeometry.position.set(x, y, -z);
     }
 }
 
@@ -121,8 +128,8 @@ export const addSegmentinLine = (pathObject, positionA, positionB, color = 0xFF0
     let pathStartIdx = pathLineGeometry.instanceCount;
     let threeColor = new THREE.Color(color);
     // for (let i = 0; i < pathPoints.length - 1; i++) {
-    segmentsStartAttribute.setXYZ(pathStartIdx, positionA[0], positionA[1], positionA[2]);
-    segmentsEndAttribute.setXYZ(pathStartIdx , positionB[0], positionB[1], positionB[2]);
+    segmentsStartAttribute.setXYZ(pathStartIdx, positionA[0], positionA[1], -positionA[2]);
+    segmentsEndAttribute.setXYZ(pathStartIdx , positionB[0], positionB[1], -positionB[2]);
     segmentsColorStartAttribute.setXYZ(pathStartIdx, threeColor.r, threeColor.g, threeColor.b);
     segmentsColorEndAttribute.setXYZ(pathStartIdx, threeColor.r, threeColor.g, threeColor.b);
 

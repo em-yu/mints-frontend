@@ -10,8 +10,10 @@
     "dev": "webpack serve --config webpack.config.js"
   },
   "dependencies": {
+    "@codemirror/lang-javascript": "^6.2.5",
     "@svgdotjs/svg.js": "^3.2.5",
     "canvas-capture": "^2.1.1",
+    "codemirror": "^6.0.2",
     "cross-env": "^10.1.0",
     "css-loader": "^7.1.4",
     "file-loader": "^6.2.0",

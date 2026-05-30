@@ -53,7 +53,7 @@ export const getNextProgramUID = () => {
 
 export const getVariablesByType = (type) => {
     // console.log()
-    return Object.values(applicationData.variables).filter((variable) => variable.type == type);
+    return Object.values(applicationData.variables).filter((variable) => variable.getOutputType() == type );
 }
 
 // TODO: we will need a way to indicate for non component programs, what imperative code they call to

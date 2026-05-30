@@ -36,7 +36,7 @@ export class Program {
 
     get(name) {
 
-        return this.getVariable(name).get();
+        return this.getVariable(name).getValue();
 
     }
 
@@ -75,8 +75,8 @@ export class Program {
         // console.log(applicationData.variables[appDataKey]);
         // console.log(this.variables)
         // console.log(name);
-        if (applicationData.variables[appDataKey].type != this.variables[name].type) {
-            console.error(`Variable with key ${appDataKey} is of type ${applicationData.variables[appDataKey].type}, cannot be used for type ${this.variables[name].type}.`);
+        if (applicationData.variables[appDataKey].getOutputType() != this.variables[name].type) {
+            console.error(`Variable with key ${appDataKey} is of type ${applicationData.variables[appDataKey].getOutputType()}, cannot be used for type ${this.variables[name].type}.`);
             return;
         }
 

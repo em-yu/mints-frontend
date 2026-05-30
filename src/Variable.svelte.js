@@ -1,5 +1,5 @@
 import { initLine, addToScene, deleteFromScene, addSegmentinLine, initSphere } from "./threeScene.js";
-
+import { applicationData } from "./ProgramState.svelte.js";
 
 export class Variable {
 
@@ -8,6 +8,9 @@ export class Variable {
         this.name = $state(name);
         this.visible = $state(false);
         this.ID = -1;
+        this.value = undefined;
+
+        this.threeDisplayObject = undefined;
     }
 
     setID(id) {
@@ -24,28 +27,40 @@ export class Variable {
         }
     }
 
-    get() {
-        console.error("unimplemented!");
+    // The expression variable only has its own type (EXPRESSION) that is different from its output type
+    // This class overrides this method
+    getOutputType() {
+        return this.type;
     }
 
-    display() {
-        console.error("unimplemented!");
+    getValue() {
+        // console.error("unimplemented!");
+        return this.value;
+    }
+
+    set(value) {
+        this.value = value;
     }
 
     hide() {
-        console.error("unimplemented!");
+        if (this.threeDisplayObject)
+            deleteFromScene(this.threeDisplayObject);
     }
 
     toJSON() {
         return {
             "name": this.name,
-            "ID": this.ID
+            "ID": this.ID,
+            "type": this.type,
+            "value": this.value
         };
     }
 
     fromJSON(jsonData) {
         this.name = jsonData.name;
         this.ID = jsonData.ID;
+        this.value = jsonData.value;
+
     }
 }
 
@@ -54,18 +69,16 @@ export class Path extends Variable {
     constructor(name) {
         super(name);
         // Format: [ [x, y, z], [x, y, z], ... ]
-        this.points = [];
+        this.value = [];
         this.type = "PATH";
-
-        this.pathObject = undefined;
     }
 
-    get() {
-        return this.points;
-    }
+    // getValue() {
+    //     return this.points;
+    // }
 
     addPoint(point) {
-        this.points.push(point);
+        this.value.push(point);
         this.display(); // not the most efficient, would be nice to just append the new point
     }
 
@@ -74,39 +87,40 @@ export class Path extends Variable {
         // render path in three.js scene
         // console.log("display path");
         // Initialize 3D viewer primitives
-        if (this.pathObject)
-            deleteFromScene(this.pathObject);
-        this.pathObject = initLine();
-        addToScene(this.pathObject);
+        if (this.threeDisplayObject)
+            deleteFromScene(this.threeDisplayObject);
+        this.threeDisplayObject = initLine();
+        addToScene(this.threeDisplayObject);
 
         // preview travel move
         // addSegmentinLine(pathObject, machinePos, pathPts[0], "#f5dd42");
 
-        for (let i = 0; i < this.points.length - 1; i++) {
-            let ptA = this.points[i];
-            let ptB = this.points[i + 1];
-            addSegmentinLine(this.pathObject, ptA, ptB, "#2495D1");
+        for (let i = 0; i < this.value.length - 1; i++) {
+            let ptA = this.value[i];
+            let ptB = this.value[i + 1];
+            addSegmentinLine(this.threeDisplayObject, ptA, ptB, "#2495D1");
         }
+
+        return this.threeDisplayObject;
     }
 
-    hide() {
-        // delete three.js objects
-        // console.log("hide path");
-        if (this.pathObject)
-            deleteFromScene(this.pathObject);
-    }
+    // hide() {
+    //     // delete three.js objects
+    //     // console.log("hide path");
+    //     if (this.pathObject)
+    //         deleteFromScene(this.pathObject);
+    // }
 
-    toJSON() {
-        let data = super.toJSON();
-        data.type = "PATH";
-        data.points = this.points;
-        return data;
-    }
+    // toJSON() {
+    //     let data = super.toJSON();
+    //     // data.type = "PATH";
+    //     // data.value = this.value;
+    //     return data;
+    // }
 
-    fromJSON(jsonData) {
-        super.fromJSON(jsonData);
-        this.points = jsonData.points;
-    }
+    // fromJSON(jsonData) {
+    //     super.fromJSON(jsonData);
+    // }
 }
 
 export class Point extends Variable {
@@ -115,48 +129,49 @@ export class Point extends Variable {
         super(name);
         // Format: [x, y, z]
         this.type = "POINT";
-        this.coordinates = [];
-        
-        this.pointObject = undefined;
+        this.value = [];
     }
 
-    get() {
-        return this.coordinates;
-    }
+    // getValue() {
+    //     return this.coordinates;
+    // }
 
     set(point) {
-        this.coordinates = point;
+        this.value = point;
         this.display();
     }
 
     display() {
         // render path in three.js scene
-        if (this.pointObject)
-            deleteFromScene(this.pointObject);
+        if (this.threeDisplayObject)
+            deleteFromScene(this.threeDisplayObject);
 
-        this.pointObject = initSphere({color: "#2495D1"});
-        addToScene(this.pointObject);
-        console.log(this.pointObject);
+        this.threeDisplayObject = initSphere({color: "#2495D1"});
+        addToScene(this.threeDisplayObject);
+        console.log(this.threeDisplayObject);
         if (this.coordinates.length == 3)
-            this.pointObject.position.set(...this.coordinates);
+            this.threeDisplayObject.position.set(...this.value);
+
+        return this.threeDisplayObject;
+
     }
 
-    hide() {
-        if (this.pointObject)
-            deleteFromScene(this.pointObject);
-    }
+    // hide() {
+    //     if (this.pointObject)
+    //         deleteFromScene(this.pointObject);
+    // }
 
-    toJSON() {
-        let data = super.toJSON();
-        data.type = "POINT";
-        data.coordinates = this.coordinates;
-        return data;
-    }
+    // toJSON() {
+    //     let data = super.toJSON();
+    //     // data.type = "POINT";
+    //     data.coordinates = this.coordinates;
+    //     return data;
+    // }
 
-    fromJSON(jsonData) {
-        super.fromJSON(jsonData);
-        this.coordinates = jsonData.coordinates;
-    }
+    // fromJSON(jsonData) {
+    //     super.fromJSON(jsonData);
+    //     this.coordinates = jsonData.coordinates;
+    // }
 }
 
 export class Value extends Variable {
@@ -167,13 +182,11 @@ export class Value extends Variable {
         this.value = 0;
     }
 
-    get() {
-        return this.value;
-    }
+    // getValue() {
+    //     return this.value;
+    // }
 
-    set(value) {
-        this.value = value;
-    }
+
 
     display() {
         // render path in three.js scene
@@ -182,17 +195,17 @@ export class Value extends Variable {
     hide() {
     }
 
-    toJSON() {
-        let data = super.toJSON();
-        data.type = "VALUE";
-        data.value = this.value;
-        return data;
-    }
+    // toJSON() {
+    //     let data = super.toJSON();
+    //     // data.type = "VALUE";
+    //     data.value = this.value;
+    //     return data;
+    // }
 
-    fromJSON(jsonData) {
-        super.fromJSON(jsonData);
-        this.value = jsonData.value;
-    }
+    // fromJSON(jsonData) {
+    //     super.fromJSON(jsonData);
+    //     this.value = jsonData.value;
+    // }
 }
 
 export class PathSegments extends Variable {
@@ -200,75 +213,151 @@ export class PathSegments extends Variable {
     constructor(name) {
         super(name);
         // Format: [ [[x, y, z], [x, y, z], ...], [...] ]
-        this.segments = [];
+        this.value = [];
         this.type = "SEGMENTS";
 
-        this.pathObject = undefined;
+        this.threeDisplayObject = undefined;
     }
 
-    get() {
-        return this.segments;
-    }
-
-    // addPoint(point) {
-    //     this.points.push(point);
-    //     this.display(); // not the most efficient, would be nice to just append the new point
+    // getValue() {
+    //     return this.segments;
     // }
 
     display() {
         // render path in three.js scene
         // console.log("display path");
         // Initialize 3D viewer primitives
-        if (this.pathObject)
-            deleteFromScene(this.pathObject);
-        this.pathObject = initLine();
-        addToScene(this.pathObject);
+        if (this.threeDisplayObject)
+            deleteFromScene(this.threeDisplayObject);
+        this.threeDisplayObject = initLine();
+        addToScene(this.threeDisplayObject);
 
-        for (let s = 0; s < this.segments.length - 1; s++) {
-            for (let i = 0; i < this.segments[s].length - 1; i++) {
-                let ptA = this.segments[s][i];
-                let ptB = this.segments[s][i + 1];
-                addSegmentinLine(this.pathObject, [ptA[0], ptA[1], 0], [ptB[0], ptB[1], 0], "#2495D1");
+        for (let s = 0; s < this.value.length - 1; s++) {
+            for (let i = 0; i < this.value[s].length - 1; i++) {
+                let ptA = this.value[s][i];
+                let ptB = this.value[s][i + 1];
+                addSegmentinLine(this.threeDisplayObject, [ptA[0], ptA[1], 0], [ptB[0], ptB[1], 0], "#2495D1");
+            }
+        }
+
+        return this.threeDisplayObject;
+    }
+
+    // hide() {
+    //     // delete three.js objects
+    //     // console.log("hide path");
+    //     if (this.pathObject)
+    //         deleteFromScene(this.pathObject);
+    // }
+
+    // toJSON() {
+    //     let data = super.toJSON();
+    //     // data.type = "SEGMENTS";
+    //     data.segments = this.segments;
+    //     return data;
+    // }
+
+    // fromJSON(jsonData) {
+    //     super.fromJSON(jsonData);
+    //     this.segments = jsonData.segments;
+    // }
+}
+
+export class ExpressionVariable extends Variable {
+
+    constructor(name) {
+        super(name);
+        this.expression = `console.error("${name} unimplemented");`;
+        this.arguments = []; // format: [{name: "userDefinedVarName", key: varID}]
+        this.type = "EXPRESSION";
+        this.outputType = undefined;
+
+        this.threeDisplayObject = undefined;
+    }
+
+    // I guess there is a risk of infinite recursion here?
+    // Like if one variable depends on another, that depends on another...
+    // Maybe we don't allow derived variables to be used as arguments
+    getValue() {
+        // Evaluate expression
+        let fn = new Function(...this.arguments.map(arg => arg.name), this.expression);
+
+        // Read the current values of each argument
+        let argumentValues = [];
+        for (const arg of this.arguments) {
+            let varValue = applicationData.variables[arg.key].getValue();
+            argumentValues.push(varValue);
+        }
+        let res = fn(...argumentValues);
+
+        return res;
+    }
+
+    getOutputType() {
+        return this.outputType;
+    }
+
+    display() {
+        // render path in three.js scene
+        // dirty implementation:
+        if (this.outputType != undefined) {
+            this.hide();
+            console.log(this.outputType);
+            let outVar = createVariable(this.outputType, this.name);
+            let value = this.getValue();
+            if (value != undefined) {
+                outVar.set(value);
+                console.log("display output");
+                this.threeDisplayObject = outVar.display();
             }
         }
 
     }
 
-    hide() {
-        // delete three.js objects
-        // console.log("hide path");
-        if (this.pathObject)
-            deleteFromScene(this.pathObject);
-    }
+
 
     toJSON() {
         let data = super.toJSON();
-        data.type = "SEGMENTS";
-        data.segments = this.segments;
+        data.expression = this.expression;
+        data.arguments = this.arguments;
+        data.outputType = this.outputType;
         return data;
     }
 
     fromJSON(jsonData) {
         super.fromJSON(jsonData);
-        this.segments = jsonData.segments;
+        this.arguments = jsonData.arguments;
+        this.expression = jsonData.expression;
+        this.outputType = jsonData.outputType;
     }
 }
 
+export const variableTypes = Object.freeze({
+    "PATH": Path,
+    "POINT": Point,
+    "VALUE": Value,
+    "SEGMENTS": PathSegments,
+    "EXPRESSION": ExpressionVariable
+})
+
 export function createVariable(type, name) {
-    let variable;
-    switch(type) {
-        case "PATH":
-            variable = new Path(name);
-            break;
-        case "POINT":
-            variable = new Point(name);
-            break;
-        case "VALUE":
-            variable = new Value(name);
-            break;
-        case "SEGMENTS":
-            variable = new PathSegments(name);
-            break;
-    }
+    let VariableClass = variableTypes[type];
+    let variable = new VariableClass(name);
+    // switch(type) {
+    //     case "PATH":
+    //         variable = new Path(name);
+    //         break;
+    //     case "POINT":
+    //         variable = new Point(name);
+    //         break;
+    //     case "VALUE":
+    //         variable = new Value(name);
+    //         break;
+    //     case "SEGMENTS":
+    //         variable = new PathSegments(name);
+    //         break;
+    //     case "EXPRESSION":
+    //         variable = new ExpressionVariable(name)
+    // }
     return variable;
 }

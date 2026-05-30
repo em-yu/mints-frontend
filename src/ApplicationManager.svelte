@@ -24,6 +24,12 @@
         border-bottom: 1px white solid;
         padding: 10px;
     }
+
+    .main-controls {
+        display: flex;
+        flex-direction: row;
+        gap: 10px;
+    }
 </style>
 
 
@@ -35,13 +41,15 @@
         <input bind:value={currentAppName}/>
     </Parameter>
 
-    <Button onclick={loadApplication}>
-        Load
-    </Button>
+    <div class="main-controls">
+        <Button onclick={loadApplication}>
+            Load
+        </Button>
 
-    <Button onclick={saveApplication}>
-        Save
-    </Button>
+        <Button onclick={saveApplication}>
+            Save
+        </Button>
+    </div>
 
 
 </div> 

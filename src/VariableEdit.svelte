@@ -5,11 +5,15 @@
     import ToggleSelect from "./ui-components/ToggleSelect.svelte";
     import { programState } from './ProgramState.svelte';
     import SVGLoader from './SVGLoader.svelte';
+    import ProceduralLines from './ProceduralLines.svelte';
+    import Parameter from './ui-components/Parameter.svelte';
+    import InputMachineUI from './InputMachineUI.svelte';
+    import InputCodeUI from './InputCodeUI.svelte';
 
 
     let { variable, onDone = () => {} } = $props();
 
-    let valueDimension = $state('');
+    let inputType = $state("machine");
 
     $effect(() => {
         if (!variable.visible) {
@@ -18,24 +22,6 @@
 
     });
 
-    function addPoint() {
-        let pt = [programState.machine.x, programState.machine.y, programState.machine.z];
-        variable.addPoint(pt);
-    }
-
-    function setPoint() {
-        let pt = [programState.machine.x, programState.machine.y, programState.machine.z];
-        variable.set(pt);
-    }
-
-    function setValue() {
-        console.log(valueDimension)
-        if (valueDimension in programState.machine) {
-            let v = programState.machine[valueDimension];
-            
-            variable.set(v);
-        }
-    }
 
 </script>
 
@@ -49,29 +35,15 @@
 
 <h3>Edit - {variable.name}</h3>
 
+<!-- <Parameter label="Input type">
+    <ToggleSelect options={["machine", "code"]} bind:value={inputType}/>
+</Parameter> -->
+
 <div class="edit-controls">
-    <JogUI/>
-
-    {#if variable.type == "PATH"}
-        <div>
-            <Button onclick={addPoint}>Add point</Button>
-            <Button>Remove point</Button>
-        </div>
-    {:else if variable.type == "POINT"}
-        <Button onclick={setPoint}>Set point</Button>
-    {:else if variable.type == "VALUE"}
-        <div>
-            <ToggleSelect options={["x", "y", "z"]} bind:value={valueDimension}/>
-            <Button onclick={setValue}>Set</Button>
-        </div>
-    {:else if variable.type == "SEGMENTS"}
-        <div>
-            <!-- <Button onclick={addPoint}>Add point</Button> -->
-             <SVGLoader variable={variable}/>
-
-        </div>
+    {#if variable.type == "EXPRESSION"}
+        <InputCodeUI variable={variable} />
     {:else}
-        Variable type {variable.type} unknown.
+        <InputMachineUI variable={variable} />
     {/if}
 
     <Button onclick={onDone}>

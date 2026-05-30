@@ -57,6 +57,8 @@
                         let x = segment.point.x * scale;
                         let y = segment.point.y * scale;
 
+                        console.log([x, y]);
+
                         segmentPts.push([x, y]);
 
                     });

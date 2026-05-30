@@ -20,6 +20,11 @@
 
     }
 
+    function stop() {
+        program.hide();
+        mainQueue.reset();
+    }
+
     function runProgram(program) {
         let queue = program.buildQueue();
         queue.unshift(new CallbackAction(
@@ -92,6 +97,12 @@
         padding: 10px;
     }
 
+    .main-controls {
+        display: flex;
+        flex-direction: row;
+        gap: 10px;
+    }
+
     .program-triggers {
         margin-left: 10px;
         border-left: 1px solid white;
@@ -102,7 +113,10 @@
 <div class="container">
     <h2>Run - {applicationData.name}</h2>
 
-    <Button onclick={start}>Start</Button>
+    <div class="main-controls">
+        <Button onclick={start}>Start</Button>
+        <Button onclick={stop}>Stop</Button>
+    </div>
 
     <h3>Program sequence</h3>
     {#each applicationData.sequence as programID, index}

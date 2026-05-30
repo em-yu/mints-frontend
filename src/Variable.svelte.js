@@ -263,6 +263,8 @@ export class PathSegments extends Variable {
     // }
 }
 
+import { ImprovedNoise } from 'three/addons/math/ImprovedNoise.js';
+
 export class ExpressionVariable extends Variable {
 
     constructor(name) {
@@ -280,7 +282,8 @@ export class ExpressionVariable extends Variable {
     // Maybe we don't allow derived variables to be used as arguments
     getValue() {
         // Evaluate expression
-        let fn = new Function(...this.arguments.map(arg => arg.name), this.expression);
+        let allArgs = this.arguments.map(arg => arg.name).concat(["ImprovedNoise"])
+        let fn = new Function(...allArgs, this.expression);
 
         // Read the current values of each argument
         let argumentValues = [];
@@ -288,7 +291,8 @@ export class ExpressionVariable extends Variable {
             let varValue = applicationData.variables[arg.key].getValue();
             argumentValues.push(varValue);
         }
-        let res = fn(...argumentValues);
+        let allArgsValue = argumentValues.concat([ImprovedNoise]);
+        let res = fn(...allArgsValue);
 
         return res;
     }

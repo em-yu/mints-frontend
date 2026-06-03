@@ -124,7 +124,14 @@ export class Program {
         console.error("unimplemented!");
     }
 
-    
+    getPauseActions() {
+        return [];
+    }
+
+    getResumeActions() {
+        return [];
+    }
+
 
     toJSON() {
         return {
@@ -285,7 +292,7 @@ export class DrawSegments2D extends Program {
         let queue = [];
 
         queue.push(new Action("GO_TO", {"target": [positionWhenPaused.x, positionWhenPaused.y, this.get("zUp")]}));
-        queue.push(new Action("GO_TO", {"target": [positionWhenPaused.x, positionWhenPaused.y, this.get("zDown")]}));
+        queue.push(new Action("GO_TO", {"target": [positionWhenPaused.x, positionWhenPaused.y, positionWhenPaused.z]}));
 
         return queue;
     }

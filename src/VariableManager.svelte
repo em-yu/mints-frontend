@@ -20,6 +20,10 @@
         editVar = variable;
     }
 
+    function deleteVariable(variable) {
+        delete applicationData.variables[variable.ID];
+    }
+
 </script>
 
 
@@ -68,6 +72,9 @@
                 </Button>
                 <Button onclick={() => editVariable(variable)}>
                     <i class="material-icons">edit</i>
+                </Button>
+                <Button onclick={() => deleteVariable(variable)}>
+                    <i class="material-icons">delete</i>
                 </Button>
             </div>
         </div>

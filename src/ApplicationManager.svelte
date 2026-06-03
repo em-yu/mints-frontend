@@ -4,6 +4,7 @@
     import { send, saveApplicationData } from "./websocket.js";
 
     let currentAppName = "test_application";
+    // let currentAppName = "noisy_lines_dip_7x10";
 
     function loadApplication() {
         send({

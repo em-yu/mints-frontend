@@ -13,7 +13,7 @@
 
     let { variable, onDone = () => {} } = $props();
 
-    let inputType = $state("machine");
+    // let newVarName = $state("");
 
     $effect(() => {
         if (!variable.visible) {
@@ -21,6 +21,14 @@
         }
 
     });
+
+    // onMount(() => {
+    //     newVarName = variable.name;
+    // });
+
+    // function setName() {
+    //     variable.nam
+    // }
 
 
 </script>
@@ -35,9 +43,9 @@
 
 <h3>Edit - {variable.name}</h3>
 
-<!-- <Parameter label="Input type">
-    <ToggleSelect options={["machine", "code"]} bind:value={inputType}/>
-</Parameter> -->
+<Parameter label="Name">
+    <input bind:value={variable.name}/>
+</Parameter>
 
 <div class="edit-controls">
     {#if variable.type == "EXPRESSION"}

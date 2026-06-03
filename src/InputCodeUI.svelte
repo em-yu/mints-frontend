@@ -16,6 +16,9 @@
 
     let createInputVarUIOpen = $state(false);
 
+    let newInputVarName = $state("");
+    let newInputVarObject = $state(undefined);
+
     let editorView;
 
     onMount(() => {
@@ -50,6 +53,14 @@
         // console.log(res);
     }
 
+    function addInputVariable() {
+        console.log(newInputVarName);
+        console.log(newInputVarObject);
+
+        variable.arguments.push({name: newInputVarName, key: newInputVarObject.ID});
+        inputVariables = variable.arguments;
+    }
+
 
 </script>
 
@@ -73,28 +84,35 @@
 {#each inputVariables as argument}
 <div class="var-button">
     <div>
-        {argument.label}
+        const {argument.name} = {applicationData.variables[argument.key].name};
     </div>
-    <div class="var-actions">
+    <!-- <div class="var-actions">
         <select value={applicationData.variables[argument.key]}>
             {#each Object.values(applicationData.variables) as varOption}
                 <option>{varOption}</option>
             {/each}
         </select>
-    </div>
+    </div> -->
 </div>
 {/each}
 </div>
 
 <!-- UI to create new input variables -->
-<Button onclick={() => {createInputVarUIOpen = true;}}>Create</Button>
+<!-- <Button onclick={() => {createInputVarUIOpen = true;}}>Create</Button> -->
 
-{#if createInputVarUIOpen}
+<!-- {#if createInputVarUIOpen} -->
 <Parameter label="Variable name">
-    <input/>
+    <input bind:value={newInputVarName}/>
 </Parameter>
-<Button onclick={() => {createInputVarUIOpen = false; console.log("todo: add new variable to the list of arguments")}}>Done</Button>
-{/if}
+<Parameter label="Variable">
+    <select bind:value={newInputVarObject}>
+        {#each Object.values(applicationData.variables) as varOption}
+            <option value={varOption}>{varOption.name}</option>
+        {/each}
+    </select>
+</Parameter>
+<Button onclick={addInputVariable}>Add</Button>
+<!-- {/if} -->
 
 <Parameter label="Expression">
 <div id="code-editor"></div>

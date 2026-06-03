@@ -1,17 +1,18 @@
 <script>
     import { applicationData, programState } from "./ProgramState.svelte";
-    import { CallbackAction, mainQueue } from "./ActionQueue.js";
+    import { CallbackAction, mainQueue, Action } from "./ActionQueue.js";
     import Button from "./ui-components/Button.svelte";
+    import { onDestroy } from "svelte";
 
     let activeSequenceIdx = $state(-1);
     let activeProgram = $state(undefined);
 
+    let running = false;
 
-    $effect(() => {
-        // applicationData.sequence
-    })
+
 
     function start() {
+        running = true;
         let firstProgramID = applicationData.sequence[0];
         let firstProgram = applicationData.programs[firstProgramID];
         activeSequenceIdx = 0;
@@ -21,8 +22,42 @@
     }
 
     function stop() {
-        program.hide();
+        running = false;
+        activeProgram.hide();
+        // TODO: eventually, the program itself could define its "stop" actions
+        // since the move that brings the machine back to its home position should be programmed in a way that avoids collisions
+        let queue = activeProgram.getPauseActions(programState.machine);
+        queue.push(new Action("GO_TO", {"target": [0, 0, 10]}));
+        queue.push(new Action("GO_TO", {"target": [0, 0, 0]}));
         mainQueue.reset();
+
+        mainQueue.concatenate(queue);
+    }
+
+    function handleKeyDown(e) {
+        console.log(e.code);
+        if (e.code == "Space") {
+            if (running) {
+                stop();
+            }
+            else {
+                start();
+            }
+        }
+
+        // Look if there's any relevant trigger
+        if (activeProgram) {
+            let activeTriggers = applicationData.triggers.filter(trigger => trigger.programID == activeProgram.ID);
+
+            for (const trigger of activeTriggers) {
+                if (trigger.keyPress == e.code) {
+                    runTrigger(trigger.programs);
+                }
+            }
+        }
+        
+
+        
     }
 
     function runProgram(program) {
@@ -44,6 +79,8 @@
                     console.log("done with sequence!");
                     activeProgram = undefined;
                     activeSequenceIdx = -1;
+                    mainQueue.append(new Action("GO_TO", {"target": [0, 0, 10]}));
+                    mainQueue.append(new Action("GO_TO", {"target": [0, 0, 0]}));
                 }
             }
         ))
@@ -56,12 +93,23 @@
     function runTrigger(triggeredPrograms) {
         // TODO: handle multiple programs..
 
-        let triggeredProgram = applicationData.programs[triggeredPrograms[0]];
+        let queue = [];
+        let interruptedProgram = activeProgram;
 
-        let queue = triggeredProgram.buildQueue();
+        for(const triggeredProgramID of triggeredPrograms) {
+            let triggeredProgram = applicationData.programs[triggeredProgramID];
+            let progQueue = triggeredProgram.buildQueue();
+            progQueue.unshift(new CallbackAction(
+                () => {
+                    activeProgram = triggeredProgram;
+                    // TODO: maybe here we also handle showing/hiding prog specific UI
+                }
+            ))
+            queue = queue.concat(progQueue);
+        }
+
         console.log(queue);
 
-        let interruptedProgram = activeProgram;
         let pauseQueue = interruptedProgram.getPauseActions(programState.machine);
         let resumeQueue = interruptedProgram.getResumeActions(programState.machine);
 
@@ -70,7 +118,10 @@
         queue.unshift(new CallbackAction(
             () => {
                 interruptedProgram.hide();
-                triggeredProgram.display();
+                for(const triggeredProgramID of triggeredPrograms) {
+                    let triggeredProgram = applicationData.programs[triggeredProgramID];
+                    triggeredProgram.display();
+                }
             }
         ))
 
@@ -79,13 +130,15 @@
             () => {
                 console.log("resuming...");
                 interruptedProgram.display();
-                triggeredProgram.hide();
+                for(const triggeredProgramID of triggeredPrograms) {
+                    let triggeredProgram = applicationData.programs[triggeredProgramID];
+                    triggeredProgram.hide();
+                }
                 activeProgram = interruptedProgram;
             }
         ))
 
         mainQueue.insert(queue);
-        activeProgram = triggeredProgram;
     }
 
 
@@ -109,6 +162,8 @@
         padding: 0 10px;
     }
 </style>
+
+<svelte:window onkeydown={handleKeyDown} /> 
 
 <div class="container">
     <h2>Run - {applicationData.name}</h2>

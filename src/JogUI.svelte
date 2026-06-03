@@ -64,6 +64,6 @@
 </script>
 
 
-<div>Jog: use keyboard WASD to move machine in XY</div>
+<div onkeydown={handleKeydown} onkeyup={handleKeyUp} role="none" tabindex="-1">Jog: use keyboard WASD to move machine in XY</div>
 
-<svelte:window onkeydown={handleKeydown} onkeyup={handleKeyUp} />
+<!-- <svelte:window onkeydown={handleKeydown} onkeyup={handleKeyUp} /> -->

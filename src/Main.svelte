@@ -58,7 +58,7 @@
     }
 
     .mode-ui {
-        display: none;
+        display: flex;
         width: 450px;
         border-top: 4px solid #2495D1;
         border-right: 4px solid #2495D1;
@@ -66,10 +66,6 @@
         flex-grow: 2;
         overflow: auto;
         flex-direction: column;
-    }
-
-    .mode-ui.active {
-        display: flex;
     }
 
 </style>
@@ -85,14 +81,18 @@
                 edit
             </button>
         </div>
-        <div class="mode-ui" class:active={mode == "PLAY"}>
-            <ExecutionUI/>
-        </div>
-        <div class="mode-ui" class:active={mode == "EDIT"}>
-            <ApplicationManager/>
-            <VariableManager/>
-            <ProgramManager/>
-        </div>
+        {#if mode == "PLAY"}
+            <div class="mode-ui">
+                <ExecutionUI/>
+            </div>
+        {/if}
+        {#if mode == "EDIT"}
+            <div class="mode-ui">
+                <ApplicationManager/>
+                <VariableManager/>
+                <ProgramManager/>
+            </div>
+        {/if}
     </div>
     <Viewer/>
 

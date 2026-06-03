@@ -85,12 +85,12 @@ class ExecutionQueue {
         this.promiseTail = this.promiseTail.then(() => {
             this.queue.shift();
             // console.log(this.queue.length);
-            console.log("executing " + debugMsg);
+            // console.log("executing " + debugMsg);
             this.currentAction = action;
             return action.execute();
         },
         () => {
-            console.log("rejected " + debugMsg);
+            // console.log("rejected " + debugMsg);
             // return Promise.resolve();
             return Promise.reject(new Error("Queue was interrupted by user."));
         }

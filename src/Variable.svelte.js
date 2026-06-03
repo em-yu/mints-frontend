@@ -149,7 +149,7 @@ export class Point extends Variable {
         this.threeDisplayObject = initSphere({color: "#2495D1"});
         addToScene(this.threeDisplayObject);
         console.log(this.threeDisplayObject);
-        if (this.coordinates.length == 3)
+        if (this.value.length == 3)
             this.threeDisplayObject.position.set(...this.value);
 
         return this.threeDisplayObject;

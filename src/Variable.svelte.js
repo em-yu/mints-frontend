@@ -225,14 +225,13 @@ export class PathSegments extends Variable {
 
     display() {
         // render path in three.js scene
-        // console.log("display path");
         // Initialize 3D viewer primitives
         if (this.threeDisplayObject)
             deleteFromScene(this.threeDisplayObject);
         this.threeDisplayObject = initLine();
         addToScene(this.threeDisplayObject);
 
-        for (let s = 0; s < this.value.length - 1; s++) {
+        for (let s = 0; s < this.value.length; s++) {
             for (let i = 0; i < this.value[s].length - 1; i++) {
                 let ptA = this.value[s][i];
                 let ptB = this.value[s][i + 1];
@@ -270,7 +269,7 @@ export class ExpressionVariable extends Variable {
     constructor(name) {
         super(name);
         this.expression = `console.error("${name} unimplemented");`;
-        this.arguments = []; // format: [{name: "userDefinedVarName", key: varID}]
+        this.arguments = []; // format: [{name: "userDefinedVarName", key: varID, src: "data" OR "ui", default: some_value}]
         this.type = "EXPRESSION";
         this.outputType = undefined;
 
@@ -280,7 +279,7 @@ export class ExpressionVariable extends Variable {
     // I guess there is a risk of infinite recursion here?
     // Like if one variable depends on another, that depends on another...
     // Maybe we don't allow derived variables to be used as arguments
-    getValue() {
+    getValue(userInputArgs = {}) {
         // Evaluate expression
         let allArgs = this.arguments.map(arg => arg.name).concat(["ImprovedNoise"])
         let fn = new Function(...allArgs, this.expression);
@@ -288,8 +287,21 @@ export class ExpressionVariable extends Variable {
         // Read the current values of each argument
         let argumentValues = [];
         for (const arg of this.arguments) {
-            let varValue = applicationData.variables[arg.key].getValue();
-            argumentValues.push(varValue);
+            if (arg.src == "data") {
+                let varValue = applicationData.variables[arg.key].getValue();
+                argumentValues.push(varValue);
+            }
+            else if (arg.src == "ui") {
+                let varValue = arg.default;
+                if (arg.name in userInputArgs) {
+                    varValue = userInputArgs[arg.key];
+                }
+                argumentValues.push(varValue);
+            }
+            else {
+                argumentValues.push(arg.default);
+                console.error(`Variable source ${arg.src} is unknown.`);
+            }
         }
         let allArgsValue = argumentValues.concat([ImprovedNoise]);
         let res = fn(...allArgsValue);
@@ -312,6 +324,7 @@ export class ExpressionVariable extends Variable {
             if (value != undefined) {
                 outVar.set(value);
                 console.log("display output");
+                console.log(value);
                 this.threeDisplayObject = outVar.display();
             }
         }

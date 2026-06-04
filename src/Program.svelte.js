@@ -34,9 +34,9 @@ export class Program {
     //     }
     // }
 
-    get(name) {
+    get(name, optUserInput = {}) {
 
-        return this.getVariable(name).getValue();
+        return this.getVariable(name).getValue(optUserInput);
 
     }
 
@@ -157,12 +157,13 @@ export class ExecutePath extends Program {
     }
 
 
-    buildQueue() {
+    // TODO: here we could pass the user input down to the expression variables
+    buildQueue(optUserInput = {}) {
         let queue = [];
         // let pathPoints = [];
 
         // Read variables
-        let path = this.get("path");
+        let path = this.get("path", optUserInput);
 
         path.forEach(pt => {
             queue.push(new Action("GO_TO", {"target": pt}));
@@ -241,14 +242,14 @@ export class DrawSegments2D extends Program {
     }
 
 
-    buildQueue() {
+    buildQueue(optUserInput = {}) {
         let queue = [];
         // let pathPoints = [];
 
         // Read variables
-        let segments2D = this.get("segments2D");
-        let zUp = this.get("zUp");
-        let zDown = this.get("zDown");
+        let segments2D = this.get("segments2D", optUserInput);
+        let zUp = this.get("zUp", optUserInput);
+        let zDown = this.get("zDown", optUserInput);
 
         console.log(segments2D);
 

@@ -8,6 +8,7 @@
     import Parameter from "./ui-components/Parameter.svelte";
     import { variableTypes } from "./Variable.svelte";
     import { applicationData } from "./ProgramState.svelte";
+    import ToggleSelect from "./ui-components/ToggleSelect.svelte";
 
     let { variable } = $props();
 
@@ -17,6 +18,8 @@
     let createInputVarUIOpen = $state(false);
 
     let newInputVarName = $state("");
+    let newInputVarType = $state("user input");
+    let newInputVarDefault = $state(0);
     let newInputVarObject = $state(undefined);
 
     let editorView;
@@ -57,7 +60,16 @@
         console.log(newInputVarName);
         console.log(newInputVarObject);
 
-        variable.arguments.push({name: newInputVarName, key: newInputVarObject.ID});
+        if (newInputVarType == "user input") {
+            variable.arguments.push({name: newInputVarName, key: undefined, src: "ui", default: newInputVarDefault});
+
+        }
+
+        if (newInputVarType == "program data") {
+            variable.arguments.push({name: newInputVarName, key: newInputVarObject.ID, src: "data"});
+        }
+
+        // Trigger update UI
         inputVariables = variable.arguments;
     }
 
@@ -80,11 +92,49 @@
 </Parameter>
 
 <!-- UI to view/edit input variables -->
+
+<!-- UI to create new input variables -->
+<!-- <Button onclick={() => {createInputVarUIOpen = true;}}>Create</Button> -->
+
+<!-- {#if createInputVarUIOpen} -->
+<Parameter label="Variable name">
+    <input bind:value={newInputVarName}/>
+</Parameter>
+<Parameter label="Variable source">
+    <ToggleSelect options={["user input", "program data"]} bind:value={newInputVarType}/>
+</Parameter>
+{#if newInputVarType == "program data"}
+<Parameter label="Variable">
+    <select bind:value={newInputVarObject}>
+        {#each Object.values(applicationData.variables) as varOption}
+            <option value={varOption}>{varOption.name}</option>
+        {/each}
+    </select>
+</Parameter>
+{:else if newInputVarType == "user input"}
+    <Parameter label="type">
+        <select bind:value={newInputVarObject}>
+            {#each ["int", "1D", "2D", "3D"] as varOption}
+                <option value={varOption}>{varOption}</option>
+            {/each}
+        </select>
+    </Parameter>
+    <Parameter label="default value">
+        <input bind:value={newInputVarDefault}/>
+    </Parameter>
+{/if}
+<Button onclick={addInputVariable}>Add</Button>
+<!-- {/if} -->
+
 <div>
 {#each inputVariables as argument}
 <div class="var-button">
     <div>
+    {#if argument.src == "data"}
         const {argument.name} = {applicationData.variables[argument.key].name};
+    {:else if argument.src == "ui"}
+        const {argument.name} = input;
+    {/if}
     </div>
     <!-- <div class="var-actions">
         <select value={applicationData.variables[argument.key]}>
@@ -96,23 +146,6 @@
 </div>
 {/each}
 </div>
-
-<!-- UI to create new input variables -->
-<!-- <Button onclick={() => {createInputVarUIOpen = true;}}>Create</Button> -->
-
-<!-- {#if createInputVarUIOpen} -->
-<Parameter label="Variable name">
-    <input bind:value={newInputVarName}/>
-</Parameter>
-<Parameter label="Variable">
-    <select bind:value={newInputVarObject}>
-        {#each Object.values(applicationData.variables) as varOption}
-            <option value={varOption}>{varOption.name}</option>
-        {/each}
-    </select>
-</Parameter>
-<Button onclick={addInputVariable}>Add</Button>
-<!-- {/if} -->
 
 <Parameter label="Expression">
 <div id="code-editor"></div>

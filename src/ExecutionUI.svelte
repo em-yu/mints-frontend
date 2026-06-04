@@ -63,6 +63,12 @@
         
     }
 
+    // TODO: before building the queue, we first must:
+    // - check if the program variables request any user input
+    // - if yes, 
+    //    halt queue
+    //    display the appropriate user inputs
+    //    build program queue and append upon clicking "done"
     function runProgram(program) {
         let queue = program.buildQueue();
         queue.unshift(new CallbackAction(

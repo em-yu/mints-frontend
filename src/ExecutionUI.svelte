@@ -7,7 +7,7 @@
     let activeSequenceIdx = $state(-1);
     let activeProgram = $state(undefined);
 
-    let running = false;
+    let running = $state(false);
 
 
 
@@ -23,15 +23,18 @@
 
     function stop() {
         running = false;
-        activeProgram.hide();
-        // TODO: eventually, the program itself could define its "stop" actions
-        // since the move that brings the machine back to its home position should be programmed in a way that avoids collisions
-        let queue = activeProgram.getPauseActions(programState.machine);
-        queue.push(new Action("GO_TO", {"target": [0, 0, 10]}));
-        queue.push(new Action("GO_TO", {"target": [0, 0, 0]}));
-        mainQueue.reset();
+        if (activeProgram) {
+            activeProgram.hide();
+            // TODO: eventually, the program itself could define its "stop" actions
+            // since the move that brings the machine back to its home position should be programmed in a way that avoids collisions
+            let queue = activeProgram.getPauseActions(programState.machine);
+            queue.push(new Action("GO_TO", {"target": [0, 0, 10]}));
+            queue.push(new Action("GO_TO", {"target": [0, 0, 0]}));
+            mainQueue.reset();
 
-        mainQueue.concatenate(queue);
+            mainQueue.concatenate(queue);
+        }
+
     }
 
     function handleKeyDown(e) {
@@ -77,6 +80,7 @@
                 }
                 else {
                     console.log("done with sequence!");
+                    running = false;
                     activeProgram = undefined;
                     activeSequenceIdx = -1;
                     mainQueue.append(new Action("GO_TO", {"target": [0, 0, 10]}));
@@ -169,8 +173,8 @@
     <h2>Run - {applicationData.name}</h2>
 
     <div class="main-controls">
-        <Button onclick={start}>Start</Button>
-        <Button onclick={stop}>Stop</Button>
+        <Button onclick={start} disabled={running}>Start</Button>
+        <Button onclick={stop} disabled={!running}>Stop</Button>
     </div>
 
     <h3>Program sequence</h3>

@@ -30,7 +30,7 @@
 	}
 	button:disabled {
 		/* background-color: #cccccc; */
-		cursor: wait;
+		cursor: default;
 		border-color: #666666;
 		color: #666666;
 	}

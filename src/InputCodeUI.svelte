@@ -1,7 +1,9 @@
 <script>
     import {EditorState} from "@codemirror/state"
     import {EditorView, basicSetup} from "codemirror"
+    import {keymap} from "@codemirror/view"
     import {defaultKeymap} from "@codemirror/commands"
+    import {indentWithTab} from "@codemirror/commands"
     import {javascript} from "@codemirror/lang-javascript"
     import { onMount } from "svelte";
     import Button from "./ui-components/Button.svelte";
@@ -28,7 +30,7 @@
         // TODO: pre-populate the editor with dummy code adapted to the variable type
         let editorState = EditorState.create({
         doc: variable.expression,
-        extensions: [basicSetup, javascript()]
+        extensions: [basicSetup, keymap.of([indentWithTab]), javascript()]
         })
 
         editorView = new EditorView({

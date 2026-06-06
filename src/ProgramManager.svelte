@@ -25,7 +25,7 @@
         padding: 10px;
     }
 
-    .prog-button {
+    /* .prog-button {
         padding: 5px;
         margin-bottom: 5px;
         border-bottom: 1px solid white;
@@ -40,7 +40,7 @@
         display: flex;
         flex-direction: row;
         gap: 2px;
-    }
+    } */
 
 </style>
 
@@ -48,7 +48,7 @@
 <div class="container">
 
     <h2>Programs</h2>
-    <div>
+    <!-- <div>
         {#each Object.values(applicationData.programs) as program}
         <div class="prog-button">
             <div>
@@ -66,7 +66,7 @@
         <ProgramEdit program={editProgram} onDone={() => {editProgram = undefined;}}/>
     {:else}
         <ProgramCreate/>
-    {/if}
+    {/if} -->
 
     <ProgramExecutionEdit/>
 

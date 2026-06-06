@@ -283,18 +283,20 @@ export class ExpressionVariable extends Variable {
         // Evaluate expression
         let allArgs = this.arguments.map(arg => arg.name).concat(["ImprovedNoise"])
         let fn = new Function(...allArgs, this.expression);
+        console.log(userInputArgs);
 
         // Read the current values of each argument
         let argumentValues = [];
         for (const arg of this.arguments) {
             if (arg.src == "data") {
-                let varValue = applicationData.variables[arg.key].getValue();
+                let varValue = applicationData.variables[arg.key].getValue(userInputArgs);
                 argumentValues.push(varValue);
             }
             else if (arg.src == "ui") {
                 let varValue = arg.default;
                 if (arg.name in userInputArgs) {
-                    varValue = userInputArgs[arg.key];
+                    varValue = userInputArgs[arg.name];
+                    console.log(varValue);
                 }
                 argumentValues.push(varValue);
             }
@@ -313,18 +315,35 @@ export class ExpressionVariable extends Variable {
         return this.outputType;
     }
 
-    display() {
+    getUIArguments() {
+        let args = this.arguments.filter(arg => arg.src == "ui");
+        // also add all arguments of "expression" type arguments..
+        for (let arg of this.arguments) {
+            if (arg.src == "data") {
+                let argValue = applicationData.variables[arg.key];
+                console.log(argValue);
+                if (argValue.type == "EXPRESSION") {
+                    let childArgs = argValue.getUIArguments();
+                    args = args.concat(childArgs);
+                }
+            }
+
+        }
+        return args;
+    }
+
+    display(userInputArgs = {}) {
         // render path in three.js scene
         // dirty implementation:
         if (this.outputType != undefined) {
             this.hide();
             console.log(this.outputType);
             let outVar = createVariable(this.outputType, this.name);
-            let value = this.getValue();
+            let value = this.getValue(userInputArgs);
             if (value != undefined) {
                 outVar.set(value);
-                console.log("display output");
-                console.log(value);
+                // console.log("display output");
+                // console.log(value);
                 this.threeDisplayObject = outVar.display();
             }
         }

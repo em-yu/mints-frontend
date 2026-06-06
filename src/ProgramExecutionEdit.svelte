@@ -24,7 +24,7 @@
         gap: 10px;
     }
 
-    .program-row {
+    /* .program-row {
         padding: 5px;
         margin-bottom: 5px;
         border-bottom: 1px solid white;
@@ -39,7 +39,7 @@
         display: flex;
         flex-direction: row;
         gap: 2px;
-    }
+    } */
 
     .program-triggers {
         margin-left: 10px;
@@ -63,28 +63,25 @@
 <div class="edit-controls">
 
     <!-- Ordered list that can be edited -->
-    {#each applicationData.sequence as programID, index}
+    <!-- {#each applicationData.sequence as programID, index}
         <div class="program-row">
             <div>{index + 1} - {applicationData.programs[programID].name}</div>
             <div class="prog-actions">
-                <!-- <Button onclick={() => {}}>
-                    <i class="material-icons">arrow_circle_right</i>
-                </Button> -->
             </div>
-        </div>
+        </div> -->
         <div class="program-triggers">
-            {#each applicationData.triggers.filter(trigger => trigger.programID == programID) as trigger}
+            {#each applicationData.triggers as trigger}
                 <div>
-                    {trigger.name} ({trigger.buttonLabel})
+                    {trigger.name}
                 </div>
-                {#each trigger.programs as triggeredProgram, triggeredProgramIdx}
+                {#each trigger.paths as triggeredPath, triggeredPathIdx}
                     <div>
-                        {triggeredProgramIdx + 1} - {applicationData.programs[triggeredProgram].name}
+                        {triggeredPathIdx + 1} - {applicationData.variables[triggeredPath].name}
                     </div>
                 {/each}
             {/each}
         </div>
-    {/each}
+    <!-- {/each} -->
 
     <div class="add-row">
         <select bind:value={programToAdd}>

@@ -90,7 +90,7 @@
             <div class="mode-ui">
                 <ApplicationManager/>
                 <VariableManager/>
-                <ProgramManager/>
+                <!-- <ProgramManager/> -->
             </div>
         {/if}
     </div>

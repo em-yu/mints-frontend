@@ -33,7 +33,9 @@ export const applicationData = $state({
     ],
     "triggers": []
         // program_ID : [{ name: "human readable name", buttonLabel: "Button label", programs: [program_1, program_2, ...] }]
-})
+});
+
+export const dimensions = ["x", "y", "z"];
 
 let nextVarID = 0;
 export const getNextVariableUID = () => {

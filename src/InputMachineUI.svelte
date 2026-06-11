@@ -1,41 +1,25 @@
 <script>
-    import { onDestroy, onMount, untrack } from 'svelte';
-    import Button from "./ui-components/Button.svelte";
     import JogUI from "./JogUI.svelte";
     import ToggleSelect from "./ui-components/ToggleSelect.svelte";
-    import { programState } from './ProgramState.svelte';
+    import { programState, dimensions } from './ProgramState.svelte';
     import Parameter from './ui-components/Parameter.svelte';
 
 
-    let { variable } = $props();
+    let { type, value = $bindable() } = $props();
 
     let valueDimension = $state('');
 
     $effect(() => {
-        if (!variable.visible) {
-            untrack(() => variable.toggleVisibility());
-        }
+        let pos = programState.machine;
 
-    });
+        untrack(() => {
+            if (type == "PATH" | type == "POINT")
+                value = Object.values(pos);
 
-    function addPoint() {
-        let pt = [programState.machine.x, programState.machine.y, programState.machine.z];
-        variable.addPoint(pt);
-    }
-
-    function setPoint() {
-        let pt = [programState.machine.x, programState.machine.y, programState.machine.z];
-        variable.set(pt);
-    }
-
-    function setValue() {
-        console.log(valueDimension)
-        if (valueDimension in programState.machine) {
-            let v = programState.machine[valueDimension];
-            
-            variable.set(v);
-        }
-    }
+            if (type == "VALUE")
+                value = pos[valueDimension];
+        })
+    })
 
 </script>
 
@@ -43,20 +27,23 @@
 
 <JogUI/>
 
-{programState.machine.x} {programState.machine.y} {programState.machine.z}
+<div>
+Machine position = 
+{#each dimensions as dim}
+    {programState.machine[dim]}{' '}
+{/each}
+</div>
 
-{#if variable.type == "PATH"}
+{#if (type == "PATH" | type == "POINT")}
+    Point = 
+    {#each dimensions as dim}
+        {programState.machine[dim]}{' '}
+    {/each}
+{:else if type == "VALUE"}
     <div>
-        <Button onclick={addPoint}>Add point</Button>
-        <Button>Remove point</Button>
-    </div>
-{:else if variable.type == "POINT"}
-    <Button onclick={setPoint}>Set point</Button>
-{:else if variable.type == "VALUE"}
-    <div>
-        <ToggleSelect options={["x", "y", "z"]} bind:value={valueDimension}/>
-        <Button onclick={setValue}>Set</Button>
+        <ToggleSelect options={dimensions} bind:value={valueDimension}/>
+        Value = {programState.machine[valueDimension]}
     </div>
 {:else}
-    Variable type {variable.type} unknown.
+    Variable type {type} unknown.
 {/if}

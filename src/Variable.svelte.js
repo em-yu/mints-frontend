@@ -8,7 +8,7 @@ export class Variable {
         this.name = $state(name);
         this.visible = $state(false);
         this.ID = -1;
-        this.value = undefined;
+        this.value = $state(undefined);
 
         this.threeDisplayObject = undefined;
     }
@@ -80,6 +80,11 @@ export class Path extends Variable {
     addPoint(point) {
         this.value.push(point);
         this.display(); // not the most efficient, would be nice to just append the new point
+    }
+
+    removePoint() {
+        this.value.pop();
+        this.display();
     }
 
     display() {
@@ -208,172 +213,172 @@ export class Value extends Variable {
     // }
 }
 
-export class PathSegments extends Variable {
+// export class PathSegments extends Variable {
 
-    constructor(name) {
-        super(name);
-        // Format: [ [[x, y, z], [x, y, z], ...], [...] ]
-        this.value = [];
-        this.type = "SEGMENTS";
+//     constructor(name) {
+//         super(name);
+//         // Format: [ [[x, y, z], [x, y, z], ...], [...] ]
+//         this.value = [];
+//         this.type = "SEGMENTS";
 
-        this.threeDisplayObject = undefined;
-    }
+//         this.threeDisplayObject = undefined;
+//     }
 
-    // getValue() {
-    //     return this.segments;
-    // }
+//     // getValue() {
+//     //     return this.segments;
+//     // }
 
-    display() {
-        // render path in three.js scene
-        // Initialize 3D viewer primitives
-        if (this.threeDisplayObject)
-            deleteFromScene(this.threeDisplayObject);
-        this.threeDisplayObject = initLine();
-        addToScene(this.threeDisplayObject);
+//     display() {
+//         // render path in three.js scene
+//         // Initialize 3D viewer primitives
+//         if (this.threeDisplayObject)
+//             deleteFromScene(this.threeDisplayObject);
+//         this.threeDisplayObject = initLine();
+//         addToScene(this.threeDisplayObject);
 
-        for (let s = 0; s < this.value.length; s++) {
-            for (let i = 0; i < this.value[s].length - 1; i++) {
-                let ptA = this.value[s][i];
-                let ptB = this.value[s][i + 1];
-                addSegmentinLine(this.threeDisplayObject, [ptA[0], ptA[1], 0], [ptB[0], ptB[1], 0], "#2495D1");
-            }
-        }
+//         for (let s = 0; s < this.value.length; s++) {
+//             for (let i = 0; i < this.value[s].length - 1; i++) {
+//                 let ptA = this.value[s][i];
+//                 let ptB = this.value[s][i + 1];
+//                 addSegmentinLine(this.threeDisplayObject, [ptA[0], ptA[1], 0], [ptB[0], ptB[1], 0], "#2495D1");
+//             }
+//         }
 
-        return this.threeDisplayObject;
-    }
+//         return this.threeDisplayObject;
+//     }
 
-    // hide() {
-    //     // delete three.js objects
-    //     // console.log("hide path");
-    //     if (this.pathObject)
-    //         deleteFromScene(this.pathObject);
-    // }
+//     // hide() {
+//     //     // delete three.js objects
+//     //     // console.log("hide path");
+//     //     if (this.pathObject)
+//     //         deleteFromScene(this.pathObject);
+//     // }
 
-    // toJSON() {
-    //     let data = super.toJSON();
-    //     // data.type = "SEGMENTS";
-    //     data.segments = this.segments;
-    //     return data;
-    // }
+//     // toJSON() {
+//     //     let data = super.toJSON();
+//     //     // data.type = "SEGMENTS";
+//     //     data.segments = this.segments;
+//     //     return data;
+//     // }
 
-    // fromJSON(jsonData) {
-    //     super.fromJSON(jsonData);
-    //     this.segments = jsonData.segments;
-    // }
-}
+//     // fromJSON(jsonData) {
+//     //     super.fromJSON(jsonData);
+//     //     this.segments = jsonData.segments;
+//     // }
+// }
 
-import { ImprovedNoise } from 'three/addons/math/ImprovedNoise.js';
+// import { ImprovedNoise } from 'three/addons/math/ImprovedNoise.js';
 
-export class ExpressionVariable extends Variable {
+// export class ExpressionVariable extends Variable {
 
-    constructor(name) {
-        super(name);
-        this.expression = `console.error("${name} unimplemented");`;
-        this.arguments = []; // format: [{name: "userDefinedVarName", key: varID, src: "data" OR "ui", default: some_value}]
-        this.type = "EXPRESSION";
-        this.outputType = undefined;
+//     constructor(name) {
+//         super(name);
+//         this.expression = `console.error("${name} unimplemented");`;
+//         this.arguments = []; // format: [{name: "userDefinedVarName", key: varID, src: "data" OR "ui", default: some_value}]
+//         this.type = "EXPRESSION";
+//         this.outputType = undefined;
 
-        this.threeDisplayObject = undefined;
-    }
+//         this.threeDisplayObject = undefined;
+//     }
 
-    // I guess there is a risk of infinite recursion here?
-    // Like if one variable depends on another, that depends on another...
-    // Maybe we don't allow derived variables to be used as arguments
-    getValue(userInputArgs = {}) {
-        // Evaluate expression
-        let allArgs = this.arguments.map(arg => arg.name).concat(["ImprovedNoise"])
-        let fn = new Function(...allArgs, this.expression);
-        console.log(userInputArgs);
+//     // I guess there is a risk of infinite recursion here?
+//     // Like if one variable depends on another, that depends on another...
+//     // Maybe we don't allow derived variables to be used as arguments
+//     getValue(userInputArgs = {}) {
+//         // Evaluate expression
+//         let allArgs = this.arguments.map(arg => arg.name).concat(["ImprovedNoise"])
+//         let fn = new Function(...allArgs, this.expression);
+//         console.log(userInputArgs);
 
-        // Read the current values of each argument
-        let argumentValues = [];
-        for (const arg of this.arguments) {
-            if (arg.src == "data") {
-                let varValue = applicationData.variables[arg.key].getValue(userInputArgs);
-                argumentValues.push(varValue);
-            }
-            else if (arg.src == "ui") {
-                let varValue = arg.default;
-                if (arg.name in userInputArgs) {
-                    varValue = userInputArgs[arg.name];
-                    console.log(varValue);
-                }
-                argumentValues.push(varValue);
-            }
-            else {
-                argumentValues.push(arg.default);
-                console.error(`Variable source ${arg.src} is unknown.`);
-            }
-        }
-        let allArgsValue = argumentValues.concat([ImprovedNoise]);
-        let res = fn(...allArgsValue);
+//         // Read the current values of each argument
+//         let argumentValues = [];
+//         for (const arg of this.arguments) {
+//             if (arg.src == "data") {
+//                 let varValue = applicationData.variables[arg.key].getValue(userInputArgs);
+//                 argumentValues.push(varValue);
+//             }
+//             else if (arg.src == "ui") {
+//                 let varValue = arg.default;
+//                 if (arg.name in userInputArgs) {
+//                     varValue = userInputArgs[arg.name];
+//                     console.log(varValue);
+//                 }
+//                 argumentValues.push(varValue);
+//             }
+//             else {
+//                 argumentValues.push(arg.default);
+//                 console.error(`Variable source ${arg.src} is unknown.`);
+//             }
+//         }
+//         let allArgsValue = argumentValues.concat([ImprovedNoise]);
+//         let res = fn(...allArgsValue);
 
-        return res;
-    }
+//         return res;
+//     }
 
-    getOutputType() {
-        return this.outputType;
-    }
+//     getOutputType() {
+//         return this.outputType;
+//     }
 
-    getUIArguments() {
-        let args = this.arguments.filter(arg => arg.src == "ui");
-        // also add all arguments of "expression" type arguments..
-        for (let arg of this.arguments) {
-            if (arg.src == "data") {
-                let argValue = applicationData.variables[arg.key];
-                console.log(argValue);
-                if (argValue.type == "EXPRESSION") {
-                    let childArgs = argValue.getUIArguments();
-                    args = args.concat(childArgs);
-                }
-            }
+//     getUIArguments() {
+//         let args = this.arguments.filter(arg => arg.src == "ui");
+//         // also add all arguments of "expression" type arguments..
+//         for (let arg of this.arguments) {
+//             if (arg.src == "data") {
+//                 let argValue = applicationData.variables[arg.key];
+//                 console.log(argValue);
+//                 if (argValue.type == "EXPRESSION") {
+//                     let childArgs = argValue.getUIArguments();
+//                     args = args.concat(childArgs);
+//                 }
+//             }
 
-        }
-        return args;
-    }
+//         }
+//         return args;
+//     }
 
-    display(userInputArgs = {}) {
-        // render path in three.js scene
-        // dirty implementation:
-        if (this.outputType != undefined) {
-            this.hide();
-            console.log(this.outputType);
-            let outVar = createVariable(this.outputType, this.name);
-            let value = this.getValue(userInputArgs);
-            if (value != undefined) {
-                outVar.set(value);
-                // console.log("display output");
-                // console.log(value);
-                this.threeDisplayObject = outVar.display();
-            }
-        }
+//     display(userInputArgs = {}) {
+//         // render path in three.js scene
+//         // dirty implementation:
+//         if (this.outputType != undefined) {
+//             this.hide();
+//             console.log(this.outputType);
+//             let outVar = createVariable(this.outputType, this.name);
+//             let value = this.getValue(userInputArgs);
+//             if (value != undefined) {
+//                 outVar.set(value);
+//                 // console.log("display output");
+//                 // console.log(value);
+//                 this.threeDisplayObject = outVar.display();
+//             }
+//         }
 
-    }
+//     }
 
 
 
-    toJSON() {
-        let data = super.toJSON();
-        data.expression = this.expression;
-        data.arguments = this.arguments;
-        data.outputType = this.outputType;
-        return data;
-    }
+//     toJSON() {
+//         let data = super.toJSON();
+//         data.expression = this.expression;
+//         data.arguments = this.arguments;
+//         data.outputType = this.outputType;
+//         return data;
+//     }
 
-    fromJSON(jsonData) {
-        super.fromJSON(jsonData);
-        this.arguments = jsonData.arguments;
-        this.expression = jsonData.expression;
-        this.outputType = jsonData.outputType;
-    }
-}
+//     fromJSON(jsonData) {
+//         super.fromJSON(jsonData);
+//         this.arguments = jsonData.arguments;
+//         this.expression = jsonData.expression;
+//         this.outputType = jsonData.outputType;
+//     }
+// }
 
 export const variableTypes = Object.freeze({
     "PATH": Path,
     "POINT": Point,
     "VALUE": Value,
-    "SEGMENTS": PathSegments,
-    "EXPRESSION": ExpressionVariable
+    // "SEGMENTS": PathSegments,
+    // "EXPRESSION": ExpressionVariable
 })
 
 export function createVariable(type, name) {

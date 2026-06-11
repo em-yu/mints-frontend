@@ -38,13 +38,16 @@ function processResponse(d) {
         }
         else if (d["type"] == "UPDATE_MACHINE_STATE") {
             if ("machine" in d["data"]) {
-                let machineData = d.data.machine
-                if ("x" in machineData)
-                    programState.machine.x = machineData["x"];
-                if ("y" in machineData)
-                    programState.machine.y = machineData["y"];
-                if ("z" in machineData)
-                    programState.machine.z = machineData["z"];
+                let machineData = d.data.machine;
+
+                // Note: we need to set the entire attribute to trigger Svelte state update
+                programState.machine = machineData;
+                // if ("x" in machineData)
+                //     programState.machine.x = machineData["x"];
+                // if ("y" in machineData)
+                //     programState.machine.y = machineData["y"];
+                // if ("z" in machineData)
+                //     programState.machine.z = machineData["z"];
             }
 
             if ("program" in d["data"]) {

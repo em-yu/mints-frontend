@@ -3,7 +3,8 @@
     import Button from "./ui-components/Button.svelte";
     import { send, saveApplicationData } from "./websocket.js";
 
-    let currentAppName = "row_by_row_params";
+    let currentAppName = "06-11-test";
+    // let currentAppName = "row_by_row_params";
     // let currentAppName = "noisy_lines_dip_7x10";
 
     function loadApplication() {

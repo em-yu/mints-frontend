@@ -3,11 +3,11 @@
 
 	// const dispatch = createEventDispatcher();
 
-    let { update = () => {}, values = {}, min = -10, max = 10, step = 0.1, disabled = false } = $props();
+    let { update = () => {}, values = [], labels = [], min = -10, max = 10, step = 0.1, disabled = false } = $props();
 
 
-    function handleChange(key, value) {
-        values[key] = parseFloat(value);
+    function handleChange(idx, value) {
+        values[idx] = parseFloat(value);
         update();
     }
 
@@ -22,7 +22,7 @@
     .dim {
         display: flex;
         flex-direction: column;
-        font-size: 0.8em;
+        /* font-size: 0.9em; */
     }
 
     label {
@@ -38,17 +38,19 @@
 </style>
 
 <div class="container">
-    {#each Object.entries(values) as [key, value]}
+    <!-- {#each Object.entries(values) as [key, value]} -->
+    {#each values as value, idx}
+        {@const dim = labels[idx]}
         <div class="dim">
-            <label for="vector-{key}">{key}</label>
+            <label for="vector-{dim}">{dim}</label>
             <input 
                 class:loading={disabled}
                 disabled={disabled}
-                onchange={(e) => {handleChange(key, e.target.value)}}
+                onchange={(e) => {handleChange(idx, e.target.value)}}
                 value={value}
                 type="number" 
                 {min} {max} {step}
-                id="vector-{key}"
+                id="vector-{dim}"
             >
         </div>
     {/each}

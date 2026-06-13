@@ -12,12 +12,12 @@
     import { applicationData } from "./ProgramState.svelte";
     import ToggleSelect from "./ui-components/ToggleSelect.svelte";
 
-    let { variable } = $props();
+    let { script, preview = () => {} } = $props();
 
-    let outputType = $state();
+    // let outputType = $state();
     let inputVariables = $state([]);
 
-    let createInputVarUIOpen = $state(false);
+    // let createInputVarUIOpen = $state(false);
 
     let newInputVarName = $state("");
     let newInputVarType = $state("user input");
@@ -29,7 +29,7 @@
     onMount(() => {
         // TODO: pre-populate the editor with dummy code adapted to the variable type
         let editorState = EditorState.create({
-        doc: variable.expression,
+        doc: script.fn,
         extensions: [basicSetup, keymap.of([indentWithTab]), javascript()]
         })
 
@@ -38,19 +38,20 @@
         parent: document.getElementById("code-editor"),
         });
 
-        outputType = variable.outputType;
-        inputVariables = variable.arguments;
+        // outputType = variable.outputType;
+        inputVariables = script.arguments;
     })
 
     function apply() {
         // console.log(editorView)
         // console.log(editorView.state.doc.toString());
         // let res = eval(editorView.state.doc.toString());
-        variable.outputType = outputType;
-        variable.expression = editorView.state.doc.toString();
+        // variable.outputType = outputType;
+        script.fn = editorView.state.doc.toString();
 
         // Update the visuals
-        variable.display();
+        // script.display();
+        preview();
         // let res = variable.getValue();
 
         
@@ -63,35 +64,43 @@
         console.log(newInputVarObject);
 
         if (newInputVarType == "user input") {
-            variable.arguments.push({name: newInputVarName, key: undefined, src: "ui", default: newInputVarDefault});
+            script.arguments.push({name: newInputVarName, key: undefined, src: "ui", default: newInputVarDefault});
 
         }
 
         if (newInputVarType == "program data") {
-            variable.arguments.push({name: newInputVarName, key: newInputVarObject.ID, src: "data"});
+            script.arguments.push({name: newInputVarName, key: newInputVarObject.ID, src: "data"});
         }
 
         // Trigger update UI
-        inputVariables = variable.arguments;
+        inputVariables = script.arguments;
     }
 
 
 </script>
 
 <style>
+    .container {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px;
+    }
+
     #code-editor {
         background-color: white;
         color: black;
+        flex-grow:  2;
     }
 </style>
 
-<Parameter label="Output type">
+<!-- <Parameter label="Output type">
     <select bind:value={outputType}>
         {#each Object.keys(variableTypes) as type}
             <option>{type}</option>
         {/each}
     </select>
-</Parameter>
+</Parameter> -->
 
 <!-- UI to view/edit input variables -->
 
@@ -99,7 +108,7 @@
 <!-- <Button onclick={() => {createInputVarUIOpen = true;}}>Create</Button> -->
 
 <!-- {#if createInputVarUIOpen} -->
-<Parameter label="Variable name">
+<!-- <Parameter label="Variable name">
     <input bind:value={newInputVarName}/>
 </Parameter>
 <Parameter label="Variable source">
@@ -126,7 +135,6 @@
     </Parameter>
 {/if}
 <Button onclick={addInputVariable}>Add</Button>
-<!-- {/if} -->
 
 <div>
 {#each inputVariables as argument}
@@ -138,18 +146,15 @@
         const {argument.name} = input;
     {/if}
     </div>
-    <!-- <div class="var-actions">
-        <select value={applicationData.variables[argument.key]}>
-            {#each Object.values(applicationData.variables) as varOption}
-                <option>{varOption}</option>
-            {/each}
-        </select>
-    </div> -->
+
 </div>
 {/each}
-</div>
+</div> -->
 
-<Parameter label="Expression">
+<!-- <Parameter label="Code"> -->
+<div class="container">
+<h2>Code</h2>
 <div id="code-editor"></div>
-</Parameter>
+<!-- </Parameter> -->
 <Button onclick={apply}>Apply</Button>
+</div>

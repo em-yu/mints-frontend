@@ -1,4 +1,5 @@
 <script>
+    import { untrack } from "svelte";
     import JogUI from "./JogUI.svelte";
     import ToggleSelect from "./ui-components/ToggleSelect.svelte";
     import { programState, dimensions } from './ProgramState.svelte';

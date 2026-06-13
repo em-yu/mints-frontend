@@ -2,6 +2,7 @@
 import { programState, applicationData } from "./ProgramState.svelte.js";
 import { createVariable } from "./Variable.svelte.js";
 import { createProgram, Program, ProgramType } from "./Program.svelte.js";
+import { Script } from "./Script.svelte.js";
 
 const websocket = new WebSocket("ws://localhost:8001/");
 
@@ -121,37 +122,40 @@ export function saveApplicationData(fileName="test") {
         "event": "SAVE_APP_DATA",
         "fileName": fileName,
         "data": {
-            "variables": Object.values(applicationData.variables).map(variable => variable.toJSON()),
-            "programs": Object.values(applicationData.programs).map(program => program.toJSON()),
+            // "variables": Object.values(applicationData.variables).map(variable => variable.toJSON()),
+            // "programs": Object.values(applicationData.programs).map(program => program.toJSON()),
             "name": fileName,
-            "sequence": applicationData.sequence,
-            "triggers": Object.values(applicationData.triggers)
+            "scripts": Object.values(applicationData.scripts).map(script => script.toJSON())
+            // "sequence": applicationData.sequence,
+            // "triggers": Object.values(applicationData.triggers)
         }
     });
 }
 
 const loadApplicationData = (data) => {
     console.log(data);
-    applicationData.variables = {};
-    applicationData.programs = {};
+    // applicationData.variables = {};
+    // applicationData.programs = {};
+    applicationData.scripts = {};
     applicationData.name = data.name;
     
-    data.variables.forEach(variableData => {
-        let variable = createVariable(variableData.type, variableData.name);
-        variable.fromJSON(variableData);
-        applicationData.variables[variable.ID] = variable;
+    // data.variables.forEach(variableData => {
+    //     let variable = createVariable(variableData.type, variableData.name);
+    //     variable.fromJSON(variableData);
+    //     applicationData.variables[variable.ID] = variable;
+    // })
+
+    data.scripts.forEach(scriptData => {
+        let script = new Script(scriptData.name);
+        script.fromJSON(scriptData);
+        applicationData.scripts[script.ID] = script;
     })
 
-    data.programs.forEach(programData => {
-        let program = createProgram(ProgramType[programData.type], programData.name);
-        console.log(program);
-        program.fromJSON(programData);
-        applicationData.programs[program.ID] = program;
-    })
+    // console.log(applicationData);
 
-    applicationData.sequence = data.sequence;
+    // applicationData.sequence = data.sequence;
 
-    applicationData.triggers = data.triggers
+    // applicationData.triggers = data.triggers
     // data.triggers.forEach(triggerData => {
     //     console.log(triggerData);
     //     applicationData.triggers[triggerData.programID] = triggerData;

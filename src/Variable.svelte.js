@@ -4,18 +4,18 @@ import { applicationData } from "./ProgramState.svelte.js";
 export class Variable {
 
     // We wrap these properties in $state() to enable svelte to reactively update the UI when they're changed
-    constructor(name) {
-        this.name = $state(name);
+    constructor() {
+        // this.name = $state(name);
         this.visible = $state(false);
-        this.ID = -1;
+        // this.ID = -1;
         this.value = $state(undefined);
 
         this.threeDisplayObject = undefined;
     }
 
-    setID(id) {
-        this.ID = id;
-    }
+    // setID(id) {
+    //     this.ID = id;
+    // }
 
     toggleVisibility() {
         this.visible = !this.visible;
@@ -29,9 +29,9 @@ export class Variable {
 
     // The expression variable only has its own type (EXPRESSION) that is different from its output type
     // This class overrides this method
-    getOutputType() {
-        return this.type;
-    }
+    // getOutputType() {
+    //     return this.type;
+    // }
 
     getValue() {
         // console.error("unimplemented!");
@@ -49,16 +49,16 @@ export class Variable {
 
     toJSON() {
         return {
-            "name": this.name,
-            "ID": this.ID,
+            // "name": this.name,
+            // "ID": this.ID,
             "type": this.type,
             "value": this.value
         };
     }
 
     fromJSON(jsonData) {
-        this.name = jsonData.name;
-        this.ID = jsonData.ID;
+        // this.name = jsonData.name;
+        // this.ID = jsonData.ID;
         this.value = jsonData.value;
 
     }
@@ -66,8 +66,9 @@ export class Variable {
 
 export class Path extends Variable {
 
-    constructor(name) {
-        super(name);
+    constructor() {
+        super();
+        // super(name);
         // Format: [ [x, y, z], [x, y, z], ... ]
         this.value = [];
         this.type = "PATH";
@@ -130,8 +131,9 @@ export class Path extends Variable {
 
 export class Point extends Variable {
 
-    constructor(name) {
-        super(name);
+    constructor() {
+        // super(name);
+        super();
         // Format: [x, y, z]
         this.type = "POINT";
         this.value = [];
@@ -181,8 +183,9 @@ export class Point extends Variable {
 
 export class Value extends Variable {
 
-    constructor(name) {
-        super(name);
+    constructor() {
+        super();
+        // super(name);
         this.type = "VALUE";
         this.value = 0;
     }
@@ -381,9 +384,9 @@ export const variableTypes = Object.freeze({
     // "EXPRESSION": ExpressionVariable
 })
 
-export function createVariable(type, name) {
+export function createVariable(type) {
     let VariableClass = variableTypes[type];
-    let variable = new VariableClass(name);
+    let variable = new VariableClass();
     // switch(type) {
     //     case "PATH":
     //         variable = new Path(name);

@@ -4,10 +4,6 @@
     import Parameter from "./ui-components/Parameter.svelte";
     import VariableCreate from "./VariableCreate.svelte";
     import VariableEdit from "./VariableEdit.svelte";
-    import { createVariable } from "./Variable.svelte.js";
-
-    let newVarName = $state("");
-    let newVarType = $state("PATH");
 
     let editVar = $state(undefined);
 

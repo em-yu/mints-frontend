@@ -4,10 +4,11 @@
     import Viewer from "./Viewer.svelte";
     import { mainQueue, CallbackAction, Action } from "./ActionQueue.js";
     import { motionPrograms } from "./MotionPrograms.js";
-    import VariableManager from "./VariableManager.svelte";
+    // import VariableManager from "./VariableManager.svelte";
     import ApplicationManager from "./ApplicationManager.svelte";
-    import ProgramManager from "./ProgramManager.svelte";
+    // import ProgramManager from "./ProgramManager.svelte";
     import ExecutionUI from "./ExecutionUI.svelte";
+    import ScriptManager from "./ScriptManager.svelte";
 
     let mode = $state("EDIT");
     
@@ -59,7 +60,7 @@
 
     .mode-ui {
         display: flex;
-        width: 500px;
+        /* width: 500px; */
         border-top: 4px solid #2495D1;
         border-right: 4px solid #2495D1;
         border-radius: 0 10px 0 0;
@@ -89,7 +90,8 @@
         {#if mode == "EDIT"}
             <div class="mode-ui">
                 <ApplicationManager/>
-                <VariableManager/>
+                <!-- <VariableManager/> -->
+                <ScriptManager/>
                 <!-- <ProgramManager/> -->
             </div>
         {/if}

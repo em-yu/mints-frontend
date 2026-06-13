@@ -25,32 +25,40 @@ export const programState = $state({
 });
 
 export const applicationData = $state({
-    "variables": {},
-    "programs": {},
+    // "variables": {},
+    "scripts": {},
     "name": "",
-    "sequence": [
+    // "sequence": [
         // program_1, program_2, ...
-    ],
-    "triggers": []
+    // ],
+    // "triggers": []
         // program_ID : [{ name: "human readable name", buttonLabel: "Button label", programs: [program_1, program_2, ...] }]
 });
 
 export const dimensions = ["x", "y", "z"];
 
-let nextVarID = 0;
-export const getNextVariableUID = () => {
-    while (nextVarID in applicationData.variables) {
-        nextVarID++;
-    }
-    return nextVarID;
-}
+// let nextVarID = 0;
+// export const getNextVariableUID = () => {
+//     while (nextVarID in applicationData.variables) {
+//         nextVarID++;
+//     }
+//     return nextVarID;
+// }
 
-let nextProgID = 0;
-export const getNextProgramUID = () => {
-    while (nextProgID in applicationData.programs) {
-        nextProgID++;
+// let nextProgID = 0;
+// export const getNextProgramUID = () => {
+//     while (nextProgID in applicationData.programs) {
+//         nextProgID++;
+//     }
+//     return nextProgID;
+// }
+
+let nextScriptID = 0;
+export const getNextScriptUID = () => {
+    while (nextScriptID in applicationData.scripts) {
+        nextScriptID++;
     }
-    return nextProgID;
+    return nextScriptID;
 }
 
 export const getVariablesByType = (type) => {

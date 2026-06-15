@@ -1,13 +1,6 @@
 <script>
-    import { programState, read, uiComponents, interpretPoint, interpretProp } from "./ProgramState.svelte.js";
-    import Button from "./ui-components/Button.svelte";
     import Viewer from "./Viewer.svelte";
-    // import { mainQueue, CallbackAction, Action } from "./ActionQueue.js";
-    // import { motionPrograms } from "./MotionPrograms.js";
-    // import VariableManager from "./VariableManager.svelte";
     import ApplicationManager from "./ApplicationManager.svelte";
-    // import ProgramManager from "./ProgramManager.svelte";
-    // import ExecutionUI from "./ExecutionUI.svelte";
     import ScriptManager from "./ScriptManager.svelte";
     import TrackManager from "./TrackManager.svelte";
     import { onMount } from "svelte";
@@ -120,20 +113,11 @@
         {/if}
         {#if mode == "EDIT"}
             <div class="mode-ui">
-                <!-- <ApplicationManager/> -->
-                <!-- <VariableManager/> -->
                 <ScriptManager/>
-                <!-- <ProgramManager/> -->
             </div>
         {/if}
     </div>
     <Viewer/>
-    <!-- <div class="main">
-        <Viewer/>
-        {#if mode == "PLAY"}
-            <TrackPlayer/>
-        {/if}
-    </div> -->
 
 </main>
 

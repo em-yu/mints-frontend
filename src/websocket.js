@@ -1,7 +1,5 @@
 
 import { programState, applicationData } from "./ProgramState.svelte.js";
-import { createVariable } from "./Variable.svelte.js";
-import { createProgram, Program, ProgramType } from "./Program.svelte.js";
 import { Script } from "./Script.svelte.js";
 
 const websocket = new WebSocket("ws://localhost:8001/");

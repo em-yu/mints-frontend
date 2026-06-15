@@ -21,13 +21,24 @@
         else {
             return undefined;
         }
+    });
+
+    let activeVariables = $derived.by(() => {
+        let vars = {};
+        if (baseScript != undefined && activePreset != undefined) {
+            for (let scriptArg of Object.values(baseScript.arguments)) {
+                vars[scriptArg.name] = baseScript.getVariable(scriptArg.name, activePreset.args).copy();
+            }
+        }
+        console.log(vars);
+        return vars;
     })
 
     function execute() {
         console.log("adding to the track list");
-        let activeParams = {};
+        // let activeParams = {};
         if (playMode == "once") {
-            let newTrack = new Track(baseScript, activeParams);
+            let newTrack = new Track(baseScript, activeVariables);
 
             if (timingMode == "end") {
                 trackQueue.push(newTrack);
@@ -42,13 +53,16 @@
 
         if (playMode == "repeat") {
             for (let i = 0; i < repsCount; i++) {
-                trackQueue.push(new Track(baseScript, activeParams));
+                trackQueue.push(new Track(baseScript, activeVariables));
             }
         }
 
         if (playMode == "increment") {
             for (let i = repsStartIdx; i < repsStartIdx + repsCount; i++) {
-                let params = $state.snapshot(activeParams);
+                let params = {};
+                for (let [key, val] of Object.entries(activeVariables)) {
+                    params[key] = val;
+                }
                 params["$t"] = new Value();
                 params["$t"].set(i);
                 // params["$T"] = new Value();
@@ -63,9 +77,11 @@
 
 <style>
 
-    /* .container {
-        height: 100%;
-    } */
+    .container {
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
 
     .var-button {
         padding: 5px;
@@ -87,12 +103,25 @@
     .section {
         border-bottom: 1px solid white;
         padding: 10px 0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 1;
+    }
+
+    .section.grow {
+        flex-basis: auto;
+        flex-shrink: 0;
+    }
+
+    .arg-list {
+        overflow: scroll;
     }
 
 </style>
 
 <div class="container">
-    <div class="section">
+    <div class="section grow">
         <h3>Script</h3>
         <select bind:value={baseScript}>
             {#each Object.values(applicationData.scripts) as script}
@@ -101,7 +130,7 @@
         </select>
     </div>
     {#if baseScript != undefined}
-    <div class="section">
+    <div class="section grow">
         <h3>Execution</h3>
 
         <Parameter label="Play mode">
@@ -137,19 +166,20 @@
         </Button>
     </div>
     <div class="section">
-        <h3>Script variables</h3>
-        <Parameter label="Preset">
+        <h3>Track variables</h3>
+        <Parameter label="Base preset">
             <select bind:value={activePreset}>
                 {#each baseScript.getPresets() as preset}
                     <option value={preset}>{preset.name}</option>
                 {/each}
             </select>
         </Parameter>
-        <div>
-            {#each Object.values(baseScript.arguments) as argument}
+        <h3>Overrides</h3>
+        <div class="arg-list">
+            {#each Object.entries(activeVariables) as [argName, variable]}
             <div class="var-button">
                 <div>
-                    {argument.name} ({argument.type})
+                    {argName} ({variable.type})
                 </div>
                 <div class="var-actions">
                     <!-- <Button onclick={() => toggleVariableVisibility(variable)}>

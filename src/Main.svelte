@@ -13,8 +13,8 @@
     import { onMount } from "svelte";
     import { send } from "./websocket.js";
 
-    // let mode = $state("EDIT");
-    let mode = $state("PLAY");
+    let mode = $state("EDIT");
+    // let mode = $state("PLAY");
 
     // Debug utility
     onMount(() => {
@@ -57,7 +57,7 @@
 
     .mode-selector > button {
         padding: 10px 20px;
-        font-size: 1.5em;
+        font-size: 1em;
         border: none;
         margin: 0;
         border-radius: 0;
@@ -79,18 +79,18 @@
 
     .mode-ui {
         display: flex;
-        min-width: 300px;
+        /* min-width: 300px; */
         flex-grow: 2;
         overflow: auto;
         flex-direction: row;
     }
 
-    .ui-block-left {
+    /* .ui-block-left {
         border-top: 4px solid #2495D1;
         border-right: 4px solid #2495D1;
         border-bottom: 4px solid #2495D1;
         border-radius: 0 10px 10px 0;
-    }
+    } */
 
 </style>
 
@@ -98,21 +98,29 @@
 
     <div class="sidebar">
         <div class="mode-selector">
-            <button class:selected={mode == "PLAY"} onclick={() => { mode = "PLAY" }}>
-                play
+            <button class:selected={mode == "SETUP"} onclick={() => { mode = "SETUP" }}>
+                setup
             </button>
             <button class:selected={mode == "EDIT"} onclick={() => { mode = "EDIT" }}>
                 edit
             </button>
+            <button class:selected={mode == "PLAY"} onclick={() => { mode = "PLAY" }}>
+                play
+            </button>
         </div>
+        {#if mode == "SETUP"}
+            <div class="mode-ui">
+                <ApplicationManager/>
+            </div>
+        {/if}
         {#if mode == "PLAY"}
             <div class="mode-ui">
                 <TrackManager/>
             </div>
         {/if}
         {#if mode == "EDIT"}
-            <div class="mode-ui ui-block-left">
-                <ApplicationManager/>
+            <div class="mode-ui">
+                <!-- <ApplicationManager/> -->
                 <!-- <VariableManager/> -->
                 <ScriptManager/>
                 <!-- <ProgramManager/> -->

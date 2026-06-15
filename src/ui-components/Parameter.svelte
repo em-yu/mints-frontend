@@ -7,7 +7,7 @@
 
 <style>
 	.parameter {
-		padding: 5px;
+		padding: 5px 0;
 		-webkit-user-select: none; /* Safari */        
 		-moz-user-select: none; /* Firefox */
 		-ms-user-select: none; /* IE10+/Edge */

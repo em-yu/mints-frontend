@@ -4,17 +4,30 @@
     import Parameter from "./ui-components/Parameter.svelte";
     import ScriptVariableCreate from "./ScriptVariableCreate.svelte";
     import ScriptVariableEdit from "./ScriptVariableEdit.svelte";
+    import SmallModal from "./ui-components/SmallModal.svelte";
+    import { Preset } from "./Script.svelte";
 
     let { script, activePreset = $bindable(), preview = () => {} } = $props();
 
     let scriptArguments = $derived(Object.values(script.arguments));
 
+    let availablePresets = $derived(script.getPresets());
+
     // activePreset = $derived(script.defaultPreset); // default preset to start
     let editArg = $state(undefined);
+
+    let createPresetOpen = $state(false);
+    let newPresetName = $state("");
 
     function toggleVariableVisibility(variable) {
         console.log(variable);
         variable.toggleVisibility();
+    }
+
+    function createPreset() {
+        script.presets.push(new Preset(newPresetName));
+        createPresetOpen = false;
+        availablePresets = script.getPresets();
     }
 
     function editVariable(argument) {
@@ -41,7 +54,12 @@
 
 <style>
     .container {
-        padding: 10px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .arg-list {
+        overflow: scroll;
     }
 
     .var-button {
@@ -66,15 +84,31 @@
 
 <div class="container">
 
-    <h2>Script variables</h2>
-    <Parameter label="Preset">
+    <h3>Presets</h3>
+    <Parameter label="Editing preset">
         <select bind:value={activePreset}>
-            {#each script.getPresets() as preset}
+            {#each availablePresets as preset}
                 <option value={preset}>{preset.name}</option>
             {/each}
         </select>
     </Parameter>
-    <div>
+    <Button onclick={() => {createPresetOpen = true;}}>
+        Add
+    </Button>
+    {#if createPresetOpen}
+        <SmallModal 
+            label="Preset" 
+            close={() => {createPresetOpen = false;}}
+            actions={{"add": createPreset}}
+        >
+            <Parameter label="Name">
+                <input bind:value={newPresetName}/>
+            </Parameter>
+            
+        </SmallModal>
+    {/if}
+    <h3>Variables</h3>
+    <div class="arg-list">
         {#each scriptArguments as argument}
         <div class="var-button">
             <div>

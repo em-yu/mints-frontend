@@ -20,8 +20,15 @@ export class Track {
 
         // populate arguments from script, making a deep copy
         for (let scriptArg of Object.values(this.script.arguments)) {
-            this.arguments[scriptArg.name] = script.getVariable(scriptArg.name, initArgs).copy();
+            console.log(scriptArg.name);
+            console.log(this.script.getVariable(scriptArg.name, initArgs));
+            console.log(initArgs);
+            this.arguments[scriptArg.name] = this.script.getVariable(scriptArg.name, initArgs).copy();
         }
+    }
+
+    loadPreset(preset) {
+
     }
 
     // Returns cached version, unless the arguments were explicitly updated
@@ -78,7 +85,7 @@ export class InterruptedTrack {
         this.originalTrack = track;
         this.resumeActions = remainingActions;
 
-        this.name = track.name + " (cont.)";
+        this.name = track.name;// + " (cont.)";
     }
 
     play() {

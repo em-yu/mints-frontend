@@ -1,16 +1,28 @@
 <script>
-    import { applicationData } from "./ProgramState.svelte";
-    import ScriptCreate from "./ScriptCreate.svelte";
+    import { applicationData, getNextScriptUID } from "./ProgramState.svelte";
     import ScriptEdit from "./ScriptEdit.svelte";
     import Button from "./ui-components/Button.svelte";
     import Parameter from "./ui-components/Parameter.svelte";
-    // import VariableCreate from "./VariableCreate.svelte";
-    // import VariableEdit from "./VariableEdit.svelte";
+    import SmallModal from "./ui-components/SmallModal.svelte";
+    import { Script } from "./Script.svelte";
 
     let editScript = $state(undefined);
 
+    let createModalOpen = $state(false);
+    let newScriptName = $state("");
+
+    let deleteCandidateScript = $state(undefined);
+
     function toggleVisibility(script) {
         script.toggleVisibility();
+    }
+
+    function createScript() {
+        let script = new Script(newScriptName);
+        script.setID(getNextScriptUID());
+        applicationData.scripts[script.ID] = script;
+        createModalOpen = false;
+        editScript = script;
     }
 
     function edit(script) {
@@ -18,6 +30,8 @@
     }
 
     function deleteScript(script) {
+        if (editScript == script)
+            editScript = undefined;
         delete applicationData.scripts[script.ID];
     }
 
@@ -26,8 +40,26 @@
 
 <style>
     .container {
-        /* border-bottom: 1px white solid; */
         padding: 10px;
+        min-width: 200px;
+        overflow: hidden;
+        min-width: 300px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .ui-block-left {
+        border-top: 4px solid #2495D1;
+        border-right: 4px solid #2495D1;
+        border-bottom: 4px solid #2495D1;
+        border-radius: 0 10px 10px 0;
+        margin-right: 5px;
+        flex-grow: 2;
+    }
+
+    .ui-block {
+        border: 4px solid #2495D1;
+        border-radius: 10px;
     }
 
     .var-button {
@@ -50,7 +82,7 @@
 </style>
 
 
-<div class="container">
+<div class="container ui-block-left">
 
     <h2>Scripts</h2>
     <div>
@@ -70,19 +102,42 @@
                 <Button onclick={() => edit(script)}>
                     <i class="material-icons">edit</i>
                 </Button>
-                <Button onclick={() => deleteScript(script)}>
+                <Button onclick={() => {deleteCandidateScript = script;}}>
                     <i class="material-icons">delete</i>
                 </Button>
             </div>
+            {#if deleteCandidateScript == script}
+            <SmallModal 
+                label="Delete {script.name}?"
+                close={() => deleteCandidateScript = undefined}
+                actions={{"delete": () => deleteScript(script)}}
+            />
+            {/if}
         </div>
         {/each}
     </div>
-    {#if editScript}
-        <ScriptEdit script={editScript} onDone={() => {editScript = undefined;}}/>
-    {:else}
-        <ScriptCreate/>
+
+    <Button onclick={() => createModalOpen = true}>Add script</Button>
+    {#if createModalOpen}
+        <!-- <ScriptCreate onDone={() => createModalOpen = false}/> -->
+         <SmallModal
+            label="Script" 
+            close={() => createModalOpen = false}
+            actions={{"add": createScript}}
+        >
+            <Parameter label="Name">
+                <input bind:value={newScriptName}/>
+            </Parameter>
+         </SmallModal>
     {/if}
-
-
-
 </div> 
+
+{#if editScript}
+<div class="container ui-block">
+    <ScriptEdit script={editScript} onDone={() => {editScript = undefined;}}/>
+</div>
+<!-- {:else}
+<div class="container ui-block">
+    <ScriptCreate/>
+</div> -->
+{/if}

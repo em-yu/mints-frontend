@@ -29,9 +29,18 @@
 
 <style>
     .container {
-        /* border-bottom: 1px white solid; */
         padding: 10px;
-        border-right: 1px white solid;
+        min-width: 300px;
+        overflow: auto;
+    }
+
+    .ui-block-left {
+        border-top: 4px solid #2495D1;
+        border-right: 4px solid #2495D1;
+        border-bottom: 4px solid #2495D1;
+        border-radius: 0 10px 10px 0;
+        margin-right: 5px;
+        flex-grow: 2;
     }
 
     .main-controls {
@@ -42,7 +51,7 @@
 </style>
 
 
-<div class="container">
+<div class="container ui-block-left">
 
     <h2>Application</h2>
     

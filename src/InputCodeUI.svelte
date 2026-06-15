@@ -84,7 +84,6 @@
         display: flex;
         flex-direction: column;
         gap: 10px;
-        padding: 10px;
     }
 
     #code-editor {
@@ -92,6 +91,7 @@
         color: black;
         flex-grow:  2;
         width: 500px;
+        overflow: scroll;
     }
 </style>
 
@@ -154,7 +154,7 @@
 
 <!-- <Parameter label="Code"> -->
 <div class="container">
-<h2>Code</h2>
+<h3>Code</h3>
 <div id="code-editor"></div>
 <!-- </Parameter> -->
 <Button onclick={apply}>Apply</Button>

@@ -16,8 +16,10 @@
 <style>
     .container {
         padding: 10px;
-        min-width: 200px;
-        overflow: auto;
+        min-width: 300px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
     }
 
     .ui-block-left {
@@ -32,6 +34,15 @@
     .ui-block {
         border: 4px solid #2495D1;
         border-radius: 10px;
+    }
+
+    .header {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: bold;
+        font-size: 1.5em;
     }
 
     /* .main-controls {
@@ -62,10 +73,15 @@
 </div>
 {#if sidePanelMode == "add"}
     <div class="container ui-block">
-        <h2>Add</h2>
+    <div class="header">
+        <div>Add track</div>
+        <Button onclick={() => {sidePanelMode = undefined;}}>
+            x
+        </Button>
+    </div>
 
         <TrackCreate/>
-        <Button onclick={() => {sidePanelMode = undefined}}>close</Button>
+        <!-- <Button onclick={() => {sidePanelMode = undefined}}>close</Button> -->
 
     </div>
 {:else if sidePanelMode == "edit"}
@@ -73,6 +89,6 @@
         <h2>Edit</h2>
 
         <TrackEdit/>
-        <Button onclick={() => {sidePanelMode = undefined}}>close</Button>
+        <!-- <Button onclick={() => {sidePanelMode = undefined}}>close</Button> -->
     </div>
 {/if}

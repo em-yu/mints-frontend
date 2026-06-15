@@ -31,14 +31,29 @@
 </script>
 
 <style>
+    .header {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: bold;
+        font-size: 1.5em;
+    }
+
     .edit-controls {
         display: flex;
         flex-direction: row;
         gap: 10px;
+        overflow: hidden;
     }
 </style>
 
-<h3>Edit - {script.name}</h3>
+<div class="header">
+    <div>Editing: {script.name}</div>
+    <Button onclick={onDone}>
+        x
+    </Button>
+</div>
 
 <!-- <Parameter label="Name">
     <input bind:value={script.name}/>
@@ -49,8 +64,4 @@
     <ScriptVariableManager script={script} bind:activePreset={activePreset} preview={previewScript}/>
     <InputCodeUI script={script} preview={previewScript}/>
 
-
 </div>
-<Button onclick={onDone}>
-    Done
-</Button>

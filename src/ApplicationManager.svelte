@@ -2,10 +2,16 @@
     import Parameter from "./ui-components/Parameter.svelte";
     import Button from "./ui-components/Button.svelte";
     import { send, saveApplicationData } from "./websocket.js";
+    import { onMount } from "svelte";
 
     let currentAppName = "06-11-test";
     // let currentAppName = "row_by_row_params";
     // let currentAppName = "noisy_lines_dip_7x10";
+
+    // debug utility
+    // onMount(() => {
+    //     loadApplication();
+    // })
 
     function loadApplication() {
         send({
@@ -23,8 +29,9 @@
 
 <style>
     .container {
-        border-bottom: 1px white solid;
+        /* border-bottom: 1px white solid; */
         padding: 10px;
+        border-right: 1px white solid;
     }
 
     .main-controls {

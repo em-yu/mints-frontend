@@ -85,6 +85,15 @@ export class Script {
         this.ID = id;
     }
 
+    getVariable(argName, inputArgs) {
+        let variable = this.defaultPreset.args[argName];
+        if (argName in inputArgs) {
+            variable = inputArgs[argName];
+            // console.log(varValue);
+        }
+        return variable;
+}
+
     execute(inputArgs = {}) {
         // Evaluate expression
 
@@ -99,12 +108,13 @@ export class Script {
             // }
             // else 
             // if (arg.src == "ui") {
-            let varValue = this.defaultPreset.args[arg.name].value;
-            if (arg.name in inputArgs) {
-                varValue = inputArgs[arg.name].value;
-                // console.log(varValue);
-            }
-            argumentValues.push(varValue);
+            // let varValue = this.defaultPreset.args[arg.name].value;
+            // if (arg.name in inputArgs) {
+            //     varValue = inputArgs[arg.name].value;
+            //     // console.log(varValue);
+            // }
+            
+            argumentValues.push(this.getVariable(arg.name, inputArgs).value);
             // }
             // else {
             //     argumentValues.push(arg.default);

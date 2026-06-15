@@ -1,0 +1,101 @@
+import { initLine, addToScene, deleteFromScene, addSegmentinLine } from './threeScene';
+import { Action } from './ActionQueue';
+
+export class Track {
+    constructor(script, initArgs) {
+        this.script = script;
+        this.arguments = {};
+
+        this.name = script.name;
+
+        if ("$t" in initArgs) {
+            this.name = `${script.name} - ${initArgs["$t"].value}`;
+        }
+
+        this.dirtyFlag = true;
+        this.path = [];
+
+        this.threeDisplayObject = undefined;
+        // this.visible = false;
+
+        // populate arguments from script, making a deep copy
+        for (let scriptArg of Object.values(this.script.arguments)) {
+            this.arguments[scriptArg.name] = script.getVariable(scriptArg.name, initArgs).copy();
+        }
+    }
+
+    // Returns cached version, unless the arguments were explicitly updated
+    compute() {
+        if (this.dirtyFlag) {
+            this.path = this.script.execute(this.arguments);
+            this.dirtyFlag = false;
+        }
+    }
+
+    play() {
+        this.compute();
+        return this.path.map(pt => new Action("GO_TO", {"target": pt}));
+    }
+
+
+    updateArgument(argName, variable) {
+        this.dirtyFlag = true;
+        this.arguments[argName] = variable;
+    }
+
+
+    display() {
+        // render path in three.js scene
+        this.compute();
+        let pts = this.path;
+
+        if (this.threeDisplayObject)
+            deleteFromScene(this.threeDisplayObject);
+        this.threeDisplayObject = initLine();
+        addToScene(this.threeDisplayObject);
+    
+
+        for (let i = 0; i < pts.length - 1; i++) {
+            let ptA = pts[i];
+            let ptB = pts[i + 1];
+            addSegmentinLine(this.threeDisplayObject, ptA, ptB, "#2495D1");
+        }
+
+        return this.threeDisplayObject;
+
+    }
+
+    hide() {
+        if (this.threeDisplayObject)
+            deleteFromScene(this.threeDisplayObject);
+    }
+
+}
+
+
+export class InterruptedTrack {
+    constructor(track, remainingActions) {
+        this.originalTrack = track;
+        this.resumeActions = remainingActions;
+
+        this.name = track.name + " (cont.)";
+    }
+
+    play() {
+        return this.resumeActions;
+    }
+
+    display() {
+        return this.originalTrack.display();
+
+    }
+
+    hide() {
+        this.originalTrack.hide();
+    }
+
+}
+
+export const trackHistory = $state([]);
+export const trackQueue = $state([]);
+export const trackInterruptQueue = $state([]);

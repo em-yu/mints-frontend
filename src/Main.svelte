@@ -2,15 +2,28 @@
     import { programState, read, uiComponents, interpretPoint, interpretProp } from "./ProgramState.svelte.js";
     import Button from "./ui-components/Button.svelte";
     import Viewer from "./Viewer.svelte";
-    import { mainQueue, CallbackAction, Action } from "./ActionQueue.js";
-    import { motionPrograms } from "./MotionPrograms.js";
+    // import { mainQueue, CallbackAction, Action } from "./ActionQueue.js";
+    // import { motionPrograms } from "./MotionPrograms.js";
     // import VariableManager from "./VariableManager.svelte";
     import ApplicationManager from "./ApplicationManager.svelte";
     // import ProgramManager from "./ProgramManager.svelte";
-    import ExecutionUI from "./ExecutionUI.svelte";
+    // import ExecutionUI from "./ExecutionUI.svelte";
     import ScriptManager from "./ScriptManager.svelte";
+    import TrackManager from "./TrackManager.svelte";
+    import { onMount } from "svelte";
+    import { send } from "./websocket.js";
 
-    let mode = $state("EDIT");
+    // let mode = $state("EDIT");
+    let mode = $state("PLAY");
+
+    // Debug utility
+    onMount(() => {
+        let currentAppName = "06-11-test";
+        send({
+            "event": "GET_APP_DATA",
+            "fileName": currentAppName
+        })
+    })
     
 </script>
 
@@ -30,6 +43,12 @@
         display: flex;
         flex-direction: column;
     }
+
+    /* .main {
+        display: flex;
+        flex-direction: column;
+        flex-grow: 2;
+    } */
 
     .mode-selector {
         display: flex;
@@ -60,13 +79,17 @@
 
     .mode-ui {
         display: flex;
-        /* width: 500px; */
-        border-top: 4px solid #2495D1;
-        border-right: 4px solid #2495D1;
-        border-radius: 0 10px 0 0;
+        min-width: 300px;
         flex-grow: 2;
         overflow: auto;
-        flex-direction: column;
+        flex-direction: row;
+    }
+
+    .ui-block-left {
+        border-top: 4px solid #2495D1;
+        border-right: 4px solid #2495D1;
+        border-bottom: 4px solid #2495D1;
+        border-radius: 0 10px 10px 0;
     }
 
 </style>
@@ -84,11 +107,11 @@
         </div>
         {#if mode == "PLAY"}
             <div class="mode-ui">
-                <ExecutionUI/>
+                <TrackManager/>
             </div>
         {/if}
         {#if mode == "EDIT"}
-            <div class="mode-ui">
+            <div class="mode-ui ui-block-left">
                 <ApplicationManager/>
                 <!-- <VariableManager/> -->
                 <ScriptManager/>
@@ -97,6 +120,12 @@
         {/if}
     </div>
     <Viewer/>
+    <!-- <div class="main">
+        <Viewer/>
+        {#if mode == "PLAY"}
+            <TrackPlayer/>
+        {/if}
+    </div> -->
 
 </main>
 

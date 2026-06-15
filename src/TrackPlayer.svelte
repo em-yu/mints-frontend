@@ -1,0 +1,146 @@
+<script>
+    import {InterruptedTrack, trackQueue, trackHistory, trackInterruptQueue} from "./Track.svelte";
+    import {CallbackAction, mainQueue, Action} from "./ActionQueue.js";
+
+    // let tracks = $state([]);
+
+    let playingTrack = $state(undefined);
+
+    // let selectedQueue = trackQueue;
+
+    $effect(() => {
+        if (trackQueue.length > 0 && playingTrack == undefined) {
+            console.log("playing next track");
+            playNextTrack();
+        }
+
+        if (trackInterruptQueue.length > 0) {
+            console.log("inserting interrupt queue");
+            insertInterruptTracks();
+        }
+    })
+
+    function playNextTrack() {
+        let nextTrack = trackQueue[0];
+        // let path = nextTrack.execute();
+        let queue = nextTrack.play();
+        // path.forEach(pt => {
+        //     queue.push(new Action("GO_TO", {"target": pt}));
+        // });
+
+        console.log("playing " + nextTrack.name);
+
+        queue.unshift(new CallbackAction(() => {
+            trackQueue.shift();
+            playingTrack = nextTrack;
+            nextTrack.display();
+        }));
+
+        queue.push(new CallbackAction(() => {
+            // Move track from queue to history
+            trackHistory.push(playingTrack);
+            playingTrack = undefined;
+            nextTrack.hide();
+        }));
+
+        mainQueue.concatenate(queue);
+    }
+
+    function insertInterruptTracks() {
+        if (playingTrack == undefined) {
+            // If there is no current active track, then just transfer the interrupt queue to normal queue
+            trackQueue.push(...trackInterruptQueue);
+            trackInterruptQueue.splice(0);
+        }
+
+        else {
+            let delayedActions = [];
+            delayedActions.push(mainQueue.currentAction);
+            for (let action of mainQueue.queue) {
+                delayedActions.push(action);
+            }
+
+            // Pop the last action (dirty, but for now this corresponds to the callback)
+            delayedActions.pop();
+
+            // interruptedTrack.name += " (interr.)";
+            trackHistory.push(playingTrack);
+
+            let interruptedTrack = new InterruptedTrack(playingTrack, delayedActions);
+
+            // Cancel current execution
+            mainQueue.reset();
+            playingTrack = undefined;
+
+            // Insert all interrupt tracks in queue
+            trackQueue.unshift(...trackInterruptQueue, interruptedTrack);
+
+            // Empty interrupt queue (it was handled)
+            trackInterruptQueue.splice(0);
+        }
+        
+
+    }
+
+</script>
+
+<style>
+    /* .container{
+        width: 100%;
+        height: 400px;
+        border-top: 4px solid #2495D1;
+    } */
+
+    .track-list {
+        border: 1px solid white;
+        /* border-radius: 5px; */
+        overflow: auto;
+        margin: 10px 0;
+        /* padding: 5px; */
+    }
+
+    .track {
+        background-color: rgb(19, 19, 19);
+        padding: 5px;
+    }
+/* 
+    .track.odd {
+        background-color: rgb(54, 54, 54);
+    } */
+
+    .track.playing {
+        background-color: #2495D1;
+    }
+
+    .track.history {
+        color: rgb(120, 120, 120);
+        background-color: rgb(54, 54, 54);
+    }
+
+</style>
+
+
+<div class="track-list">
+    {#if trackQueue.length == 0 && trackHistory.length == 0 && playingTrack == undefined}
+        <div class="track">No tracks in queue.</div>
+    {/if}
+
+    {#each trackHistory as track, idx}
+        <div class="track history">
+            {track.name}
+        </div>
+    {/each}
+    {#if playingTrack != undefined}
+        <div class="track playing">
+            {playingTrack.name}
+        </div>
+    {/if}
+    {#each trackQueue as track, idx}
+        <div class="track" 
+        // class:odd={(trackHistory.length + idx + (playingTrack == undefined ? 0 : 1)) % 2 != 0} 
+        class:playing={track == playingTrack}>
+            {track.name}
+        </div>
+    {/each}
+
+</div>

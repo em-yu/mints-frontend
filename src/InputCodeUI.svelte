@@ -91,6 +91,7 @@
         background-color: white;
         color: black;
         flex-grow:  2;
+        width: 500px;
     }
 </style>
 

@@ -62,6 +62,12 @@ export class Variable {
         this.value = jsonData.value;
 
     }
+
+    copy() {
+        let copyOb = createVariable(this.type);
+        copyOb.value = $state.snapshot(this.value);
+        return copyOb;
+    }
 }
 
 export class Path extends Variable {

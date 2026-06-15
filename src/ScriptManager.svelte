@@ -26,7 +26,7 @@
 
 <style>
     .container {
-        border-bottom: 1px white solid;
+        /* border-bottom: 1px white solid; */
         padding: 10px;
     }
 

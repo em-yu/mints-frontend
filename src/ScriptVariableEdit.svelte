@@ -109,7 +109,7 @@
     }
 </style>
 
-<h3>Edit - {argument.name} ({preset.name})</h3>
+<h3>Editing {argument.name}</h3>
 
 <!-- <Parameter label="Name">
     <input bind:value={variable.name}/>

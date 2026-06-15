@@ -6,17 +6,17 @@
     import { onMount } from "svelte";
     import { send } from "./websocket.js";
 
-    let mode = $state("EDIT");
+    let mode = $state("SETUP");
     // let mode = $state("PLAY");
 
     // Debug utility
-    onMount(() => {
-        let currentAppName = "06-11-test";
-        send({
-            "event": "GET_APP_DATA",
-            "fileName": currentAppName
-        })
-    })
+    // onMount(() => {
+    //     let currentAppName = "06-11-test";
+    //     send({
+    //         "event": "GET_APP_DATA",
+    //         "fileName": currentAppName
+    //     })
+    // })
     
 </script>
 
@@ -88,7 +88,6 @@
 </style>
 
 <main>
-
     <div class="sidebar">
         <div class="mode-selector">
             <button class:selected={mode == "SETUP"} onclick={() => { mode = "SETUP" }}>

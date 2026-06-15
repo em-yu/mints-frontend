@@ -2,9 +2,18 @@
     import Parameter from "./ui-components/Parameter.svelte";
     import Button from "./ui-components/Button.svelte";
     import { send, saveApplicationData } from "./websocket.js";
+    import { applicationData } from "./ProgramState.svelte";
     import { onMount } from "svelte";
 
-    let currentAppName = "06-11-test";
+    const defaultLoadApp = "glaze_printer";
+
+    // let currentAppName = $state("06-11-test");
+    let currentAppName = $derived.by(() => {
+        if (applicationData.name)
+            return applicationData.name;
+        else
+            return defaultLoadApp;
+    });
     // let currentAppName = "row_by_row_params";
     // let currentAppName = "noisy_lines_dip_7x10";
 
@@ -22,6 +31,7 @@
 
     function saveApplication() {
         saveApplicationData(currentAppName);
+        loadApplication();
     }
 
 </script>

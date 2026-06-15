@@ -71,7 +71,7 @@ export class Script {
 
     constructor(name) {
         this.name = name;
-        this.fn = `console.error("${name} unimplemented");`;
+        this.fn = `console.error("${name} unimplemented");\nreturn [];`;
         this.arguments = []; // format: [{name: "userDefinedVarName", type: variableTypes.POINT | variableTypes.VALUE |...}]
         this.defaultPreset = new Preset("default");
         this.presets = [];
@@ -138,6 +138,8 @@ export class Script {
 
         // Initialize value in default preset
         this.defaultPreset.setArgValue(argName, createVariable(argType));
+
+        return this.arguments[argName];
     }
 
     deleteArgument(argName) {

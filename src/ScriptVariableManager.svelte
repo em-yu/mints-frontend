@@ -2,12 +2,12 @@
     import { applicationData } from "./ProgramState.svelte";
     import Button from "./ui-components/Button.svelte";
     import Parameter from "./ui-components/Parameter.svelte";
-    import ScriptVariableCreate from "./ScriptVariableCreate.svelte";
     import ScriptVariableEdit from "./ScriptVariableEdit.svelte";
     import SmallModal from "./ui-components/SmallModal.svelte";
+    import { variableTypes } from "./Variable.svelte.js";
     import { Preset } from "./Script.svelte";
 
-    let { script, activePreset = $bindable(), preview = () => {} } = $props();
+    let { script, activePreset = $bindable(), preview = () => {}} = $props();
 
     let scriptArguments = $derived(Object.values(script.arguments));
 
@@ -18,6 +18,12 @@
 
     let createPresetOpen = $state(false);
     let newPresetName = $state("");
+
+    let createVariableOpen = $state(false);
+    let newVarName = $state("");
+    let newVarType = $state("VALUE");
+
+    let deleteCandidateVariable = $state(undefined);
 
     function toggleVariableVisibility(variable) {
         console.log(variable);
@@ -30,12 +36,19 @@
         availablePresets = script.getPresets();
     }
 
+    function createVariable() {
+        createVariableOpen = false;
+        editArg = script.createArgument(newVarName, newVarType);
+        refreshArgumentsView();
+    }
+
     function editVariable(argument) {
         // editVar = activePreset.args[argument.name];
         editArg = argument;
     }
 
     function deleteVariable(argument) {
+        deleteCandidateVariable = undefined;
         script.deleteArgument(argument.name);
         // applicationData.scripts[script.ID] = script;
         // console.log(applicationData);
@@ -107,36 +120,67 @@
             
         </SmallModal>
     {/if}
-    <h3>Variables</h3>
-    <div class="arg-list">
-        {#each scriptArguments as argument}
-        <div class="var-button">
-            <div>
-                {argument.name} ({argument.type})
-            </div>
-            <div class="var-actions">
-                <!-- <Button onclick={() => toggleVariableVisibility(variable)}>
-                {#if variable.visible}
-                    <i class="material-icons">visibility</i>
-                {:else}
-                    <i class="material-icons">visibility_off</i>
-                {/if}
-                </Button> -->
-                <Button onclick={() => editVariable(argument)}>
-                    <i class="material-icons">edit</i>
-                </Button>
-                <Button onclick={() => deleteVariable(argument)}>
-                    <i class="material-icons">delete</i>
-                </Button>
-            </div>
-        </div>
-        {/each}
-    </div>
+
     {#if editArg}
         <ScriptVariableEdit preset={activePreset} argument={editArg} onDone={() => {editArg = undefined; preview();}}/>
     {:else}
-        <ScriptVariableCreate script={script} onupdate={refreshArgumentsView}/>
+        <h3>Variables</h3>
+        <div class="arg-list">
+            {#each scriptArguments as argument}
+            <div class="var-button">
+                <div>
+                    {argument.name} ({argument.type})
+                </div>
+                <div class="var-actions">
+                    <!-- <Button onclick={() => toggleVariableVisibility(variable)}>
+                    {#if variable.visible}
+                        <i class="material-icons">visibility</i>
+                    {:else}
+                        <i class="material-icons">visibility_off</i>
+                    {/if}
+                    </Button> -->
+                    <Button onclick={() => editVariable(argument)}>
+                        <i class="material-icons">edit</i>
+                    </Button>
+                    <Button onclick={() => { deleteCandidateVariable = argument; }}>
+                        <i class="material-icons">delete</i>
+                    </Button>
+                    {#if deleteCandidateVariable && deleteCandidateVariable.name == argument.name}
+                    <SmallModal 
+                        label="Delete {argument.name}?"
+                        close={() => deleteCandidateVariable = undefined}
+                        actions={{"delete": () => deleteVariable(argument)}}
+                    />
+                    {/if}
+                </div>
+            </div>
+            {/each}
+        </div>
+        <Button onclick={() => {createVariableOpen = true;}}>
+            Declare
+        </Button>
+        {#if createVariableOpen}
+            <SmallModal 
+                label="Declare variable"
+                close={() => createVariableOpen = false}
+                actions={{"add": createVariable}}
+                >
+                <Parameter label="Name">
+                    <input bind:value={newVarName}/>
+                </Parameter>
+                <Parameter label="Type">
+                    <select bind:value={newVarType}>
+                        {#each Object.keys(variableTypes) as type}
+                            <option>{type}</option>
+                        {/each}
+                    </select>
+                </Parameter>
+            </SmallModal>
+        {/if}
     {/if}
+
+
+
 
 
 

@@ -21,6 +21,8 @@
 
     // });
 
+    let showCodeUI = $state(true);
+
     function previewScript() {
         console.log(`previewing script ${script.name} with preset ${activePreset.name}`);
         script.display(activePreset.args);
@@ -62,6 +64,8 @@
 
 <div class="edit-controls">
     <ScriptVariableManager script={script} bind:activePreset={activePreset} preview={previewScript}/>
-    <InputCodeUI script={script} preview={previewScript}/>
+    {#if showCodeUI}
+        <InputCodeUI script={script} preview={previewScript}/>
+    {/if}
 
 </div>

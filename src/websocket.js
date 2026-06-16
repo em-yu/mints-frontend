@@ -52,17 +52,17 @@ function processResponse(d) {
             if ("program" in d["data"]) {
                 if ("status" in d.data.program) {
                     let newStatus = d.data.program["status"];
-                    if (newStatus != programState.program.status) {
-                        programState.program.status = newStatus;
-                        if (newStatus == "FINISHED") {
-                            // Execute resolve callback
-                            if (actionResolveMap.has(d.data.program["action_ID"])) {
-                                actionResolveMap.get(d.data.program["action_ID"])();
-                                // Delete entry
-                                actionResolveMap.delete(d.data.program["action_ID"]);
-                            }
+                    programState.program.status = newStatus;
+                    // if (newStatus != programState.program.status) {
+                    if (newStatus == "FINISHED") {
+                        // Execute resolve callback
+                        if (actionResolveMap.has(d.data.program["action_ID"])) {
+                            actionResolveMap.get(d.data.program["action_ID"])();
+                            // Delete entry
+                            actionResolveMap.delete(d.data.program["action_ID"]);
                         }
                     }
+                    // }
 
                 }
                 // if ("data" in d.program)

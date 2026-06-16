@@ -5,7 +5,10 @@
 
     // let { switchProgram = () => {} } = $props();
 
-    let vector = [0, 0, 0];
+    // 3D
+    // let vector = [0, 0, 0];
+    // 4D
+    let vector = [0, 0, 0, 0];
 
 
     // Listening to user input
@@ -17,6 +20,8 @@
         if (e.key == 's') vector[1] = 1;
         if (e.key == 'ArrowUp') vector[2] = 0.2;
         if (e.key == 'ArrowDown') vector[2] = -0.2;
+        if (e.key == 'ArrowLeft') vector[3] = 0.2;
+        if (e.key == 'ArrowRight') vector[3] = -0.2;
     }
 
     function handleKeyUp(e) {
@@ -28,6 +33,8 @@
         if (e.key == 's') vector[1] = 0;
         if (e.key == 'ArrowUp') vector[2] = 0;
         if (e.key == 'ArrowDown') vector[2] = 0;
+        if (e.key == 'ArrowLeft') vector[3] = 0;
+        if (e.key == 'ArrowRight') vector[3] = 0;
     }
 
     // -- Transmit real-time user input updates to control loop -- 

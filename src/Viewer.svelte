@@ -82,7 +82,8 @@
     $effect(() => {
         resizeCanvasToDisplaySize();
         
-        updateEndEffectorPos(programState.machine.x, programState.machine.y, programState.machine.z);
+        if ('x' in programState.machine && 'y' in programState.machine && 'z' in programState.machine)
+            updateEndEffectorPos(programState.machine.x, programState.machine.y, programState.machine.z);
 
     });
 

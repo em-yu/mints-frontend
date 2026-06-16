@@ -3,11 +3,7 @@
 // TODO: don't fully export but use methods to read/write more safely from other scripts
 // also, can we make this not a $state? currently we rely on the update mechanism to refresh machine position, but maybe we don't need to?
 export const programState = $state({
-    machine: {
-        x: 0,
-        y: 0,
-        z: 0,
-    },
+    machine: {},
     program: {
         status: "UNDEFINED",
     //     // data: {}
@@ -35,7 +31,7 @@ export const applicationData = $state({
         // program_ID : [{ name: "human readable name", buttonLabel: "Button label", programs: [program_1, program_2, ...] }]
 });
 
-export const dimensions = ["x", "y", "z"];
+export const dimensions = ["x", "y", "z", "e"];
 
 // let nextVarID = 0;
 // export const getNextVariableUID = () => {

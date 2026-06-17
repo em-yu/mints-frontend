@@ -8,6 +8,7 @@
     import InputNumericalUI from './InputNumericalUI.svelte';
     import InputCodeUI from './InputCodeUI.svelte';
     import ScriptVariableManager from './ScriptVariableManager.svelte';
+    import IconButton from './ui-components/IconButton.svelte';
 
 
     let { script, onDone = () => {} } = $props();
@@ -52,9 +53,9 @@
 
 <div class="header">
     <div>Editing: {script.name}</div>
-    <Button onclick={onDone}>
-        x
-    </Button>
+    <IconButton onclick={onDone}>
+        <i class="material-icons">close</i>
+    </IconButton>
 </div>
 
 <!-- <Parameter label="Name">

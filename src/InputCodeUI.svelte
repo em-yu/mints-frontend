@@ -157,5 +157,5 @@
 <h3>Code</h3>
 <div id="code-editor"></div>
 <!-- </Parameter> -->
-<Button onclick={apply}>Apply</Button>
+<Button onclick={apply}>Save</Button>
 </div>

@@ -7,9 +7,19 @@
     import TrackPlayer from "./TrackPlayer.svelte";
     import TrackCreate from "./TrackCreate.svelte";
     import TrackEdit from "./TrackEdit.svelte";
+    import IconButton from "./ui-components/IconButton.svelte";
+    import { trackQueue } from "./Track.svelte";
 
 
     let sidePanelMode = $state(undefined);
+
+    function removeLastTrack() {
+        trackQueue.pop();
+    }
+
+    function clearQueue() {
+        trackQueue.length = 0;
+    }
 
 </script>
 
@@ -45,6 +55,19 @@
         font-size: 1.5em;
     }
 
+    .track-ctrls {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .track-ctrls > div {
+        display: flex; 
+        flex-direction: row; 
+        gap: 10px;
+        align-items: center;
+        /* justify-content: center; */
+    }
+
     /* .main-controls {
         display: flex;
         flex-direction: row;
@@ -66,18 +89,41 @@
 
     <TrackPlayer/>
 
-    <Button onclick={() => {sidePanelMode = "add"}}>
+    <!-- <Button onclick={() => {sidePanelMode = "add"}}>
         Add track
-    </Button>
+    </Button> -->
+    <div class="track-ctrls">
+        <div>
+            <IconButton onclick={() => {sidePanelMode = "add";}}>
+                <i class="material-icons">playlist_add</i>
+            </IconButton>
+            <span>add track</span>
+        </div>
+        <div>
+            <IconButton onclick={() => {removeLastTrack()}}>
+                <i class="material-icons">backspace</i>
+            </IconButton>
+            <span>remove last</span>
+        </div>
+        <div>
+            <IconButton onclick={() => {clearQueue()}}>
+                <i class="material-icons">clear_all</i>
+            </IconButton>
+            <span>clear all</span>
+        </div>
+    </div>
 
 </div>
 {#if sidePanelMode == "add"}
     <div class="container ui-block">
     <div class="header">
         <div>Add track</div>
-        <Button onclick={() => {sidePanelMode = undefined;}}>
+        <!-- <Button onclick={() => {sidePanelMode = undefined;}}>
             x
-        </Button>
+        </Button> -->
+        <IconButton onclick={() => {sidePanelMode = undefined;}}>
+            <i class="material-icons">close</i>
+        </IconButton>
     </div>
 
         <TrackCreate/>

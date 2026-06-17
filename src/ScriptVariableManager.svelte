@@ -6,6 +6,7 @@
     import SmallModal from "./ui-components/SmallModal.svelte";
     import { variableTypes } from "./Variable.svelte.js";
     import { Preset } from "./Script.svelte";
+    import IconButton from "./ui-components/IconButton.svelte";
 
     let { script, activePreset = $bindable(), preview = () => {}} = $props();
 
@@ -139,12 +140,12 @@
                         <i class="material-icons">visibility_off</i>
                     {/if}
                     </Button> -->
-                    <Button onclick={() => editVariable(argument)}>
+                    <IconButton onclick={() => editVariable(argument)}>
                         <i class="material-icons">edit</i>
-                    </Button>
-                    <Button onclick={() => { deleteCandidateVariable = argument; }}>
+                    </IconButton>
+                    <IconButton onclick={() => { deleteCandidateVariable = argument; }}>
                         <i class="material-icons">delete</i>
-                    </Button>
+                    </IconButton>
                     {#if deleteCandidateVariable && deleteCandidateVariable.name == argument.name}
                     <SmallModal 
                         label="Delete {argument.name}?"

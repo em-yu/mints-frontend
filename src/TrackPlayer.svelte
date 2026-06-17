@@ -1,17 +1,24 @@
 <script>
     import {InterruptedTrack, trackQueue, trackHistory, trackInterruptQueue} from "./Track.svelte";
     import {CallbackAction, mainQueue, Action} from "./ActionQueue.js";
+    import IconButton from "./ui-components/IconButton.svelte";
 
     // let tracks = $state([]);
 
     let playingTrack = $state(undefined);
 
+    let playing = $state(false);
+
     // let selectedQueue = trackQueue;
 
     $effect(() => {
-        if (trackQueue.length > 0 && playingTrack == undefined) {
+        if (playing && trackQueue.length > 0 && playingTrack == undefined) {
             console.log("playing next track");
             playNextTrack();
+        }
+
+        if (trackQueue.length == 0 && playingTrack == undefined) {
+            playing = false;
         }
 
         if (trackInterruptQueue.length > 0) {
@@ -44,6 +51,35 @@
         }));
 
         mainQueue.concatenate(queue);
+    }
+
+    function pause() {
+        playing = false;
+
+        let delayedActions = [];
+        delayedActions.push(mainQueue.currentAction);
+        for (let action of mainQueue.queue) {
+            delayedActions.push(action);
+        }
+
+        // Pop the last action (dirty, but for now this corresponds to the callback)
+        delayedActions.pop();
+
+        // interruptedTrack.name += " (interr.)";
+        trackHistory.push(playingTrack);
+
+        let interruptedTrack = new InterruptedTrack(playingTrack, delayedActions);
+
+        // Cancel current execution
+        mainQueue.reset();
+        playingTrack = undefined;
+
+        // Insert all interrupt tracks in queue
+        trackQueue.unshift(interruptedTrack);
+    }
+
+    function resume() {
+        playing = true;
     }
 
     function insertInterruptTracks() {
@@ -117,8 +153,22 @@
         background-color: rgb(54, 54, 54);
     }
 
+    .player-ctrls {
+        display: flex;
+        flex-direction: row;
+    }
+
 </style>
 
+<div class="player-ctrls">
+    <IconButton onclick={() => {resume()}} disabled={playing || trackQueue.length == 0}>
+        <i class="material-icons">play_arrow</i>
+    </IconButton>
+
+    <IconButton onclick={() => {pause()}} disabled={!playing}>
+        <i class="material-icons">pause</i>
+    </IconButton>
+</div>
 
 <div class="track-list">
     {#if trackQueue.length == 0 && trackHistory.length == 0 && playingTrack == undefined}

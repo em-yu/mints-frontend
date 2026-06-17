@@ -2,6 +2,7 @@
 import { ImprovedNoise } from 'three/addons/math/ImprovedNoise.js';
 import { initLine, addToScene, deleteFromScene, addSegmentinLine } from './threeScene';
 import { createVariable, Variable } from './Variable.svelte';
+import { programState, dimensions } from './ProgramState.svelte';
 
 // class Frame {
 //     constructor(idx) {
@@ -102,28 +103,19 @@ export class Script {
         // Read the current values of each argument
         let argumentValues = [];
         for (const arg of Object.values(this.arguments)) {
-            // if (arg.src == "data") {
-            //     let varValue = applicationData.variables[arg.key].getValue(userInputArgs);
-            //     argumentValues.push(varValue);
-            // }
-            // else 
-            // if (arg.src == "ui") {
-            // let varValue = this.defaultPreset.args[arg.name].value;
-            // if (arg.name in inputArgs) {
-            //     varValue = inputArgs[arg.name].value;
-            //     // console.log(varValue);
-            // }
             
             argumentValues.push(this.getVariable(arg.name, inputArgs).value);
-            // }
-            // else {
-            //     argumentValues.push(arg.default);
-            //     console.error(`Variable source ${arg.src} is unknown.`);
-            // }
         }
-        let allArgs = Object.values(this.arguments).map(arg => arg.name).concat(imports.map(arg => arg.name))
-        let fn = new Function(...allArgs, this.fn);
+        let allArgs = Object.values(this.arguments).map(arg => arg.name).concat(imports.map(arg => arg.name));
         let allArgsValue = argumentValues.concat(imports.map(arg => arg.value));
+        
+        // Add machine position values for each axis
+        for (let axis of dimensions) {
+            allArgs.push("$" + axis);
+            allArgsValue.push(programState.machine[axis]);
+        }
+        // console.log(allArgsValue);
+        let fn = new Function(...allArgs, this.fn);
         let path = fn(...allArgsValue);
 
         return path;

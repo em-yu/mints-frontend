@@ -5,6 +5,7 @@
     import Parameter from "./ui-components/Parameter.svelte";
     import SmallModal from "./ui-components/SmallModal.svelte";
     import { Script } from "./Script.svelte";
+    import IconButton from "./ui-components/IconButton.svelte";
 
     let editScript = $state(undefined);
 
@@ -92,19 +93,19 @@
                 {script.name}
             </div>
             <div class="var-actions">
-                <Button onclick={() => toggleVisibility(script)}>
+                <IconButton onclick={() => toggleVisibility(script)}>
                 {#if script.visible}
                     <i class="material-icons">visibility</i>
                 {:else}
                     <i class="material-icons">visibility_off</i>
                 {/if}
-                </Button>
-                <Button onclick={() => edit(script)}>
+                </IconButton>
+                <IconButton onclick={() => edit(script)}>
                     <i class="material-icons">edit</i>
-                </Button>
-                <Button onclick={() => {deleteCandidateScript = script;}}>
+                </IconButton>
+                <IconButton onclick={() => {deleteCandidateScript = script;}}>
                     <i class="material-icons">delete</i>
-                </Button>
+                </IconButton>
             </div>
             {#if deleteCandidateScript == script}
             <SmallModal 

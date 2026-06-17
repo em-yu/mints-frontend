@@ -4,8 +4,12 @@
     import Button from "./ui-components/Button.svelte";
     import { Track, trackInterruptQueue, trackQueue } from "./Track.svelte";
     import { Value } from "./Variable.svelte";
+    import IconButton from "./ui-components/IconButton.svelte";
+    import ScriptVariableEdit from "./ScriptVariableEdit.svelte";
+    import SmallModal from "./ui-components/SmallModal.svelte";
+    import ToggleSelect from "./ui-components/ToggleSelect.svelte";
 
-    // let { onDone = () => {} } = $props();
+    let { onDone = () => {} } = $props();
 
     let baseScript = $state(undefined);
 
@@ -13,6 +17,8 @@
     let repsCount = $state(1);
     let repsStartIdx = $state(0);
     let timingMode = $state("now");
+
+    // let editArg = $state(undefined);
 
     let activePreset = $derived.by(() => {
         if (baseScript != undefined) {
@@ -71,33 +77,18 @@
             }
         }
 
+        onDone();
+
     }
 
 </script>
 
 <style>
-
+/* 
     .container {
         overflow: hidden;
         display: flex;
         flex-direction: column;
-    }
-
-    .var-button {
-        padding: 5px;
-        margin-bottom: 5px;
-        border-bottom: 1px solid white;
-        display: flex;
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-        gap: 5px;
-    }
-
-    .var-actions {
-        display: flex;
-        flex-direction: row;
-        gap: 2px;
     }
 
     .section {
@@ -112,14 +103,67 @@
     .section.grow {
         flex-basis: auto;
         flex-shrink: 0;
-    }
-
-    .arg-list {
-        overflow: scroll;
-    }
+    } */
 
 </style>
 
+<SmallModal
+    label="New track"
+    close={onDone}
+    actions={{"add": execute}}
+>
+    <Parameter label="Script">
+        <select bind:value={baseScript}>
+        {#each Object.values(applicationData.scripts) as script}
+            <option value={script}>{script.name}</option>
+        {/each}
+        </select>
+    </Parameter>
+
+    {#if baseScript != undefined}
+    <Parameter label="Base preset">
+        <select bind:value={activePreset}>
+            {#each baseScript.getPresets() as preset}
+                <option value={preset}>{preset.name}</option>
+            {/each}
+        </select>
+    </Parameter>
+    {/if}
+
+    <Parameter label="Play mode">
+        <!-- <select bind:value={playMode}>
+        {#each ["once", "increment", "repeat"] as mode}
+            <option value={mode}>{mode}</option>
+        {/each}
+        </select> -->
+        <ToggleSelect options={["once", "increment", "repeat"]} bind:value={playMode}/>
+    </Parameter>
+
+    {#if playMode == "increment"}
+        <Parameter label="start index">
+            <input type="number" bind:value={repsStartIdx}/>
+        </Parameter>
+    {/if}
+
+    {#if (playMode == "increment" || playMode == "repeat")}
+        <Parameter label="reps">
+            <input type="number" bind:value={repsCount}/>
+        </Parameter>
+    {/if}
+
+    <Parameter label="Queueing mode">
+        <!-- <select bind:value={timingMode}>
+        {#each ["now", "next", "end"] as mode}
+            <option value={mode}>{mode}</option>
+        {/each}
+        </select> -->
+        <ToggleSelect options={["now", "next", "end"]} bind:value={timingMode}/>
+    </Parameter>
+
+
+
+</SmallModal>
+<!-- 
 <div class="container">
     <div class="section grow">
         <h3>Script</h3>
@@ -174,32 +218,8 @@
                 {/each}
             </select>
         </Parameter>
-        <h3>Overrides</h3>
-        <div class="arg-list">
-            {#each Object.entries(activeVariables) as [argName, variable]}
-            <div class="var-button">
-                <div>
-                    {argName} ({variable.type})
-                </div>
-                <div class="var-actions">
-                    <!-- <Button onclick={() => toggleVariableVisibility(variable)}>
-                    {#if variable.visible}
-                        <i class="material-icons">visibility</i>
-                    {:else}
-                        <i class="material-icons">visibility_off</i>
-                    {/if}
-                    </Button> -->
-                    <Button onclick={() => editVariable(argument)}>
-                        <i class="material-icons">edit</i>
-                    </Button>
-                    <!-- <Button onclick={() => deleteVariable(argument)}>
-                        <i class="material-icons">delete</i>
-                    </Button> -->
-                </div>
-            </div>
-            {/each}
-        </div>
+        
     </div>
     {/if}
 
-</div>
+</div> -->

@@ -8,10 +8,13 @@
     import TrackCreate from "./TrackCreate.svelte";
     import TrackEdit from "./TrackEdit.svelte";
     import IconButton from "./ui-components/IconButton.svelte";
-    import { trackQueue } from "./Track.svelte";
+    import { trackHistory, trackQueue } from "./Track.svelte";
+    import SmallModal from "./ui-components/SmallModal.svelte";
 
 
-    let sidePanelMode = $state(undefined);
+    // let sidePanelMode = $state(undefined);
+    let openAddTrackModal = $state(false);
+    let editingTrack = $state(undefined);
 
     function removeLastTrack() {
         trackQueue.pop();
@@ -19,6 +22,10 @@
 
     function clearQueue() {
         trackQueue.length = 0;
+    }
+
+    function clearHistory() {
+        trackHistory.length = 0;
     }
 
 </script>
@@ -87,54 +94,69 @@
 <div class="container ui-block-left">
     <h2>Tracks</h2>
 
-    <TrackPlayer/>
+    <TrackPlayer bind:editingTrack={editingTrack}/>
 
     <!-- <Button onclick={() => {sidePanelMode = "add"}}>
         Add track
     </Button> -->
     <div class="track-ctrls">
         <div>
-            <IconButton onclick={() => {sidePanelMode = "add";}}>
-                <i class="material-icons">playlist_add</i>
+            <IconButton onclick={() => {openAddTrackModal = true}}>
+                <i class="material-symbols-outlined">playlist_add</i>
             </IconButton>
             <span>add track</span>
         </div>
         <div>
             <IconButton onclick={() => {removeLastTrack()}}>
-                <i class="material-icons">backspace</i>
+                <i class="material-symbols-outlined">playlist_remove</i>
             </IconButton>
             <span>remove last</span>
         </div>
         <div>
             <IconButton onclick={() => {clearQueue()}}>
-                <i class="material-icons">clear_all</i>
+                <i class="material-symbols-outlined">clear_all</i>
             </IconButton>
             <span>clear all</span>
         </div>
+        <div>
+            <IconButton onclick={() => {clearHistory()}}>
+                <i class="material-symbols-outlined">delete_history</i>
+            </IconButton>
+            <span>clear history</span>
+        </div>
     </div>
 
+    {#if openAddTrackModal}
+        <TrackCreate onDone={() => {openAddTrackModal = false;}}/>
+    {/if}
+
 </div>
-{#if sidePanelMode == "add"}
+<!-- {#if sidePanelMode == "add"}
     <div class="container ui-block">
     <div class="header">
         <div>Add track</div>
-        <!-- <Button onclick={() => {sidePanelMode = undefined;}}>
-            x
-        </Button> -->
         <IconButton onclick={() => {sidePanelMode = undefined;}}>
-            <i class="material-icons">close</i>
+            <i class="material-symbols-outlined">close</i>
         </IconButton>
     </div>
 
         <TrackCreate/>
-        <!-- <Button onclick={() => {sidePanelMode = undefined}}>close</Button> -->
 
     </div>
-{:else if sidePanelMode == "edit"}
+{:else if sidePanelMode == "edit"} -->
+{#if editingTrack != undefined}
     <div class="container ui-block">
-        <h2>Edit</h2>
+        <div class="header">
+            <div>Edit</div>
+            <!-- <Button onclick={() => {sidePanelMode = undefined;}}>
+                x
+            </Button> -->
+            <IconButton onclick={() => {editingTrack = undefined;}}>
+                <i class="material-symbols-outlined">close</i>
+            </IconButton>
+        </div>
 
-        <TrackEdit/>
+        <TrackEdit track={editingTrack}/>
         <!-- <Button onclick={() => {sidePanelMode = undefined}}>close</Button> -->
     </div>
 {/if}

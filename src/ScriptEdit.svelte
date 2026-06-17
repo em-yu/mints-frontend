@@ -54,7 +54,7 @@
 <div class="header">
     <div>Editing: {script.name}</div>
     <IconButton onclick={onDone}>
-        <i class="material-icons">close</i>
+        <i class="material-symbols-outlined">close</i>
     </IconButton>
 </div>
 

@@ -5,7 +5,12 @@
 
     // let tracks = $state([]);
 
+    let { openTrackEditPanel = () => {}, editingTrack = $bindable() } = $props();
+
+    // let editingTrack = $bindable(undefined)
+
     let playingTrack = $state(undefined);
+    // let editingTrack = $state(undefined);
 
     let playing = $state(false);
 
@@ -128,7 +133,7 @@
     } */
 
     .track-list {
-        border: 1px solid white;
+        /* border: 1px solid white; */
         /* border-radius: 5px; */
         overflow: auto;
         margin: 10px 0;
@@ -136,8 +141,9 @@
     }
 
     .track {
-        background-color: rgb(19, 19, 19);
-        padding: 5px;
+        background-color: rgb(42, 42, 42);
+        padding: 10px;
+        border: solid 1px black;
     }
 /* 
     .track.odd {
@@ -146,6 +152,11 @@
 
     .track.playing {
         background-color: #2495D1;
+    }
+
+    .track.editing {
+        background-color: #e1cf08;
+        color: black;
     }
 
     .track.history {
@@ -162,11 +173,11 @@
 
 <div class="player-ctrls">
     <IconButton onclick={() => {resume()}} disabled={playing || trackQueue.length == 0}>
-        <i class="material-icons">play_arrow</i>
+        <i class="material-symbols-outlined">play_arrow</i>
     </IconButton>
 
     <IconButton onclick={() => {pause()}} disabled={!playing}>
-        <i class="material-icons">pause</i>
+        <i class="material-symbols-outlined">pause</i>
     </IconButton>
 </div>
 
@@ -186,9 +197,13 @@
         </div>
     {/if}
     {#each trackQueue as track, idx}
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
         <div class="track" 
         // class:odd={(trackHistory.length + idx + (playingTrack == undefined ? 0 : 1)) % 2 != 0} 
-        class:playing={track == playingTrack}>
+        class:playing={track == playingTrack}
+        class:editing={track == editingTrack}
+        onclick={() => {editingTrack = track; openTrackEditPanel(track)}}
+        >
             {track.name}
         </div>
     {/each}

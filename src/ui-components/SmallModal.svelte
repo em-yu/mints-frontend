@@ -19,8 +19,8 @@
     .modal {
         position: fixed;
         z-index: 10;
-        background-color: black;
-        border: 2px solid white;
+        background-color: rgb(26, 26, 26);
+        border: 1px solid white;
         padding: 10px;
         border-radius: 10px;
         font-family: "Inconsolata", monospace;
@@ -39,7 +39,7 @@
     }
 </style>
 
-<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (because of reasons) -->
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div class="whole-screen-overlay" onclick={close}>
 
 </div>

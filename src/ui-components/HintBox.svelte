@@ -18,7 +18,7 @@
 </script>
 
 <style>
-    .material-icons {
+    .material-symbols-outlined {
 		font-size: 1.0em;
 		padding: 0px 8px;
 		cursor: help;
@@ -43,7 +43,7 @@
 
 <svelte:window on:mousemove={handleMouseMove}/>
 <span on:mouseleave={() => showHint = false} role="tooltip">
-    <slot></slot>&nbsp;<i class="material-icons" role="tooltip" on:mouseover={() => {showHint = true;}} on:focus={() => {showHint = true;}} >help</i>
+    <slot></slot>&nbsp;<i class="material-symbols-outlined" role="tooltip" on:mouseover={() => {showHint = true;}} on:focus={() => {showHint = true;}} >help</i>
 </span>
 
 

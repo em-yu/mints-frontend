@@ -5,7 +5,7 @@
     import { applicationData } from "./ProgramState.svelte";
     import { onMount } from "svelte";
 
-    const defaultLoadApp = "glaze_printer";
+    const defaultLoadApp = "glaze_printer_individual_dots";
 
     // let currentAppName = $state("06-11-test");
     let currentAppName = $derived.by(() => {

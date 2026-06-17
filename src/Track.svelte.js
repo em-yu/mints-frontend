@@ -20,9 +20,9 @@ export class Track {
 
         // populate arguments from script, making a deep copy
         for (let scriptArg of Object.values(this.script.arguments)) {
-            console.log(scriptArg.name);
-            console.log(this.script.getVariable(scriptArg.name, initArgs));
-            console.log(initArgs);
+            // console.log(scriptArg.name);
+            // console.log(this.script.getVariable(scriptArg.name, initArgs));
+            // console.log(initArgs);
             this.arguments[scriptArg.name] = this.script.getVariable(scriptArg.name, initArgs).copy();
         }
     }

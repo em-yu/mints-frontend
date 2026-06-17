@@ -135,16 +135,16 @@
                 <div class="var-actions">
                     <!-- <Button onclick={() => toggleVariableVisibility(variable)}>
                     {#if variable.visible}
-                        <i class="material-icons">visibility</i>
+                        <i class="material-symbols-outlined">visibility</i>
                     {:else}
-                        <i class="material-icons">visibility_off</i>
+                        <i class="material-symbols-outlined">visibility_off</i>
                     {/if}
                     </Button> -->
                     <IconButton onclick={() => editVariable(argument)}>
-                        <i class="material-icons">edit</i>
+                        <i class="material-symbols-outlined">edit</i>
                     </IconButton>
                     <IconButton onclick={() => { deleteCandidateVariable = argument; }}>
-                        <i class="material-icons">delete</i>
+                        <i class="material-symbols-outlined">delete</i>
                     </IconButton>
                     {#if deleteCandidateVariable && deleteCandidateVariable.name == argument.name}
                     <SmallModal 

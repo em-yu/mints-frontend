@@ -44,6 +44,12 @@ export class Preset {
         delete this.args[argName];
     }
 
+    copy() {
+        let copyPreset = new Preset(this.name);
+        copyPreset.fromJSON(this.toJSON());
+        return copyPreset;
+    }
+
     toJSON() {
         let data = {"name": this.name};
 
@@ -73,7 +79,7 @@ export class Script {
     constructor(name) {
         this.name = name;
         this.fn = `console.error("${name} unimplemented");\nreturn [];`;
-        this.arguments = []; // format: [{name: "userDefinedVarName", type: variableTypes.POINT | variableTypes.VALUE |...}]
+        this.arguments = {}; // format: [{name: "userDefinedVarName", type: variableTypes.POINT | variableTypes.VALUE |...}]
         this.defaultPreset = new Preset("default");
         this.presets = [];
 

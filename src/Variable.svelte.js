@@ -189,11 +189,11 @@ export class Point extends Variable {
 
 export class Value extends Variable {
 
-    constructor() {
+    constructor(value = 0) {
         super();
         // super(name);
         this.type = "VALUE";
-        this.value = 0;
+        this.value = value;
     }
 
     // getValue() {

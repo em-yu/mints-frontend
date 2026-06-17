@@ -11,31 +11,39 @@
 
     let {track} = $props();
 
-    let baseScript = $state(undefined);
+    // let baseScript = $state(undefined);
 
 
 
     let editArg = $state(undefined);
 
-    let activePreset = $derived.by(() => {
-        if (baseScript != undefined) {
-            return baseScript.defaultPreset;
-        }
-        else {
-            return undefined;
-        }
-    });
+    function editVariable(variable) {
+        editArg = variable;
+    }
 
-    let activeVariables = $derived.by(() => {
-        let vars = {};
-        if (baseScript != undefined && activePreset != undefined) {
-            for (let scriptArg of Object.values(baseScript.arguments)) {
-                vars[scriptArg.name] = baseScript.getVariable(scriptArg.name, activePreset.args).copy();
-            }
-        }
-        console.log(vars);
-        return vars;
-    })
+    function preview() {
+
+    }
+
+    // let activePreset = $derived.by(() => {
+    //     if (baseScript != undefined) {
+    //         return baseScript.defaultPreset;
+    //     }
+    //     else {
+    //         return undefined;
+    //     }
+    // });
+
+    // let activeVariables = $derived.by(() => {
+    //     let vars = {};
+    //     if (baseScript != undefined && activePreset != undefined) {
+    //         for (let scriptArg of Object.values(baseScript.arguments)) {
+    //             vars[scriptArg.name] = baseScript.getVariable(scriptArg.name, activePreset.args).copy();
+    //         }
+    //     }
+    //     console.log(vars);
+    //     return vars;
+    // })
 
 
 </script>
@@ -132,41 +140,41 @@
     </div> -->
     <div class="section">
         <h3>Track variables</h3>
-        <Parameter label="Base preset">
+        <!-- <Parameter label="Base preset">
             <select bind:value={activePreset}>
                 {#each track.script.getPresets() as preset}
                     <option value={preset}>{preset.name}</option>
                 {/each}
             </select>
-        </Parameter>
-        <h3>Overrides</h3>
-        <div class="arg-list">
-            {#each Object.entries(activeVariables) as [argName, variable]}
-            <div class="var-button">
-                <div>
-                    {argName} ({variable.type})
-                </div>
-                <div class="var-actions">
-                    <!-- <Button onclick={() => toggleVariableVisibility(variable)}>
-                    {#if variable.visible}
-                        <i class="material-symbols-outlined">visibility</i>
-                    {:else}
-                        <i class="material-symbols-outlined">visibility_off</i>
-                    {/if}
-                    </Button> -->
-                    <IconButton onclick={() => {editArg = variable}}>
-                        <i class="material-symbols-outlined">edit</i>
-                    </IconButton>
-                    <!-- <Button onclick={() => deleteVariable(argument)}>
-                        <i class="material-symbols-outlined">delete</i>
-                    </Button> -->
-                </div>
-            </div>
-            {/each}
-        </div>
+        </Parameter> -->
+        <!-- <h3>Overrides</h3> -->
+        <!-- <div class="arg-list"> -->
         {#if editArg}
-            <ScriptVariableEdit preset={activePreset} argument={editArg} onDone={() => {editArg = undefined; preview();}}/>
-        {/if}
+            <ScriptVariableEdit preset={track.preset} argument={editArg} onDone={() => {editArg = undefined; preview();}}/>
+        {:else}
+                <h3>Variables</h3>
+                <div class="arg-list">
+                    {#each Object.values(track.script.arguments) as argument}
+                    <div class="var-button">
+                        <div>
+                            {argument.name} ({argument.type})
+                        </div>
+                        <div class="var-actions">
+                            <!-- <Button onclick={() => toggleVariableVisibility(variable)}>
+                            {#if variable.visible}
+                                <i class="material-symbols-outlined">visibility</i>
+                            {:else}
+                                <i class="material-symbols-outlined">visibility_off</i>
+                            {/if}
+                            </Button> -->
+                            <IconButton onclick={() => editVariable(argument)}>
+                                <i class="material-symbols-outlined">edit</i>
+                            </IconButton>
+                        </div>
+                    </div>
+                    {/each}
+                </div>
+            {/if}
     </div>
     <!-- {/if} -->
 

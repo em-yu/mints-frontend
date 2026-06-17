@@ -144,6 +144,7 @@
         background-color: rgb(42, 42, 42);
         padding: 10px;
         border: solid 1px black;
+        cursor: default;
     }
 /* 
     .track.odd {

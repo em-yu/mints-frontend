@@ -147,7 +147,7 @@
 {#if editingTrack != undefined}
     <div class="container ui-block">
         <div class="header">
-            <div>Edit</div>
+            <div>Editing {editingTrack.name}</div>
             <!-- <Button onclick={() => {sidePanelMode = undefined;}}>
                 x
             </Button> -->

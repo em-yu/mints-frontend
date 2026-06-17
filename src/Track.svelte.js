@@ -2,15 +2,16 @@ import { initLine, addToScene, deleteFromScene, addSegmentinLine } from './three
 import { Action } from './ActionQueue';
 
 export class Track {
-    constructor(script, initArgs) {
+    constructor(script, preset) {
         this.script = script;
-        this.arguments = {};
+        this.preset = preset;
+        // this.arguments = {};
 
         this.name = script.name;
 
-        if ("$t" in initArgs) {
-            this.name = `${script.name} - ${initArgs["$t"].value}`;
-        }
+        // if ("$t" in initArgs) {
+        //     this.name = `${script.name} - ${initArgs["$t"].value}`;
+        // }
 
         this.dirtyFlag = true;
         this.path = [];
@@ -19,12 +20,12 @@ export class Track {
         // this.visible = false;
 
         // populate arguments from script, making a deep copy
-        for (let scriptArg of Object.values(this.script.arguments)) {
-            // console.log(scriptArg.name);
-            // console.log(this.script.getVariable(scriptArg.name, initArgs));
-            // console.log(initArgs);
-            this.arguments[scriptArg.name] = this.script.getVariable(scriptArg.name, initArgs).copy();
-        }
+        // for (let scriptArg of Object.values(this.script.arguments)) {
+        //     // console.log(scriptArg.name);
+        //     // console.log(this.script.getVariable(scriptArg.name, initArgs));
+        //     // console.log(initArgs);
+        //     this.arguments[scriptArg.name] = this.script.getVariable(scriptArg.name, initArgs).copy();
+        // }
     }
 
     loadPreset(preset) {
@@ -34,7 +35,7 @@ export class Track {
     // Returns cached version, unless the arguments were explicitly updated
     compute() {
         if (this.dirtyFlag) {
-            this.path = this.script.execute(this.arguments);
+            this.path = this.script.execute(this.preset.args);
             this.dirtyFlag = false;
         }
     }
@@ -45,10 +46,10 @@ export class Track {
     }
 
 
-    updateArgument(argName, variable) {
-        this.dirtyFlag = true;
-        this.arguments[argName] = variable;
-    }
+    // updateArgument(argName, variable) {
+    //     this.dirtyFlag = true;
+    //     this.arguments[argName] = variable;
+    // }
 
 
     display() {

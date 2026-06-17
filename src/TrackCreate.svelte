@@ -29,22 +29,23 @@
         }
     });
 
-    let activeVariables = $derived.by(() => {
-        let vars = {};
-        if (baseScript != undefined && activePreset != undefined) {
-            for (let scriptArg of Object.values(baseScript.arguments)) {
-                vars[scriptArg.name] = baseScript.getVariable(scriptArg.name, activePreset.args).copy();
-            }
-        }
-        console.log(vars);
-        return vars;
-    })
+    // let activeVariables = $derived.by(() => {
+    //     let vars = {};
+    //     if (baseScript != undefined && activePreset != undefined) {
+    //         for (let scriptArg of Object.values(baseScript.arguments)) {
+    //             vars[scriptArg.name] = baseScript.getVariable(scriptArg.name, activePreset.args).copy();
+    //         }
+    //     }
+    //     console.log(vars);
+    //     return vars;
+    // })
 
     function execute() {
         console.log("adding to the track list");
+        let trackPreset = activePreset.copy();
         // let activeParams = {};
         if (playMode == "once") {
-            let newTrack = new Track(baseScript, activeVariables);
+            let newTrack = new Track(baseScript, trackPreset);
 
             if (timingMode == "end") {
                 trackQueue.push(newTrack);
@@ -59,21 +60,22 @@
 
         if (playMode == "repeat") {
             for (let i = 0; i < repsCount; i++) {
-                trackQueue.push(new Track(baseScript, activeVariables));
+                trackQueue.push(new Track(baseScript, trackPreset));
             }
         }
 
         if (playMode == "increment") {
             for (let i = repsStartIdx; i < repsStartIdx + repsCount; i++) {
-                let params = {};
-                for (let [key, val] of Object.entries(activeVariables)) {
-                    params[key] = val;
-                }
-                params["$t"] = new Value();
-                params["$t"].set(i);
+                // let params = {};
+                // for (let [key, val] of Object.entries(activeVariables)) {
+                //     params[key] = val;
+                // }
+                trackPreset.setArgValue("$t", new Value(i));
+                // params["$t"] = new Value();
+                // params["$t"].set(i);
                 // params["$T"] = new Value();
                 // params["$T"].set(repsCount);
-                trackQueue.push(new Track(baseScript, params));
+                trackQueue.push(new Track(baseScript, trackPreset));
             }
         }
 

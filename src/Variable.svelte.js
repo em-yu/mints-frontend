@@ -383,7 +383,7 @@ export class Value extends Variable {
 // }
 
 export const variableTypes = Object.freeze({
-    "PATH": Path,
+    // "PATH": Path,
     "POINT": Point,
     "VALUE": Value,
     // "SEGMENTS": PathSegments,

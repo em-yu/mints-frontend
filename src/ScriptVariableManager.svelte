@@ -1,12 +1,13 @@
 <script>
-    import { applicationData } from "./ProgramState.svelte";
+    import { applicationData, dimensions } from "./ProgramState.svelte";
     import Button from "./ui-components/Button.svelte";
     import Parameter from "./ui-components/Parameter.svelte";
-    import ScriptVariableEdit from "./ScriptVariableEdit.svelte";
     import SmallModal from "./ui-components/SmallModal.svelte";
     import { variableTypes } from "./Variable.svelte.js";
     import { Preset } from "./Script.svelte";
     import IconButton from "./ui-components/IconButton.svelte";
+    import VectorInput from "./ui-components/VectorInput.svelte";
+    import VariableInputUI from "./VariableInputUI.svelte";
 
     let { script, activePreset = $bindable(), preview = () => {}} = $props();
 
@@ -76,10 +77,16 @@
         overflow: scroll;
     }
 
-    .var-button {
-        padding: 5px;
-        margin-bottom: 5px;
-        border-bottom: 1px solid white;
+    .variable-container {
+        padding-bottom: 10px;
+        font-size: 0.9em;
+        border-bottom: 1px solid 
+    }
+
+    .var-header {
+        /* padding: 5px; */
+        /* margin-bottom: 5px; */
+        /* border-bottom: 1px solid white; */
         display: flex;
         flex-direction: row;
         justify-content: space-between;
@@ -91,6 +98,10 @@
         display: flex;
         flex-direction: row;
         gap: 2px;
+    }
+
+    .default-value {
+        color: rgb(103, 103, 103);
     }
 
 </style>
@@ -122,38 +133,55 @@
         </SmallModal>
     {/if}
 
-    {#if editArg}
+    <!-- {#if editArg}
         <ScriptVariableEdit preset={activePreset} argument={editArg} onDone={() => {editArg = undefined; preview();}}/>
-    {:else}
+    {:else} -->
         <h3>Variables</h3>
         <div class="arg-list">
             {#each scriptArguments as argument}
-            <div class="var-button">
-                <div>
-                    {argument.name} ({argument.type})
+            <div class="variable-container">
+                <div class="var-header">
+                    <div>
+                        {argument.name} ({argument.type})
+                    </div>
+                    <div class="var-actions">
+                        <!-- <IconButton onclick={() => editVariable(argument)}>
+                            <i class="material-symbols-outlined">edit</i>
+                        </IconButton> -->
+                        {#if activePreset.name == "default"}
+                            <IconButton onclick={() => { deleteCandidateVariable = argument; }}>
+                                <i class="material-symbols-outlined">delete</i>
+                            </IconButton>
+                            {#if deleteCandidateVariable && deleteCandidateVariable.name == argument.name}
+                            <SmallModal 
+                                label="Delete {argument.name}?"
+                                close={() => deleteCandidateVariable = undefined}
+                                actions={{"delete": () => deleteVariable(argument)}}
+                            />
+                            {/if}
+                        {:else}
+                            <!-- We are in a preset: give the option to create an override or clear an existing override -->
+                             {#if activePreset.args[argument.name] == undefined}
+                                <IconButton onclick={() => { activePreset.args[argument.name] = script.defaultPreset.args[argument.name].copy(); }}>
+                                    <i class="material-symbols-outlined">add</i>
+                                </IconButton>
+                             {:else}
+                                <IconButton onclick={() => { delete activePreset.args[argument.name]; }}>
+                                    <i class="material-symbols-outlined">close</i>
+                                </IconButton>
+                             {/if}
+                        {/if}
+                    </div>
                 </div>
-                <div class="var-actions">
-                    <!-- <Button onclick={() => toggleVariableVisibility(variable)}>
-                    {#if variable.visible}
-                        <i class="material-symbols-outlined">visibility</i>
-                    {:else}
-                        <i class="material-symbols-outlined">visibility_off</i>
-                    {/if}
-                    </Button> -->
-                    <IconButton onclick={() => editVariable(argument)}>
-                        <i class="material-symbols-outlined">edit</i>
-                    </IconButton>
-                    <IconButton onclick={() => { deleteCandidateVariable = argument; }}>
-                        <i class="material-symbols-outlined">delete</i>
-                    </IconButton>
-                    {#if deleteCandidateVariable && deleteCandidateVariable.name == argument.name}
-                    <SmallModal 
-                        label="Delete {argument.name}?"
-                        close={() => deleteCandidateVariable = undefined}
-                        actions={{"delete": () => deleteVariable(argument)}}
-                    />
-                    {/if}
-                </div>
+                {#if activePreset.args[argument.name] != undefined}
+                    <div class="var-edit">
+                        <VariableInputUI type={argument.type} variable={activePreset.args[argument.name]}/>
+                    </div>
+                {:else}
+                    <div class="default-value">
+                        default = {script.defaultPreset.args[argument.name].value}
+                    </div>
+                {/if}
             </div>
             {/each}
         </div>
@@ -178,7 +206,7 @@
                 </Parameter>
             </SmallModal>
         {/if}
-    {/if}
+    <!-- {/if} -->
 
 
 

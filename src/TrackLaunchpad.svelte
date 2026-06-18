@@ -1,16 +1,18 @@
 <script>
     import InputNumericalUI from "./InputNumericalUI.svelte";
 import { applicationData } from "./ProgramState.svelte";
+    import ScriptVariableEdit from "./ScriptVariableEdit.svelte";
     import { trackQueue, Track, trackInterruptQueue } from "./Track.svelte";
     import IconButton from "./ui-components/IconButton.svelte";
     import Parameter from "./ui-components/Parameter.svelte";
     import { variableTypes } from "./Variable.svelte";
+    import VariableInputUI from "./VariableInputUI.svelte";
 
     let focusedScript = $state(undefined);
 
     let customTrack = $state(undefined);
 
-    // let selectedPreset = $state(undefined);
+    let selectedPreset = $state(undefined);
 
     // let selectedPreset = $derived.by(() => {
     //     if (focusedScript != undefined) {
@@ -27,8 +29,12 @@ import { applicationData } from "./ProgramState.svelte";
         console.log(customTrack.preset.args);
     }
 
-    function setPreset(preset) {
-        customTrack.preset = preset.copy();
+    function setPreset() {
+        console.log(selectedPreset.name);
+        // console.log(preset.args);
+        // customTrack.preset = selectedPreset.copy();
+        customTrack = new Track(focusedScript, selectedPreset.copy());
+        console.log(customTrack.preset.args);
     }
 
     
@@ -65,6 +71,7 @@ import { applicationData } from "./ProgramState.svelte";
         display: flex;
         flex-direction: column;
         gap: 10px;
+        overflow: auto;
     }
 
     .script-pad {
@@ -73,6 +80,7 @@ import { applicationData } from "./ProgramState.svelte";
         border-radius: 5px;
         display: flex;
         flex-direction: column;
+        overflow: auto;
     }
 
     .pad-header {
@@ -87,13 +95,13 @@ import { applicationData } from "./ProgramState.svelte";
         flex-direction: row;
     }
 
-    .var-input {
+    /* .var-input {
         display: flex;
         flex-direction: row;
         justify-content: space-between;
         align-items: center;
         font-size: 0.8em;
-    }
+    } */
 </style>
 
 <div class="pads-container">
@@ -128,7 +136,7 @@ import { applicationData } from "./ProgramState.svelte";
         {#if focusedScript == script}
             {#if script.presets.length > 0}
                 <Parameter label="Base preset">
-                    <select onchange={(e) => setPreset(e.target.value)}>
+                    <select bind:value={selectedPreset} onchange={setPreset}>
                         {#each script.getPresets() as preset}
                             <option value={preset}>{preset.name}</option>
                         {/each}
@@ -137,24 +145,71 @@ import { applicationData } from "./ProgramState.svelte";
             {/if}
 
             <div class="arg-list">
-                {#each Object.entries(customTrack.preset.args) as [argName, variable]}
-                <div class="var-input">
+                {#each Object.values(focusedScript.arguments) as argument}
+                {@const argName = argument.name}
+                <!-- {@const variable = customTrack.preset.args} -->
+                <!-- {#each Object.entries(customTrack.preset.args) as [argName, variable]} -->
+                <!-- <div class="var-input">
                     <div>
                         {argName} ({variable.type})
                     </div>
                     <div class="var-actions">
                     <InputNumericalUI bind:value={variable.value} type={variable.type} />
-                        <!-- <Button onclick={() => toggleVariableVisibility(variable)}>
-                        {#if variable.visible}
-                            <i class="material-symbols-outlined">visibility</i>
-                        {:else}
-                            <i class="material-symbols-outlined">visibility_off</i>
-                        {/if}
-                        </Button> -->
-                        <!-- <IconButton onclick={() => editVariable(argument)}>
-                            <i class="material-symbols-outlined">edit</i>
-                        </IconButton> -->
                     </div>
+                </div> -->
+                <div class="variable-container">
+                    <div class="var-header">
+                        <div>
+                            {argName} ({argument.type})
+                        </div>
+                        <div class="var-actions">
+                            <!-- <IconButton onclick={() => editVariable(argument)}>
+                                <i class="material-symbols-outlined">edit</i>
+                            </IconButton> -->
+                            <!-- {#if activePreset.name == "default"}
+                                <IconButton onclick={() => { deleteCandidateVariable = argument; }}>
+                                    <i class="material-symbols-outlined">delete</i>
+                                </IconButton>
+                                {#if deleteCandidateVariable && deleteCandidateVariable.name == argument.name}
+                                <SmallModal 
+                                    label="Delete {argument.name}?"
+                                    close={() => deleteCandidateVariable = undefined}
+                                    actions={{"delete": () => deleteVariable(argument)}}
+                                />
+                                {/if}
+                            {:else} -->
+                                <!-- We are in a preset: give the option to create an override or clear an existing override -->
+                                {#if customTrack.preset.args[argName] == undefined}
+                                    <IconButton onclick={() => { 
+                                        if (selectedPreset.args[argName] != undefined)
+                                            customTrack.preset.args[argName] = selectedPreset.args[argName].copy();
+                                        else
+                                            customTrack.preset.args[argName] = focusedScript.defaultPreset.args[argName].copy();
+                                        }}>
+                                        <i class="material-symbols-outlined">add</i>
+                                    </IconButton>
+                                {:else}
+                                    <IconButton onclick={() => { delete customTrack.preset.args[argName]; }}>
+                                        <i class="material-symbols-outlined">close</i>
+                                    </IconButton>
+                                {/if}
+                            <!-- {/if} -->
+                        </div>
+                    </div>
+                    {#if customTrack.preset.args[argName] != undefined}
+                        <div class="var-edit">
+                            <VariableInputUI type={customTrack.preset.args[argName].type} variable={customTrack.preset.args[argName]}/>
+                        </div>
+                    {:else}
+                        <div class="default-value">
+                            default = 
+                            {#if (selectedPreset.args[argName] != undefined)}
+                                {selectedPreset.args[argName].value}
+                            {:else}
+                                {focusedScript.defaultPreset.args[argName].value}
+                            {/if}
+                        </div>
+                    {/if}
                 </div>
                 {/each}
             </div>

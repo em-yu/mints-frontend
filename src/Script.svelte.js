@@ -33,7 +33,7 @@ const imports = [
 export class Preset {
     constructor(name) {
         this.name = name;
-        this.args = {}; // dictionary with keys as the argument name, and values as the corresponding variable object
+        this.args = $state({}); // dictionary with keys as the argument name, and values as the corresponding variable object
     }
 
     setArgValue(argName, value) {
@@ -142,6 +142,7 @@ export class Script {
     deleteArgument(argName) {
         delete this.arguments[argName];
 
+        this.defaultPreset.clearArg(argName);
         for (let preset of this.presets) {
             preset.clearArg(argName);
         }
@@ -177,6 +178,8 @@ export class Script {
     display(inputArgs = {}) {
         // render path in three.js scene
         let pts = this.execute(inputArgs);
+
+        console.log(pts);
 
         if (this.threeDisplayObject)
             deleteFromScene(this.threeDisplayObject);

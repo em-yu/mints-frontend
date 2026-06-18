@@ -9,7 +9,7 @@
     import { createVariable } from './Variable.svelte';
 
 
-    let { argument, preset, onDone = () => {} } = $props();
+    let { argument, preset, onDone } = $props();
 
     let editVarSrc = $state("Numerical");
 
@@ -151,7 +151,9 @@
         Variable type {variable.type} unknown.
     {/if}
 
+    {#if onDone}
     <Button onclick={onDone}>
         Done
     </Button>
+    {/if}
 </div>

@@ -6,6 +6,7 @@
     import SmallModal from "./ui-components/SmallModal.svelte";
     import { Script } from "./Script.svelte";
     import IconButton from "./ui-components/IconButton.svelte";
+    import JogUI from "./JogUI.svelte";
 
     let editScript = $state(undefined);
 
@@ -84,6 +85,8 @@
 
 
 <div class="container ui-block-left">
+    <h2>Jog machine</h2>
+    <JogUI switchActivated={true}/>
 
     <h2>Scripts</h2>
     <div>

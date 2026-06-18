@@ -124,13 +124,14 @@
     function previewHistory() {
         trackHistory.forEach((track, index) => {
             let startPt;
-            if (index == 0) {
-                // startPt = [programState.machine.x, programState.machine.y, programState.machine.z];
-                startPt = undefined;
-            }
-            else {
-                startPt = trackQueue[index - 1].getFirstPoint();
-            }
+            // TODO: fix this
+            // if (index == 0) {
+            //     // startPt = [programState.machine.x, programState.machine.y, programState.machine.z];
+            //     startPt = undefined;
+            // }
+            // else {
+            //     startPt = trackQueue[index - 1].getFirstPoint();
+            // }
             track.display(startPt, "#BFBFBF");
         })
     }

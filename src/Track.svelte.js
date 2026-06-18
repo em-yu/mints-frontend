@@ -45,6 +45,11 @@ export class Track {
         return this.path.map(pt => new Action("GO_TO", {"target": pt}));
     }
 
+    getFirstPoint() {
+        this.compute();
+        return this.path[0];
+    }
+
 
     // updateArgument(argName, variable) {
     //     this.dirtyFlag = true;
@@ -52,7 +57,7 @@ export class Track {
     // }
 
 
-    display() {
+    display(startPt=undefined, color="#2495D1") {
         // render path in three.js scene
         this.compute();
         let pts = this.path;
@@ -62,11 +67,15 @@ export class Track {
         this.threeDisplayObject = initLine();
         addToScene(this.threeDisplayObject);
     
+        if (startPt != undefined) {
+            // display travel move
+            addSegmentinLine(this.threeDisplayObject, startPt, pts[0], "#e1cf08");
+        }
 
         for (let i = 0; i < pts.length - 1; i++) {
             let ptA = pts[i];
             let ptB = pts[i + 1];
-            addSegmentinLine(this.threeDisplayObject, ptA, ptB, "#2495D1");
+            addSegmentinLine(this.threeDisplayObject, ptA, ptB, color);
         }
 
         return this.threeDisplayObject;
@@ -87,6 +96,10 @@ export class InterruptedTrack {
         this.resumeActions = remainingActions;
 
         this.name = track.name;// + " (cont.)";
+    }
+
+    getFirstPoint() {
+        return undefined;
     }
 
     play() {

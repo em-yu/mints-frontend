@@ -1,7 +1,8 @@
 <script>
-    import {InterruptedTrack, trackQueue, trackHistory, trackInterruptQueue} from "./Track.svelte";
+    import {InterruptedTrack, trackQueue, trackHistory, trackInterruptQueue, Track} from "./Track.svelte";
     import {CallbackAction, mainQueue, Action} from "./ActionQueue.js";
     import IconButton from "./ui-components/IconButton.svelte";
+    import { programState } from "./ProgramState.svelte";
 
     // let tracks = $state([]);
 
@@ -13,6 +14,8 @@
     // let editingTrack = $state(undefined);
 
     let playing = $state(false);
+
+    let previewActive = $state(false);
 
     // let selectedQueue = trackQueue;
 
@@ -85,6 +88,66 @@
 
     function resume() {
         playing = true;
+    }
+
+    function togglePreview() {
+        previewActive = !previewActive;
+
+        if (previewActive) {
+            previewHistory();
+            previewQueue();
+        }
+        else {
+            hideQueue();
+            hideHistory();
+        }
+    }
+
+    function previewQueue() {
+
+        if (playingTrack) {
+            playingTrack.display(undefined, "#D43939");
+        }
+
+        trackQueue.forEach((track, index) => {
+            let startPt;
+            if (index == 0) {
+                startPt = [programState.machine.x, programState.machine.y, programState.machine.z];
+            }
+            else {
+                startPt = trackQueue[index - 1].path[0];
+            }
+            track.display(startPt);
+        })
+    }
+
+    function previewHistory() {
+        trackHistory.forEach((track, index) => {
+            let startPt;
+            if (index == 0) {
+                // startPt = [programState.machine.x, programState.machine.y, programState.machine.z];
+                startPt = undefined;
+            }
+            else {
+                startPt = trackQueue[index - 1].getFirstPoint();
+            }
+            track.display(startPt, "#BFBFBF");
+        })
+    }
+
+    function hideQueue() {
+        if (playingTrack) {
+            playingTrack.hide();
+        }
+        for (let track of trackQueue) {
+            track.hide();
+        }
+    }
+
+    function hideHistory() {
+        for (let track of trackHistory) {
+            track.hide();
+        }
     }
 
     function insertInterruptTracks() {
@@ -180,6 +243,16 @@
     <IconButton onclick={() => {pause()}} disabled={!playing}>
         <i class="material-symbols-outlined">pause</i>
     </IconButton>
+
+    <IconButton onclick={() => {togglePreview()}}>
+        <i class="material-symbols-outlined">
+            {#if !previewActive}
+            preview
+            {:else}
+            preview_off
+            {/if}
+        </i>
+    </IconButton>
 </div>
 
 <div class="track-list">
@@ -203,7 +276,12 @@
         // class:odd={(trackHistory.length + idx + (playingTrack == undefined ? 0 : 1)) % 2 != 0} 
         class:playing={track == playingTrack}
         class:editing={track == editingTrack}
-        onclick={() => {editingTrack = track; openTrackEditPanel(track)}}
+        onclick={() => {
+            if (track instanceof Track) {
+                editingTrack = track; 
+                openTrackEditPanel(track)}
+            }
+        }
         >
             {track.name}
         </div>

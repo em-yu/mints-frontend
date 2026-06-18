@@ -2,13 +2,17 @@
     import { onDestroy, onMount } from 'svelte';
     import { send } from "./websocket.js";
     import { mainQueue, CallbackAction, Action } from "./ActionQueue.js";
+    import IconButton from './ui-components/IconButton.svelte';
 
     // let { switchProgram = () => {} } = $props();
+    // let { switchActivated = true } = $props();
 
     // 3D
     // let vector = [0, 0, 0];
     // 4D
     let vector = [0, 0, 0, 0];
+
+    let active = false;
 
 
     // Listening to user input
@@ -53,9 +57,11 @@
     onMount(() => {
         console.log("Jog program mount");
 
-        mainQueue.append(new Action("Jog"));
+        if (active) {
+            mainQueue.append(new Action("Jog"));
+            jogLoop();
+        }
 
-        jogLoop();
 
     });
 
@@ -68,9 +74,46 @@
             cancelAnimationFrame(animFrameReq);
     });
 
+    function activate() {
+        active = true;
+        mainQueue.append(new Action("Jog"));
+        jogLoop();
+    }
+
+    function deactivate() {
+        active = false;
+        mainQueue.cancelCurrentAction();
+
+        // Stop listening for user input
+        if (animFrameReq)
+            cancelAnimationFrame(animFrameReq);
+    }
+
 </script>
 
+<style>
+    .jog-button {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+    }
+</style>
 
-<div onkeydown={handleKeydown} onkeyup={handleKeyUp} role="none" tabindex="-1">Jog: use keyboard WASD to move machine in XY</div>
+<div class="jog-button">
+    {#if !active}
+    <IconButton onclick={activate}>
+        <i class="material-symbols-outlined">joystick</i>
+    </IconButton>
+    Click to start
+    {:else}
+    <IconButton onclick={deactivate}>
+        <i class="material-symbols-outlined">stop_circle</i>
+    </IconButton>
+    Jogging!
+    {/if}
+</div>
 
-<!-- <svelte:window onkeydown={handleKeydown} onkeyup={handleKeyUp} /> -->
+<!-- <div onkeydown={handleKeydown} onkeyup={handleKeyUp} role="none" tabindex="-1">Jog: use keyboard WASD to move machine in XY</div> -->
+
+<svelte:window onkeydown={handleKeydown} onkeyup={handleKeyUp} />

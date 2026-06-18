@@ -10,6 +10,7 @@
     import IconButton from "./ui-components/IconButton.svelte";
     import { trackHistory, trackQueue } from "./Track.svelte";
     import SmallModal from "./ui-components/SmallModal.svelte";
+    import JogUI from "./JogUI.svelte";
 
 
     // let sidePanelMode = $state(undefined);
@@ -92,6 +93,9 @@
 
 
 <div class="container ui-block-left">
+    <h2>Jog machine</h2>
+    <JogUI switchActivated={true}/>
+
     <h2>Tracks</h2>
 
     <TrackPlayer bind:editingTrack={editingTrack}/>

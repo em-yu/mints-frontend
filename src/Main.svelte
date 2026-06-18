@@ -5,6 +5,7 @@
     import TrackManager from "./TrackManager.svelte";
     import { onMount } from "svelte";
     import { send } from "./websocket.js";
+    import JogUI from "./JogUI.svelte";
 
     let mode = $state("SETUP");
     // let mode = $state("PLAY");

@@ -66,16 +66,17 @@
 
         if (playMode == "increment") {
             for (let i = repsStartIdx; i < repsStartIdx + repsCount; i++) {
+                let trackPresetI = trackPreset.copy();
                 // let params = {};
                 // for (let [key, val] of Object.entries(activeVariables)) {
                 //     params[key] = val;
                 // }
-                trackPreset.setArgValue("$t", new Value(i));
+                trackPresetI.setArgValue("$t", new Value(i));
                 // params["$t"] = new Value();
                 // params["$t"].set(i);
                 // params["$T"] = new Value();
                 // params["$T"].set(repsCount);
-                trackQueue.push(new Track(baseScript, trackPreset));
+                trackQueue.push(new Track(baseScript, trackPresetI));
             }
         }
 

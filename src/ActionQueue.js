@@ -125,6 +125,14 @@ class ExecutionQueue {
         toResume.forEach((action, idx) => this.append(action, `prior to pause action ${idx}`));
     }
 
+    cancelCurrentAction() {
+        let toResume = this.queue;
+        this.reset();
+        // Add back the rest of the queue after that
+        this.append(this.currentAction, "paused queue");
+        toResume.forEach((action, idx) => this.append(action, `prior to pause action ${idx}`));
+    }
+
     reset() {
         // Conclude previous queue with a catch of the rejection
         this.promiseTail.catch(() => {

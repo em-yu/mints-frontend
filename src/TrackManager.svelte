@@ -11,6 +11,7 @@
     import { trackHistory, trackQueue } from "./Track.svelte";
     import SmallModal from "./ui-components/SmallModal.svelte";
     import JogUI from "./JogUI.svelte";
+    import TrackLaunchpad from "./TrackLaunchpad.svelte";
 
 
     // let sidePanelMode = $state(undefined);
@@ -22,10 +23,19 @@
     }
 
     function clearQueue() {
+        // Hide all
+        for (let track of trackQueue) {
+            track.hide();
+        }
+
         trackQueue.length = 0;
     }
 
     function clearHistory() {
+        // Hide all
+        for (let track of trackHistory) {
+            track.hide();
+        }
         trackHistory.length = 0;
     }
 
@@ -96,7 +106,11 @@
     <h2>Jog machine</h2>
     <JogUI switchActivated={true}/>
 
-    <h2>Tracks</h2>
+    <!-- <h2>Track launchpad</h2>
+
+    <TrackLaunchpad/> -->
+
+    <h2>Playlist</h2>
 
     <TrackPlayer bind:editingTrack={editingTrack}/>
 
@@ -104,7 +118,7 @@
         Add track
     </Button> -->
     <div class="track-ctrls">
-        <div>
+        <!-- <div>
             <IconButton onclick={() => {openAddTrackModal = true}}>
                 <i class="material-symbols-outlined">playlist_add</i>
             </IconButton>
@@ -115,7 +129,7 @@
                 <i class="material-symbols-outlined">playlist_remove</i>
             </IconButton>
             <span>remove last</span>
-        </div>
+        </div> -->
         <div>
             <IconButton onclick={() => {clearQueue()}}>
                 <i class="material-symbols-outlined">clear_all</i>
@@ -164,3 +178,16 @@
         <!-- <Button onclick={() => {sidePanelMode = undefined}}>close</Button> -->
     </div>
 {/if}
+
+<div class="container ui-block">
+    <!-- <div class="header">
+        <div>Editing {editingTrack.name}</div>
+        <IconButton onclick={() => {editingTrack = undefined;}}>
+            <i class="material-symbols-outlined">close</i>
+        </IconButton>
+    </div> -->
+
+    <h2>Track launchpad</h2>
+
+    <TrackLaunchpad/>
+</div>

@@ -55,7 +55,6 @@ export class Preset {
 
         let argsData = {};
         for (let [key, value] of Object.entries(this.args)) {
-            console.log(value);
             argsData[key] = value.toJSON();
         }
 

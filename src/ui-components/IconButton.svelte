@@ -1,5 +1,5 @@
 <script>
-	let { disabled = false, onclick, children } = $props();
+	let { disabled = false, onclick = () => {}, children } = $props();
 
 </script>
 

@@ -10,9 +10,9 @@
 
 <!-- Multi dimensional input -->
  {#if (type == "PATH" || type == "POINT" )}
-    <Parameter label="Point">
-        <VectorInput step={1} min={-200} max={200} bind:values={value} labels={dimensions}/>
-    </Parameter>
+    <!-- <Parameter label="Point"> -->
+    <VectorInput step={1} min={-200} max={200} bind:values={value} labels={dimensions}/>
+    <!-- </Parameter> -->
  {:else if (type == "VALUE")}
         <input bind:value={value} type="number"/>
 {:else}

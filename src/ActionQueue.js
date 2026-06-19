@@ -18,6 +18,12 @@ export class Action {
         this.ID = assignID();
 
         this.cancelCallback = () => {};
+
+        this.onCancelCallbacks = [];
+    }
+
+    addCancelCallback(callback) {
+        this.onCancelCallbacks.push(callback);
     }
 
 
@@ -38,6 +44,7 @@ export class Action {
         // By calling the cancelCallback method, we reject the corresponding promise
         // which can trigger the whole promise chain to be cancelled
         this.cancelCallback();
+        this.onCancelCallbacks.forEach(fn => {fn();});
     }
 
 }
@@ -92,9 +99,11 @@ class ExecutionQueue {
         () => {
             // console.log("rejected " + debugMsg);
             // return Promise.resolve();
+            this.currentAction = undefined;
             return Promise.reject(new Error("Queue was interrupted by user."));
         }
-        );
+        ).finally(() => this.currentAction = undefined)
+        ;
         // Note: defining catch here would put it in between thens, which causes the promise chain to continue after the catch
         // .catch(() => {
         //     console.log("Caught: queue was interrupted by user.");
@@ -129,7 +138,7 @@ class ExecutionQueue {
         let toResume = this.queue;
         this.reset();
         // Add back the rest of the queue after that
-        this.append(this.currentAction, "paused queue");
+        // this.append(this.currentAction, "paused queue");
         toResume.forEach((action, idx) => this.append(action, `prior to pause action ${idx}`));
     }
 
@@ -142,8 +151,10 @@ class ExecutionQueue {
 
         // Pause the active queue => will trigger rejection of the action, then of the current promise chain
         // Which should be called by catch setup above
-        if (this.currentAction)
+        if (this.currentAction) {
             this.currentAction.cancel();
+            this.currentAction = undefined;
+        }
 
         // Reset the whole queue to rebuild it from scratch
         this.queue = []; // reset queue

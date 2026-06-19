@@ -6,7 +6,7 @@
 
     // let tracks = $state([]);
 
-    let { openTrackEditPanel = () => {}, editingTrack = $bindable() } = $props();
+    let {  editingTrack = $bindable() } = $props();
 
     // let editingTrack = $bindable(undefined)
 
@@ -44,7 +44,7 @@
         //     queue.push(new Action("GO_TO", {"target": pt}));
         // });
 
-        console.log("playing " + nextTrack.name);
+        console.log("playing " + nextTrack.getName());
 
         queue.unshift(new CallbackAction(() => {
             trackQueue.shift();
@@ -88,6 +88,8 @@
     }
 
     function resume() {
+        // cancel any active action
+        mainQueue.cancelCurrentAction();
         playing = true;
     }
 
@@ -150,6 +152,16 @@
         for (let track of trackHistory) {
             track.hide();
         }
+    }
+
+    function stopAndCancel() {
+        // Hide all
+        hideQueue();
+
+        trackQueue.length = 0;
+
+        mainQueue.reset();
+        playingTrack = undefined;
     }
 
     function insertInterruptTracks() {
@@ -263,6 +275,10 @@
     <IconButton onclick={() => {pause()}} disabled={!playing}>
         <i class="material-symbols-outlined">pause</i>
     </IconButton>
+    
+    <IconButton onclick={() => {stopAndCancel()}}>
+        <i class="material-symbols-outlined">stop</i>
+    </IconButton>
 
     <IconButton onclick={() => {togglePreview()}}>
         <i class="material-symbols-outlined">
@@ -282,12 +298,36 @@
 
     {#each trackHistory as track, idx}
         <div class="track history">
-            {track.name}
+            <div class="track-header">
+                {track.getName()}
+
+                {#if track instanceof Track}
+                <div class="track-actions">
+                    {#if focusedTrack != track}
+                        <IconButton onclick={() => {focusedTrack = track;}}>
+                            <i class="material-symbols-outlined">arrow_drop_down</i>
+                        </IconButton>
+                    {:else}
+                        <IconButton onclick={() => {focusedTrack = undefined}}>
+                            <i class="material-symbols-outlined">arrow_drop_up</i>
+                        </IconButton>
+                    {/if}
+                </div>
+                {/if}
+            </div>
+            {#if focusedTrack == track}
+            <div class="track-info">
+                preset = {track.preset.name}<br/>
+                {#each Object.entries(track.getCurrentArgs()) as [argName, variable]}
+                    {argName} = {variable.print()} <br/>
+                {/each}
+            </div>
+            {/if}
         </div>
     {/each}
     {#if playingTrack != undefined}
         <div class="track playing">
-            {playingTrack.name}
+            {playingTrack.getName()}
         </div>
     {/if}
     {#each trackQueue as track, idx}
@@ -304,8 +344,9 @@
         // }
         >
             <div class="track-header">
-                {track.name}
+                {track.getName()}
 
+                {#if track instanceof Track}
                 <div class="track-actions">
                     {#if focusedTrack != track}
                         <IconButton onclick={() => {focusedTrack = track;}}>
@@ -317,6 +358,7 @@
                         </IconButton>
                     {/if}
                 </div>
+                {/if}
             </div>
             {#if focusedTrack == track}
             <div class="track-info">
@@ -325,7 +367,7 @@
                     {argName} = {variable.print()} <br/>
                 {/each}
             </div>
-        {/if}
+            {/if}
         </div>
 
     {/each}

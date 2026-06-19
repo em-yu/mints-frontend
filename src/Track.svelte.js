@@ -28,6 +28,10 @@ export class Track {
         // }
     }
 
+    getName() {
+        return this.name;
+    }
+
     // loadPreset(preset) {
 
     // }
@@ -105,7 +109,11 @@ export class InterruptedTrack {
         this.originalTrack = track;
         this.resumeActions = remainingActions;
 
-        this.name = track.name;// + " (cont.)";
+        this.name = track.name;
+    }
+
+    getName () {
+        return this.originalTrack.name + " (resume)";
     }
 
     getFirstPoint() {

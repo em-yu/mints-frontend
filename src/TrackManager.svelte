@@ -22,14 +22,16 @@
         trackQueue.pop();
     }
 
-    function clearQueue() {
-        // Hide all
-        for (let track of trackQueue) {
-            track.hide();
-        }
+    // function clearQueue() {
+    //     // Hide all
+    //     for (let track of trackQueue) {
+    //         track.hide();
+    //     }
 
-        trackQueue.length = 0;
-    }
+    //     trackQueue.length = 0;
+
+    //     mainQueue.reset();
+    // }
 
     function clearHistory() {
         // Hide all
@@ -64,14 +66,14 @@
         border-radius: 10px;
     }
 
-    .header {
+    /* .header {
         display: flex;
         flex-direction: row;
         justify-content: space-between;
         align-items: center;
         font-weight: bold;
         font-size: 1.5em;
-    }
+    } */
 
     .track-ctrls {
         display: flex;
@@ -112,7 +114,7 @@
 
     <h2>Playlist</h2>
 
-    <TrackPlayer bind:editingTrack={editingTrack}/>
+    <TrackPlayer/>
 
     <!-- <Button onclick={() => {sidePanelMode = "add"}}>
         Add track
@@ -130,12 +132,12 @@
             </IconButton>
             <span>remove last</span>
         </div> -->
-        <div>
+        <!-- <div>
             <IconButton onclick={() => {clearQueue()}}>
                 <i class="material-symbols-outlined">clear_all</i>
             </IconButton>
             <span>clear all</span>
-        </div>
+        </div> -->
         <div>
             <IconButton onclick={() => {clearHistory()}}>
                 <i class="material-symbols-outlined">delete_history</i>
@@ -162,22 +164,19 @@
 
     </div>
 {:else if sidePanelMode == "edit"} -->
-{#if editingTrack != undefined}
+<!-- {#if editingTrack != undefined}
     <div class="container ui-block">
         <div class="header">
-            <div>Editing {editingTrack.name}</div>
-            <!-- <Button onclick={() => {sidePanelMode = undefined;}}>
-                x
-            </Button> -->
+            <div>Editing {editingTrack.getName()}</div>
+            
             <IconButton onclick={() => {editingTrack = undefined;}}>
                 <i class="material-symbols-outlined">close</i>
             </IconButton>
         </div>
 
         <TrackEdit track={editingTrack}/>
-        <!-- <Button onclick={() => {sidePanelMode = undefined}}>close</Button> -->
     </div>
-{/if}
+{/if} -->
 
 <div class="container ui-block">
     <!-- <div class="header">

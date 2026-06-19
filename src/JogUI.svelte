@@ -12,7 +12,7 @@
     // 4D
     let vector = [0, 0, 0, 0];
 
-    let active = false;
+    let active = $state(false);
 
 
     // Listening to user input
@@ -58,8 +58,7 @@
         console.log("Jog program mount");
 
         if (active) {
-            mainQueue.append(new Action("Jog"));
-            jogLoop();
+            activate();
         }
 
 
@@ -75,8 +74,14 @@
     });
 
     function activate() {
+        if (mainQueue.currentAction != undefined) {
+            console.log("can't start jog while something else is playing");
+            return;
+        }
         active = true;
-        mainQueue.append(new Action("Jog"));
+        let jogAction = new Action("Jog");
+        jogAction.addCancelCallback(() => { active = false;});
+        mainQueue.append(jogAction);
         jogLoop();
     }
 

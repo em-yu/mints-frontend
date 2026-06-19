@@ -55,8 +55,15 @@ export class Track {
     }
 
     play() {
-        this.compute();
-        return this.path.map(pt => new Action("GO_TO", {"target": pt}));
+        // this.compute();
+        // return this.path.map(pt => new Action("GO_TO", {"target": pt}));
+        this.script.compile(this.preset.args);
+        return this.script.commands.map(command => {
+            let commandCtxt = this.script.buildContext(this.preset.args);
+            console.log(commandCtxt);
+            let pt = command(commandCtxt);
+            return new Action("GO_TO", {"target": pt})
+        });
     }
 
     getFirstPoint() {

@@ -100,6 +100,56 @@ export class Script {
         return variable;
     }
 
+    buildContext(inputArgs = {}) {
+        let context = {};
+        // Read the current values of each argument
+        // let argumentValues = [];
+
+        // Input arguments
+        for (const arg of Object.values(this.arguments)) {
+            context[arg.name] = this.getVariable(arg.name, inputArgs).value;
+            // argumentValues.push(this.getVariable(arg.name, inputArgs).value);
+        }
+
+        // Imports
+        imports.forEach((im) => {
+            context[im.name] = im.value;
+        });
+
+        // let allArgs = Object.values(this.arguments).map(arg => arg.name).concat(imports.map(arg => arg.name));
+        // let allArgsValue = argumentValues.concat(imports.map(arg => arg.value));
+        
+        // Add machine position values for each axis
+        for (let axis of dimensions) {
+            // allArgs.push("$" + axis);
+            // allArgsValue.push(programState.machine[axis]);
+            context["$" + axis] = programState.machine[axis];
+        }
+
+        return context;
+    }
+
+    compile(inputArgs = {}) {
+
+        let startCtxt = this.buildContext(inputArgs);
+        let startArgsName = Object.keys(startCtxt);
+        let startArgsValue = Object.values(startCtxt);
+        // console.log(allArgsValue);
+        let fn = new Function(...startArgsName, this.fn);
+        this.commands = fn(...startArgsValue);
+    }
+
+    executeNextCommand(inputArgs = {}) {
+        if (this.commands.length == 0)
+            return;
+        let nextCommand = this.commands.shift();
+        let commandCtxt = this.buildContext(inputArgs);
+        let pt = nextCommand.call(commandCtxt);
+
+        // let pt = fnWithContext();
+        return pt;
+    }
+
     execute(inputArgs = {}) {
         // Evaluate expression
 

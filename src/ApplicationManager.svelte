@@ -5,7 +5,7 @@
     import { applicationData } from "./ProgramState.svelte";
     import { onMount } from "svelte";
 
-    const defaultLoadApp = "06-18-test";
+    const defaultLoadApp = "06-19-test-cmd";
 
     // let currentAppName = $state("06-11-test");
     let currentAppName = $derived.by(() => {

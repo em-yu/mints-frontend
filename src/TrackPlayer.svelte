@@ -11,6 +11,7 @@
     // let editingTrack = $bindable(undefined)
 
     let playingTrack = $state(undefined);
+    let focusedTrack = $state(undefined);
     // let editingTrack = $state(undefined);
 
     let playing = $state(false);
@@ -210,6 +211,13 @@
         border: solid 1px black;
         cursor: default;
     }
+
+    .track-header {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+    }
 /* 
     .track.odd {
         background-color: rgb(54, 54, 54);
@@ -232,6 +240,17 @@
     .player-ctrls {
         display: flex;
         flex-direction: row;
+    }
+
+    .track-actions {
+        display: flex;
+        flex-direction: row;
+        gap: 2px;
+    }
+
+    .track-info {
+        color: rgb(103, 103, 103);
+        font-size: 0.8em;
     }
 
 </style>
@@ -277,15 +296,38 @@
         // class:odd={(trackHistory.length + idx + (playingTrack == undefined ? 0 : 1)) % 2 != 0} 
         class:playing={track == playingTrack}
         class:editing={track == editingTrack}
-        onclick={() => {
-            if (track instanceof Track) {
-                editingTrack = track; 
-                openTrackEditPanel(track)}
-            }
-        }
+        // onclick={() => {
+        //     if (track instanceof Track) {
+        //         editingTrack = track; 
+        //         openTrackEditPanel(track)}
+        //     }
+        // }
         >
-            {track.name}
+            <div class="track-header">
+                {track.name}
+
+                <div class="track-actions">
+                    {#if focusedTrack != track}
+                        <IconButton onclick={() => {focusedTrack = track;}}>
+                            <i class="material-symbols-outlined">arrow_drop_down</i>
+                        </IconButton>
+                    {:else}
+                        <IconButton onclick={() => {focusedTrack = undefined}}>
+                            <i class="material-symbols-outlined">arrow_drop_up</i>
+                        </IconButton>
+                    {/if}
+                </div>
+            </div>
+            {#if focusedTrack == track}
+            <div class="track-info">
+                preset = {track.preset.name}<br/>
+                {#each Object.entries(track.getCurrentArgs()) as [argName, variable]}
+                    {argName} = {variable.print()} <br/>
+                {/each}
+            </div>
+        {/if}
         </div>
+
     {/each}
 
 </div>

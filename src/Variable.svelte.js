@@ -169,6 +169,10 @@ export class Point extends Variable {
 
     }
 
+    print() {
+        return "[" + this.value.map(v => v.toFixed(3)).join(", ") + "]";
+    }
+
     // hide() {
     //     if (this.pointObject)
     //         deleteFromScene(this.pointObject);
@@ -207,6 +211,10 @@ export class Value extends Variable {
     }
 
     hide() {
+    }
+
+    print() {
+        return Number.isInteger(this.value) ? this.value : this.value.toFixed(3);
     }
 
     // toJSON() {

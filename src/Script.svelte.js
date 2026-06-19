@@ -98,12 +98,12 @@ export class Script {
             // console.log(varValue);
         }
         return variable;
-}
+    }
 
     execute(inputArgs = {}) {
         // Evaluate expression
 
-        console.log(inputArgs);
+        console.log($state.snapshot(inputArgs));
 
         // Read the current values of each argument
         let argumentValues = [];

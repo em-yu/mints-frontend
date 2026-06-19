@@ -28,8 +28,18 @@ export class Track {
         // }
     }
 
-    loadPreset(preset) {
+    // loadPreset(preset) {
 
+    // }
+
+    getCurrentArgs() {
+        let args = {};
+
+        for (let argument of Object.values(this.script.arguments)) {
+            args[argument.name] = this.script.getVariable(argument.name, this.preset.args);
+        }
+
+        return args;
     }
 
     // Returns cached version, unless the arguments were explicitly updated

@@ -179,7 +179,7 @@
                     </div>
                 {:else}
                     <div class="default-value">
-                        default = {script.defaultPreset.args[argument.name].value}
+                        default = {script.defaultPreset.args[argument.name].print()}
                     </div>
                 {/if}
             </div>

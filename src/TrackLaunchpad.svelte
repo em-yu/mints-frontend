@@ -23,6 +23,12 @@ import { applicationData } from "./ProgramState.svelte";
     //     }
     // });
 
+    function close() {
+        focusedScript = undefined; 
+        customTrack = undefined; 
+        selectedPreset = undefined;
+    }
+
     function customizeTrack(script) {
         focusedScript = script;
         customTrack = new Track(script, script.defaultPreset.copy());
@@ -42,15 +48,13 @@ import { applicationData } from "./ProgramState.svelte";
         // console.log(track.preset.args);
         trackQueue.push(track);
 
-        focusedScript = undefined;
-        customTrack = undefined;
+        close();
     }
 
     function insertInQueue(track) {
         trackInterruptQueue.push(track);
 
-        focusedScript = undefined;
-        customTrack = undefined;
+        close();
     }
 
     function quickAppend(script) {
@@ -95,6 +99,38 @@ import { applicationData } from "./ProgramState.svelte";
         flex-direction: row;
     }
 
+
+    .arg-list {
+        overflow: scroll;
+    }
+
+    .variable-container {
+        padding-bottom: 10px;
+        font-size: 0.9em;
+        border-bottom: 1px solid 
+    }
+
+    .var-header {
+        /* padding: 5px; */
+        /* margin-bottom: 5px; */
+        /* border-bottom: 1px solid white; */
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .var-actions {
+        display: flex;
+        flex-direction: row;
+        gap: 2px;
+    }
+
+    .default-value {
+        color: rgb(103, 103, 103);
+    }
+
     /* .var-input {
         display: flex;
         flex-direction: row;
@@ -115,7 +151,7 @@ import { applicationData } from "./ProgramState.svelte";
                         <i class="material-symbols-outlined">arrow_drop_down</i>
                     </IconButton>
                 {:else}
-                    <IconButton onclick={() => {focusedScript = undefined; customTrack = undefined;}}>
+                    <IconButton onclick={() => {close()}}>
                         <i class="material-symbols-outlined">arrow_drop_up</i>
                     </IconButton>
                 {/if}
@@ -204,7 +240,7 @@ import { applicationData } from "./ProgramState.svelte";
                         <div class="default-value">
                             default = 
                             {#if (selectedPreset.args[argName] != undefined)}
-                                {selectedPreset.args[argName].value}
+                                {selectedPreset.args[argName].print()}
                             {:else}
                                 {focusedScript.defaultPreset.args[argName].value}
                             {/if}

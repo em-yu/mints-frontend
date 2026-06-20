@@ -1,10 +1,10 @@
 import { initLine, addToScene, deleteFromScene, addSegmentinLine } from './threeScene';
-import { Action } from './ActionQueue';
+import { Action, CommandAction } from './ActionQueue';
 
 export class Track {
     constructor(script, preset) {
         this.script = script;
-        this.preset = preset;
+        this.preset = $state(preset);
         // this.arguments = {};
 
         this.name = script.name;
@@ -59,10 +59,11 @@ export class Track {
         // return this.path.map(pt => new Action("GO_TO", {"target": pt}));
         this.script.compile(this.preset.args);
         return this.script.commands.map(command => {
-            let commandCtxt = this.script.buildContext(this.preset.args);
-            console.log(commandCtxt);
-            let pt = command(commandCtxt);
-            return new Action("GO_TO", {"target": pt})
+            // let commandCtxt = this.script.buildContext(this.preset.args);
+            // console.log(commandCtxt);
+            // let pt = command(commandCtxt);
+            // return new Action("GO_TO", {"target": pt});
+            return new CommandAction("GO_TO", command, this);
         });
     }
 

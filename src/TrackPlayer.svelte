@@ -327,7 +327,26 @@
     {/each}
     {#if playingTrack != undefined}
         <div class="track playing">
-            {playingTrack.getName()}
+            <div class="track-header">
+                {playingTrack.getName()}
+
+                {#if playingTrack instanceof Track}
+                <div class="track-actions">
+                    <IconButton onclick={() => {editingTrack = playingTrack;}}>
+                        <i class="material-symbols-outlined">edit</i>
+                    </IconButton>
+                    {#if focusedTrack != playingTrack}
+                        <IconButton onclick={() => {focusedTrack = playingTrack;}}>
+                            <i class="material-symbols-outlined">arrow_drop_down</i>
+                        </IconButton>
+                    {:else}
+                        <IconButton onclick={() => {focusedTrack = undefined}}>
+                            <i class="material-symbols-outlined">arrow_drop_up</i>
+                        </IconButton>
+                    {/if}
+                </div>
+                {/if}
+            </div>
         </div>
     {/if}
     {#each trackQueue as track, idx}
@@ -348,6 +367,9 @@
 
                 {#if track instanceof Track}
                 <div class="track-actions">
+                    <IconButton onclick={() => {editingTrack = track;}}>
+                        <i class="material-symbols-outlined">edit</i>
+                    </IconButton>
                     {#if focusedTrack != track}
                         <IconButton onclick={() => {focusedTrack = track;}}>
                             <i class="material-symbols-outlined">arrow_drop_down</i>

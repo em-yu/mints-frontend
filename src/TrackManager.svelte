@@ -6,12 +6,12 @@
     import { onDestroy } from "svelte";
     import TrackPlayer from "./TrackPlayer.svelte";
     import TrackCreate from "./TrackCreate.svelte";
-    import TrackEdit from "./TrackEdit.svelte";
     import IconButton from "./ui-components/IconButton.svelte";
     import { trackHistory, trackQueue } from "./Track.svelte";
     import SmallModal from "./ui-components/SmallModal.svelte";
     import JogUI from "./JogUI.svelte";
     import TrackLaunchpad from "./TrackLaunchpad.svelte";
+    import TrackEdit from "./TrackEdit.svelte";
 
 
     // let sidePanelMode = $state(undefined);
@@ -88,6 +88,15 @@
         /* justify-content: center; */
     }
 
+    .header {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: bold;
+        font-size: 1.5em;
+    }
+
     /* .main-controls {
         display: flex;
         flex-direction: row;
@@ -114,7 +123,7 @@
 
     <h2>Playlist</h2>
 
-    <TrackPlayer/>
+    <TrackPlayer bind:editingTrack={editingTrack}/>
 
     <!-- <Button onclick={() => {sidePanelMode = "add"}}>
         Add track
@@ -186,7 +195,19 @@
         </IconButton>
     </div> -->
 
+    {#if editingTrack == undefined}
     <h2>Track launchpad</h2>
 
     <TrackLaunchpad/>
+
+    {:else}
+    <div class="header">
+    <div>Editing: {editingTrack.name}</div>
+        <IconButton onclick={() => editingTrack = undefined}>
+            <i class="material-symbols-outlined">close</i>
+        </IconButton>
+    </div>
+
+        <TrackEdit editTrack={editingTrack}/>
+    {/if}
 </div>

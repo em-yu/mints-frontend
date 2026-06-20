@@ -144,7 +144,7 @@ export class Script {
             return;
         let nextCommand = this.commands.shift();
         let commandCtxt = this.buildContext(inputArgs);
-        let pt = nextCommand.call(commandCtxt);
+        let pt = nextCommand(commandCtxt);
 
         // let pt = fnWithContext();
         return pt;
@@ -155,23 +155,32 @@ export class Script {
 
         console.log($state.snapshot(inputArgs));
 
-        // Read the current values of each argument
-        let argumentValues = [];
-        for (const arg of Object.values(this.arguments)) {
+        this.compile(inputArgs);
+
+        // Execute the whole path right now
+        let path = this.commands.map(command => {
+            let commandCtxt = this.buildContext(inputArgs);
+            let pt = command(commandCtxt);
+            return pt;
+        })
+
+        // // Read the current values of each argument
+        // let argumentValues = [];
+        // for (const arg of Object.values(this.arguments)) {
             
-            argumentValues.push(this.getVariable(arg.name, inputArgs).value);
-        }
-        let allArgs = Object.values(this.arguments).map(arg => arg.name).concat(imports.map(arg => arg.name));
-        let allArgsValue = argumentValues.concat(imports.map(arg => arg.value));
+        //     argumentValues.push(this.getVariable(arg.name, inputArgs).value);
+        // }
+        // let allArgs = Object.values(this.arguments).map(arg => arg.name).concat(imports.map(arg => arg.name));
+        // let allArgsValue = argumentValues.concat(imports.map(arg => arg.value));
         
-        // Add machine position values for each axis
-        for (let axis of dimensions) {
-            allArgs.push("$" + axis);
-            allArgsValue.push(programState.machine[axis]);
-        }
-        // console.log(allArgsValue);
-        let fn = new Function(...allArgs, this.fn);
-        let path = fn(...allArgsValue);
+        // // Add machine position values for each axis
+        // for (let axis of dimensions) {
+        //     allArgs.push("$" + axis);
+        //     allArgsValue.push(programState.machine[axis]);
+        // }
+        // // console.log(allArgsValue);
+        // let fn = new Function(...allArgs, this.fn);
+        // let path = fn(...allArgsValue);
 
         return path;
     }

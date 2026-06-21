@@ -20,10 +20,15 @@ export class Action {
         this.cancelCallback = () => {};
 
         this.onCancelCallbacks = [];
+        this.onResolveCallbacks = [];
     }
 
     addCancelCallback(callback) {
         this.onCancelCallbacks.push(callback);
+    }
+
+    addResolveCallback(callback) {
+        this.onResolveCallbacks.push(callback);
     }
 
 
@@ -35,6 +40,8 @@ export class Action {
                 reject(new Error("Cancelled by user"));
             }
         });
+
+        promise.then(() => this.onResolveCallbacks.map(fn => fn()), () => {});
 
         return promise;
     }

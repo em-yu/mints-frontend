@@ -39,12 +39,15 @@
     function playNextTrack() {
         let nextTrack = trackQueue[0];
         // let path = nextTrack.execute();
-        let queue = nextTrack.play();
+        // let queue = nextTrack.play();
+        if (nextTrack.t == 0)
+            nextTrack.compile();
+        let queue = nextTrack.getPlayActions();
         // path.forEach(pt => {
         //     queue.push(new Action("GO_TO", {"target": pt}));
         // });
 
-        console.log("playing " + nextTrack.getName());
+        console.log("playing " + nextTrack.getName() + " from t = " + nextTrack.t);
 
         queue.unshift(new CallbackAction(() => {
             trackQueue.shift();
@@ -65,26 +68,12 @@
     function pause() {
         playing = false;
 
-        let delayedActions = [];
-        delayedActions.push(mainQueue.currentAction);
-        for (let action of mainQueue.queue) {
-            delayedActions.push(action);
-        }
-
-        // Pop the last action (dirty, but for now this corresponds to the callback)
-        delayedActions.pop();
-
-        // interruptedTrack.name += " (interr.)";
-        trackHistory.push(playingTrack);
-
-        let interruptedTrack = new InterruptedTrack(playingTrack, delayedActions);
-
         // Cancel current execution
         mainQueue.reset();
-        playingTrack = undefined;
 
         // Insert all interrupt tracks in queue
-        trackQueue.unshift(interruptedTrack);
+        trackQueue.unshift(playingTrack);
+        playingTrack = undefined;
     }
 
     function resume() {
@@ -172,26 +161,26 @@
         }
 
         else {
-            let delayedActions = [];
-            delayedActions.push(mainQueue.currentAction);
-            for (let action of mainQueue.queue) {
-                delayedActions.push(action);
-            }
+            // let delayedActions = [];
+            // delayedActions.push(mainQueue.currentAction);
+            // for (let action of mainQueue.queue) {
+            //     delayedActions.push(action);
+            // }
 
             // Pop the last action (dirty, but for now this corresponds to the callback)
-            delayedActions.pop();
+            // delayedActions.pop();
 
             // interruptedTrack.name += " (interr.)";
-            trackHistory.push(playingTrack);
+            // trackHistory.push(playingTrack);
 
-            let interruptedTrack = new InterruptedTrack(playingTrack, delayedActions);
+            // let interruptedTrack = new InterruptedTrack(playingTrack, delayedActions);
 
             // Cancel current execution
             mainQueue.reset();
-            playingTrack = undefined;
 
             // Insert all interrupt tracks in queue
-            trackQueue.unshift(...trackInterruptQueue, interruptedTrack);
+            trackQueue.unshift(...trackInterruptQueue, playingTrack);
+            playingTrack = undefined;
 
             // Empty interrupt queue (it was handled)
             trackInterruptQueue.splice(0);

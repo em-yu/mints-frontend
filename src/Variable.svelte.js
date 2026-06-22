@@ -1,5 +1,5 @@
 import { initLine, addToScene, deleteFromScene, addSegmentinLine, initSphere } from "./threeScene.js";
-import { applicationData } from "./ProgramState.svelte.js";
+import { applicationData, dimensions, programState } from "./ProgramState.svelte.js";
 
 export class Variable {
 
@@ -143,6 +143,10 @@ export class Point extends Variable {
         // Format: [x, y, z]
         this.type = "POINT";
         this.value = [];
+
+        for (let d of dimensions) {
+            this.value.push(programState.machine[d]);
+        }
     }
 
     // getValue() {

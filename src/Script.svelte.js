@@ -72,6 +72,8 @@ export class Preset {
     }
 }
 
+const commandMacroRegex = /^\s*\$goto\(\s*/gm;
+
 
 export class Script {
 
@@ -134,8 +136,57 @@ export class Script {
         let startCtxt = this.buildContext(inputArgs);
         let startArgsName = Object.keys(startCtxt);
         let startArgsValue = Object.values(startCtxt);
+
+        // compile function by replacing macros
+        let compiledScriptBody = this.fn;
+
+        let nextMacroMatch = commandMacroRegex.exec(compiledScriptBody);
+        // console.log(nextMacroMatch);
+
+        while (nextMacroMatch != null) {
+            // console.log(nextMacroMatch);
+            let firstGroupCharIdx = nextMacroMatch.index + nextMacroMatch[0].length;
+
+            let innerOpenParenthesesCount = 0;
+            let parsedCharIdx = firstGroupCharIdx;
+
+            let lastGroupCharIdx = firstGroupCharIdx;
+            while (parsedCharIdx < compiledScriptBody.length) {
+                if (compiledScriptBody[parsedCharIdx] == ")") {
+                    if (innerOpenParenthesesCount == 0) {
+                        lastGroupCharIdx = parsedCharIdx;
+                        break;
+                    }
+                    else {
+                        innerOpenParenthesesCount -= 1;
+                    }
+                }
+
+                if (compiledScriptBody[parsedCharIdx] == "(") {
+                    innerOpenParenthesesCount += 1;
+                }
+
+                parsedCharIdx++;
+            }
+
+            // console.log(translatedScriptText.substring(firstGroupCharIdx, lastGroupCharIdx));
+
+            compiledScriptBody = compiledScriptBody.slice(0, nextMacroMatch.index)
+                                    + "commands.push(function fn(self) { return "
+                                    + compiledScriptBody.slice(firstGroupCharIdx, lastGroupCharIdx)
+                                    + "}"
+                                    + compiledScriptBody.slice(lastGroupCharIdx, compiledScriptBody.length);
+
+            nextMacroMatch = commandMacroRegex.exec(compiledScriptBody);
+
+        }
+
+
+        // Add header and footer
+        compiledScriptBody = "let commands = [];\n" + compiledScriptBody + "\nreturn commands;\n";
+
         // console.log(allArgsValue);
-        let fn = new Function(...startArgsName, this.fn);
+        let fn = new Function(...startArgsName, compiledScriptBody);
         this.commands = fn(...startArgsValue);
     }
 

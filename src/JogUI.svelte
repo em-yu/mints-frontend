@@ -29,8 +29,8 @@
         if (e.key == 'ArrowUp') vector[2] = 0.1;
         if (e.key == 'ArrowDown') vector[2] = -0.1;
         if (vector.length > 3) {
-            if (e.key == 'ArrowLeft') vector[3] = 0.2;
-            if (e.key == 'ArrowRight') vector[3] = -0.2;
+            if (e.key == 'ArrowLeft') vector[3] = 0.1;
+            if (e.key == 'ArrowRight') vector[3] = -0.1;
         }
 
     }

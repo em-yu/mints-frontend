@@ -23,18 +23,28 @@ module.exports = {
 	},
 	module: {
 		rules: [
+			// Emilie: this rule didn't work anymore for Svelte 5, so I replaced with the one below
+			// {
+			// 	test: /\.svelte/,
+			// 	use: {
+			// 		loader: 'svelte-loader',
+			// 		options: {
+			// 			compilerOptions: {
+			// 				dev: !prod
+			// 			},
+			// 			emitCss: prod,
+			// 			hotReload: !prod
+			// 		}
+			// 	}
+			// },
 			{
-				test: /\.svelte/,
-				use: {
-					loader: 'svelte-loader',
-					options: {
-						compilerOptions: {
-							dev: !prod
-						},
-						emitCss: prod,
-						hotReload: !prod
-					}
-				}
+			// Svelte 5+: from https://github.com/sveltejs/svelte-loader
+			test: /\.(svelte|svelte\.js)$/,
+				// Svelte 3 or 4:
+				// test: /\.svelte$/,
+				// In case you write Svelte in HTML (not recommended since Svelte 3):
+				// test: /\.(html|svelte)$/,
+				use: 'svelte-loader'
 			},
 			{
 				test: /\.css$/,
@@ -71,6 +81,6 @@ module.exports = {
 		hot: true,
 		static: {
 			directory: path.join(__dirname, 'public'),
-		}
+		},
 	}
 };

@@ -31,6 +31,7 @@ export const applicationData = $state({
         // program_ID : [{ name: "human readable name", buttonLabel: "Button label", programs: [program_1, program_2, ...] }]
 });
 
+// export const dimensions = ["x", "y", "z"];
 export const dimensions = ["x", "y", "z", "e"];
 
 // let nextVarID = 0;

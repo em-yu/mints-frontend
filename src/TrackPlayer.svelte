@@ -34,6 +34,11 @@
             console.log("inserting interrupt queue");
             insertInterruptTracks();
         }
+
+        if (trackHistory.length > 0) {
+            if (trackHistory.includes(editingTrack))
+                editingTrack = undefined;
+        }
     })
 
     function playNextTrack() {
@@ -47,7 +52,7 @@
         //     queue.push(new Action("GO_TO", {"target": pt}));
         // });
 
-        console.log("playing " + nextTrack.getName() + " from t = " + nextTrack.t);
+        // console.log("playing " + nextTrack.getName() + " from t = " + nextTrack.t);
 
         queue.unshift(new CallbackAction(() => {
             trackQueue.shift();
@@ -306,7 +311,7 @@
             </div>
             {#if focusedTrack == track}
             <div class="track-info">
-                preset = {track.preset.name}<br/>
+                <!-- preset = {track.preset.name}<br/> -->
                 {#each Object.entries(track.getCurrentArgs()) as [argName, variable]}
                     {argName} = {variable.print()} <br/>
                 {/each}
@@ -373,8 +378,8 @@
             </div>
             {#if focusedTrack == track}
             <div class="track-info">
-                preset = {track.preset.name}<br/>
-                {#each Object.entries(track.getCurrentArgs()) as [argName, variable]}
+                <!-- preset = {track.preset.name}<br/> -->
+                {#each Object.entries(track.arguments) as [argName, variable]}
                     {argName} = {variable.print()} <br/>
                 {/each}
             </div>

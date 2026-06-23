@@ -3,6 +3,7 @@
     import { send } from "./websocket.js";
     import { mainQueue, CallbackAction, Action } from "./ActionQueue.js";
     import IconButton from './ui-components/IconButton.svelte';
+    import { dimensions } from './ProgramState.svelte.js';
 
     // let { switchProgram = () => {} } = $props();
     // let { switchActivated = true } = $props();
@@ -10,7 +11,10 @@
     // 3D
     // let vector = [0, 0, 0];
     // 4D
-    let vector = [0, 0, 0, 0];
+    let vector = [];
+
+    for (let dim of dimensions)
+        vector.push(0);
 
     let active = $state(false);
 
@@ -24,8 +28,11 @@
         if (e.key == 's') vector[1] = 1;
         if (e.key == 'ArrowUp') vector[2] = 0.1;
         if (e.key == 'ArrowDown') vector[2] = -0.1;
-        if (e.key == 'ArrowLeft') vector[3] = 0.2;
-        if (e.key == 'ArrowRight') vector[3] = -0.2;
+        if (vector.length > 3) {
+            if (e.key == 'ArrowLeft') vector[3] = 0.2;
+            if (e.key == 'ArrowRight') vector[3] = -0.2;
+        }
+
     }
 
     function handleKeyUp(e) {
@@ -37,8 +44,10 @@
         if (e.key == 's') vector[1] = 0;
         if (e.key == 'ArrowUp') vector[2] = 0;
         if (e.key == 'ArrowDown') vector[2] = 0;
-        if (e.key == 'ArrowLeft') vector[3] = 0;
-        if (e.key == 'ArrowRight') vector[3] = 0;
+        if (vector.length > 3) {
+            if (e.key == 'ArrowLeft') vector[3] = 0;
+            if (e.key == 'ArrowRight') vector[3] = 0;
+        }
     }
 
     // -- Transmit real-time user input updates to control loop -- 

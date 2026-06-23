@@ -5,7 +5,7 @@
     import Parameter from "./ui-components/Parameter.svelte";
     import VariableInputUI from "./VariableInputUI.svelte";
 
-    let { track } = $props();
+    let { track, writeArgs } = $props();
 
     // let focusedScript = $state(undefined);
 
@@ -23,9 +23,12 @@
         console.log(selectedPreset.name);
         // console.log(preset.args);
         // customTrack.preset = selectedPreset.copy();
-        track.preset = selectedPreset.copy();
+        // track.preset = selectedPreset.copy();
+        track.loadPreset(selectedPreset);
+        // writeArgs = track.arguments; // refresh
+        // writeArgs = track.preset.args;
         // customTrack = new Track(focusedScript, selectedPreset.copy());
-        console.log(track.preset.args);
+        console.log(track.arguments);
     }
 
 </script>
@@ -51,17 +54,18 @@
         justify-content: space-between;
         align-items: center;
         gap: 5px;
+        margin-top: 5px;
     }
 
-    .var-actions {
+    /* .var-actions {
         display: flex;
         flex-direction: row;
         gap: 2px;
-    }
+    } */
 
-    .default-value {
+    /* .default-value {
         color: rgb(103, 103, 103);
-    }
+    } */
 </style>
 
 
@@ -76,36 +80,25 @@
 {/if}
 
 <div class="arg-list">
-    {#each Object.values(track.script.arguments) as argument}
-    {@const argName = argument.name}
+    <!-- {#each Object.values(track.script.arguments) as argument} -->
+    {#each Object.entries(writeArgs) as [argName, argument]}
     <div class="variable-container">
         <div class="var-header">
             <div>
                 {argName} ({argument.type})
             </div>
-            <div class="var-actions">
-                    <!-- We are in a preset: give the option to create an override or clear an existing override -->
-                    {#if track.preset.args[argName] == undefined}
-                        <IconButton onclick={() => { 
-                            if (selectedPreset.args[argName] != undefined)
-                                track.preset.args[argName] = selectedPreset.args[argName].copy();
-                            else
-                                track.preset.args[argName] = track.script.defaultPreset.args[argName].copy();
-                            }}>
-                            <i class="material-symbols-outlined">add</i>
-                        </IconButton>
-                    {:else}
-                        <IconButton onclick={() => { delete track.preset.args[argName]; }}>
-                            <i class="material-symbols-outlined">close</i>
-                        </IconButton>
-                    {/if}
-            </div>
+            <!-- <div class="var-actions">
+                <IconButton onclick={}>
+                    <i class="material-symbols-outlined">settings_backup_restore</i>
+                </IconButton>
+            </div> -->
         </div>
-        {#if track.preset.args[argName] != undefined}
+        <!-- {#if track.preset.args[argName] != undefined} -->
             <div class="var-edit">
-                <VariableInputUI type={track.preset.args[argName].type} variable={track.preset.args[argName]}/>
+                <!-- <VariableInputUI type={argument.type} variable={writeArgs[argName]}/> -->
+                <VariableInputUI type={argument.type} variable={argument}/>
             </div>
-        {:else}
+        <!-- {:else}
             <div class="default-value">
                 default = 
                 {#if (selectedPreset.args[argName] != undefined)}
@@ -114,7 +107,7 @@
                     {track.script.defaultPreset.args[argName].value}
                 {/if}
             </div>
-        {/if}
+        {/if} -->
     </div>
     {/each}
 </div>

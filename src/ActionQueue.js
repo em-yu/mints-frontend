@@ -79,7 +79,7 @@ export class CommandAction extends Action {
 
 
     execute() {
-        let commandCtxt = this.track.script.buildContext(this.track.preset.args);
+        let commandCtxt = this.track.script.buildContext(this.track.arguments);
         console.log(commandCtxt);
         let pt = this.command(commandCtxt);
         this.initProps.target = pt;

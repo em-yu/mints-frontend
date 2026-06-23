@@ -20,8 +20,9 @@
 
     function customizeTrack(script) {
         // focusedScript = script;
-        customTrack = new Track(script, script.defaultPreset.copy());
-        console.log(customTrack.preset.args);
+        // customTrack = new Track(script, script.defaultPreset.copy());
+        customTrack = new Track(script);
+        // console.log(customTrack.preset.args);
     }
 
     // function setPreset() {
@@ -47,12 +48,12 @@
     }
 
     function quickAppend(script) {
-        let newTrack = new Track(script, script.defaultPreset.copy());
+        let newTrack = new Track(script);
         addToQueue(newTrack);
     }
 
     function quickInsert(script) {
-        let newTrack = new Track(script, script.defaultPreset.copy());
+        let newTrack = new Track(script);
         insertInQueue(newTrack);
     }
 
@@ -129,7 +130,7 @@
             </div>
         </div>
         {#if (customTrack != undefined && customTrack.script == script)}
-            <TrackVariablesEdit track={customTrack}/>
+            <TrackVariablesEdit track={customTrack} writeArgs={customTrack.arguments}/>
         {/if}
     </div>
 {/each}

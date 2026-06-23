@@ -93,7 +93,7 @@ export class Script {
         this.ID = id;
     }
 
-    getVariable(argName, inputArgs) {
+    getVariable(argName, inputArgs = {}) {
         let variable = this.defaultPreset.args[argName];
         if (argName in inputArgs) {
             variable = inputArgs[argName];
@@ -185,6 +185,9 @@ export class Script {
         // Add header and footer
         compiledScriptBody = "let commands = [];\n" + compiledScriptBody + "\nreturn commands;\n";
 
+        // console.log(startArgsName);
+        // console.log(startArgsValue);
+
         // console.log(allArgsValue);
         let fn = new Function(...startArgsName, compiledScriptBody);
         this.commands = fn(...startArgsValue);
@@ -204,7 +207,7 @@ export class Script {
     execute(inputArgs = {}) {
         // Evaluate expression
 
-        console.log($state.snapshot(inputArgs));
+        // console.log($state.snapshot(inputArgs));
 
         this.compile(inputArgs);
 

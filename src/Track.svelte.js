@@ -2,12 +2,13 @@ import { initLine, addToScene, deleteFromScene, addSegmentinLine } from './three
 import { Action, CommandAction } from './ActionQueue';
 
 export class Track {
-    constructor(script, preset) {
+    // constructor(script, preset) {
+    constructor(script) {
         this.script = script;
-        this.preset = $state(preset);
+        // this.preset = $state(preset);
         this.t = 0;
         this.commands = [];
-        // this.arguments = {};
+        this.arguments = $state({});
 
         this.name = script.name;
 
@@ -22,36 +23,36 @@ export class Track {
         // this.visible = false;
 
         // populate arguments from script, making a deep copy
-        // for (let scriptArg of Object.values(this.script.arguments)) {
-        //     // console.log(scriptArg.name);
-        //     // console.log(this.script.getVariable(scriptArg.name, initArgs));
-        //     // console.log(initArgs);
-        //     this.arguments[scriptArg.name] = this.script.getVariable(scriptArg.name, initArgs).copy();
-        // }
+        for (let scriptArg of Object.values(this.script.arguments)) {
+            // console.log(scriptArg.name);
+            // console.log(this.script.getVariable(scriptArg.name, initArgs));
+            // console.log(initArgs);
+            this.arguments[scriptArg.name] = this.script.getVariable(scriptArg.name).copy();
+        }
     }
 
     getName() {
         return this.name;
     }
 
-    // loadPreset(preset) {
-
-    // }
-
-    getCurrentArgs() {
-        let args = {};
-
-        for (let argument of Object.values(this.script.arguments)) {
-            args[argument.name] = this.script.getVariable(argument.name, this.preset.args);
-        }
-
-        return args;
+    loadPreset(preset) {
+        Object.entries(preset.args).forEach(([key, value]) => {this.arguments[key] = value.copy()});
     }
+
+    // getCurrentArgs() {
+    //     let args = {};
+
+    //     for (let argument of Object.values(this.script.arguments)) {
+    //         args[argument.name] = this.script.getVariable(argument.name, this.arguments);
+    //     }
+
+    //     return args;
+    // }
 
     // Returns cached version, unless the arguments were explicitly updated
     compute() {
         if (this.dirtyFlag) {
-            this.path = this.script.execute(this.preset.args);
+            this.path = this.script.execute(this.arguments);
             this.dirtyFlag = false;
         }
     }
@@ -59,7 +60,7 @@ export class Track {
     compile() {
         // this.compute();
         // return this.path.map(pt => new Action("GO_TO", {"target": pt}));
-        this.script.compile(this.preset.args);
+        this.script.compile(this.arguments);
         this.t = 0;
         this.commands = this.script.commands.map((command, commandIdx) => {
             // let commandCtxt = this.script.buildContext(this.preset.args);

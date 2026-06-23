@@ -8,7 +8,6 @@
     let {type, variable, onupdate = () => {}} = $props();
 
     let value = $derived.by(() => {
-        console.log(variable);
         return $state.snapshot(variable.value);
     });
 

@@ -17,19 +17,19 @@
 
     // Listening to user input
     function handleKeydown(e) {
-        console.log(e);
+        // console.log(e);
         if (e.key == 'd') vector[0] = 1;
         if (e.key == 'a') vector[0] = -1;
         if (e.key == 'w') vector[1] = -1;
         if (e.key == 's') vector[1] = 1;
-        if (e.key == 'ArrowUp') vector[2] = 0.2;
-        if (e.key == 'ArrowDown') vector[2] = -0.2;
+        if (e.key == 'ArrowUp') vector[2] = 0.1;
+        if (e.key == 'ArrowDown') vector[2] = -0.1;
         if (e.key == 'ArrowLeft') vector[3] = 0.2;
         if (e.key == 'ArrowRight') vector[3] = -0.2;
     }
 
     function handleKeyUp(e) {
-        console.log(e);
+        // console.log(e);
         // let vector = [0, 0];
         if (e.key == 'd') vector[0] = 0;
         if (e.key == 'a') vector[0] = 0;

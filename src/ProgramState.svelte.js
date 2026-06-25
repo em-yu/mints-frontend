@@ -24,13 +24,9 @@ export const applicationData = $state({
     // "variables": {},
     "scripts": {},
     "name": "",
-    // "sequence": [
-        // program_1, program_2, ...
-    // ],
-    // "triggers": []
-        // program_ID : [{ name: "human readable name", buttonLabel: "Button label", programs: [program_1, program_2, ...] }]
 });
 
+// TODO: auto change these depending on the machine axes (maybe they could be sent from the backend, or vice versa)
 // export const dimensions = ["x", "y", "z"];
 export const dimensions = ["x", "y", "z", "e"];
 

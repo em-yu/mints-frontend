@@ -1,5 +1,5 @@
 <script>
-    import {InterruptedTrack, trackQueue, trackHistory, trackInterruptQueue, Track} from "./Track.svelte";
+    import {trackQueue, trackHistory, trackInterruptQueue, Track} from "./Track.svelte";
     import {CallbackAction, mainQueue, Action} from "./ActionQueue.js";
     import IconButton from "./ui-components/IconButton.svelte";
     import { programState } from "./ProgramState.svelte";
@@ -166,19 +166,6 @@
         }
 
         else {
-            // let delayedActions = [];
-            // delayedActions.push(mainQueue.currentAction);
-            // for (let action of mainQueue.queue) {
-            //     delayedActions.push(action);
-            // }
-
-            // Pop the last action (dirty, but for now this corresponds to the callback)
-            // delayedActions.pop();
-
-            // interruptedTrack.name += " (interr.)";
-            // trackHistory.push(playingTrack);
-
-            // let interruptedTrack = new InterruptedTrack(playingTrack, delayedActions);
 
             // Cancel current execution
             mainQueue.reset();

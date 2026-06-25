@@ -1,5 +1,6 @@
 import { initLine, addToScene, deleteFromScene, addSegmentinLine } from './threeScene';
 import { Action, CommandAction } from './ActionQueue';
+import { programState } from './ProgramState.svelte';
 
 export class Track {
     // constructor(script, preset) {
@@ -18,6 +19,8 @@ export class Track {
 
         this.dirtyFlag = true;
         this.path = [];
+
+        this.executedPath = [];
 
         this.threeDisplayObject = undefined;
         // this.visible = false;
@@ -63,13 +66,10 @@ export class Track {
         this.script.compile(this.arguments);
         this.t = 0;
         this.commands = this.script.commands.map((command, commandIdx) => {
-            // let commandCtxt = this.script.buildContext(this.preset.args);
-            // console.log(commandCtxt);
-            // let pt = command(commandCtxt);
-            // return new Action("GO_TO", {"target": pt});
             let commandAction = new CommandAction("GO_TO", command, this);
             commandAction.addResolveCallback(() => {
                 this.t = commandIdx + 1;
+                this.executedPath.push(Object.values(programState.machine));
             })
             return commandAction;
         });
@@ -95,6 +95,10 @@ export class Track {
     // }
 
 
+    // Track display:
+    // - display already drawn points (grey)
+    // - display currently planned future points (blue)
+    // - would be awesome to also display a preview of a proposed parameter change (yellow)
     display(startPt=undefined, color="#2495D1") {
         // render path in three.js scene
         this.compute();
@@ -128,36 +132,6 @@ export class Track {
 }
 
 
-export class InterruptedTrack {
-    constructor(track, remainingActions) {
-        this.originalTrack = track;
-        this.resumeActions = remainingActions;
-
-        this.name = track.name;
-    }
-
-    getName () {
-        return this.originalTrack.name + " (resume)";
-    }
-
-    getFirstPoint() {
-        return undefined;
-    }
-
-    play() {
-        return this.resumeActions;
-    }
-
-    display() {
-        return this.originalTrack.display();
-
-    }
-
-    hide() {
-        this.originalTrack.hide();
-    }
-
-}
 
 export const trackHistory = $state([]);
 export const trackQueue = $state([]);

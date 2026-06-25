@@ -73,36 +73,13 @@ export class CommandAction extends Action {
         // this.onCancelCallbacks = [];
     }
 
-    // addCancelCallback(callback) {
-    //     this.onCancelCallbacks.push(callback);
-    // }
-
-
     execute() {
         let commandCtxt = this.track.script.buildContext(this.track.arguments);
-        console.log(commandCtxt);
+        // Set target and execute!
         let pt = this.command(commandCtxt);
         this.initProps.target = pt;
         return super.execute();
-
-        // let promise = new Promise((resolve, reject) => {
-        //     executeAction(this, resolve);
-        //     this.cancelCallback = () => {
-        //         console.log("called cancel callback");
-        //         reject(new Error("Cancelled by user"));
-        //     }
-        // });
-
-        // return promise;
     }
-
-    // cancel() {
-    //     cancelAction(this.ID);
-    //     // By calling the cancelCallback method, we reject the corresponding promise
-    //     // which can trigger the whole promise chain to be cancelled
-    //     this.cancelCallback();
-    //     this.onCancelCallbacks.forEach(fn => {fn();});
-    // }
 
 }
 

@@ -138,7 +138,7 @@ export class Script {
 
         // Input arguments
         for (const arg of Object.values(this.arguments)) {
-            context[arg.name] = this.getVariable(arg.name, inputArgs).value;
+            context[arg.name] = this.getVariable(arg.name, inputArgs).copyValue();
             // argumentValues.push(this.getVariable(arg.name, inputArgs).value);
         }
 
@@ -237,7 +237,7 @@ export class Script {
         return pt;
     }
 
-    execute(inputArgs = {}) {
+    executeRangeNow(inputArgs = {}, startIdx = 0, endIdx = -1) {
         // Evaluate expression
 
         // console.log($state.snapshot(inputArgs));
@@ -250,14 +250,30 @@ export class Script {
         for (let dim of dimensions) {
             simulatedMachineState[dim] = programState.machine[dim];
         }
-        let path = this.commands.map(command => {
+
+        let path = [];
+
+        if (endIdx == -1)
+            endIdx = this.commands.length;
+
+        for (let i = startIdx; i < endIdx; i++) {
             let commandCtxt = this.buildContext(inputArgs, simulatedMachineState);
-            let pt = command(commandCtxt);
+            let pt = this.commands[i](commandCtxt);
             for (let dimIdx = 0; dimIdx < dimensions.length; dimIdx++) {
                 simulatedMachineState[dimensions[dimIdx]] = pt[dimIdx];
             }
-            return pt;
-        })
+
+            path.push(pt);
+        }
+
+        // let path = this.commands.map(command => {
+        //     let commandCtxt = this.buildContext(inputArgs, simulatedMachineState);
+        //     let pt = command(commandCtxt);
+        //     for (let dimIdx = 0; dimIdx < dimensions.length; dimIdx++) {
+        //         simulatedMachineState[dimensions[dimIdx]] = pt[dimIdx];
+        //     }
+        //     return pt;
+        // })
 
         // // Read the current values of each argument
         // let argumentValues = [];
@@ -331,9 +347,7 @@ export class Script {
 
     display(inputArgs = {}) {
         // render path in three.js scene
-        let pts = this.execute(inputArgs);
-
-        console.log(pts);
+        let pts = this.executeRangeNow(inputArgs);
 
         if (this.threeDisplayObject)
             deleteFromScene(this.threeDisplayObject);

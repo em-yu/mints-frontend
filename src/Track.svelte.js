@@ -20,9 +20,11 @@ export class Track {
         this.dirtyFlag = true;
         this.path = [];
 
-        this.executedPath = [];
+        this.executionLog = [];
 
-        this.threeDisplayObject = undefined;
+        this.threeDisplayObjectPast = undefined;
+        this.threeDisplayObjectFuture = undefined;
+        this.threeDisplayObjectPreview = undefined;
         // this.visible = false;
 
         // populate arguments from script, making a deep copy
@@ -53,23 +55,33 @@ export class Track {
     // }
 
     // Returns cached version, unless the arguments were explicitly updated
-    compute() {
-        if (this.dirtyFlag) {
-            this.path = this.script.execute(this.arguments);
-            this.dirtyFlag = false;
-        }
-    }
+    // compute() {
+    //     if (this.dirtyFlag) {
+    //         this.path = this.script.execute(this.arguments);
+    //         this.dirtyFlag = false;
+    //     }
+    // }
 
     compile() {
         // this.compute();
         // return this.path.map(pt => new Action("GO_TO", {"target": pt}));
         this.script.compile(this.arguments);
         this.t = 0;
+        this.executionLog = [];
+        this.executionLog.push({
+            "currentPt": Object.values(programState.machine),
+            "argsNextPt": this.script.buildContext(this.arguments),
+            "time": Date.now()
+        })
         this.commands = this.script.commands.map((command, commandIdx) => {
             let commandAction = new CommandAction("GO_TO", command, this);
             commandAction.addResolveCallback(() => {
                 this.t = commandIdx + 1;
-                this.executedPath.push(Object.values(programState.machine));
+                this.executionLog.push({
+                    "currentPt": Object.values(programState.machine),
+                    "argsNextPt": this.script.buildContext(this.arguments),
+                    "time": Date.now()
+                })
             })
             return commandAction;
         });
@@ -83,10 +95,10 @@ export class Track {
         return actions;
     }
 
-    getFirstPoint() {
-        this.compute();
-        return this.path[0];
-    }
+    // getFirstPoint() {
+    //     this.compute();
+    //     return this.path[0];
+    // }
 
 
     // updateArgument(argName, variable) {
@@ -99,34 +111,60 @@ export class Track {
     // - display already drawn points (grey)
     // - display currently planned future points (blue)
     // - would be awesome to also display a preview of a proposed parameter change (yellow)
-    display(startPt=undefined, color="#2495D1") {
-        // render path in three.js scene
-        this.compute();
-        let pts = this.path;
+    display() {
+        this.displayPast();
+    }
 
-        if (this.threeDisplayObject)
-            deleteFromScene(this.threeDisplayObject);
-        this.threeDisplayObject = initLine();
-        addToScene(this.threeDisplayObject);
+
+    displayPast() {
+
+        if (this.threeDisplayObjectPast)
+            deleteFromScene(this.threeDisplayObjectPast);
+        this.threeDisplayObjectPast = initLine();
+        addToScene(this.threeDisplayObjectPast);
     
-        if (startPt != undefined) {
-            // display travel move
-            addSegmentinLine(this.threeDisplayObject, startPt, pts[0], "#e1cf08");
+
+        for (let i = 0; i < this.executionLog.length - 1; i++) {
+            let ptA = this.executionLog[i].currentPt;
+            let ptB = this.executionLog[i + 1].currentPt;
+            addSegmentinLine(this.threeDisplayObjectPast, ptA, ptB, "#a7a7a7");
         }
+    }
 
-        for (let i = 0; i < pts.length - 1; i++) {
-            let ptA = pts[i];
-            let ptB = pts[i + 1];
-            addSegmentinLine(this.threeDisplayObject, ptA, ptB, color);
+    displayPreview(previewArgs) {
+        // render path in three.js scene
+        // this.compute();
+        // let pts = this.path;
+
+        if (this.threeDisplayObjectPreview)
+            deleteFromScene(this.threeDisplayObjectPreview);
+        this.threeDisplayObjectPreview = initLine();
+        addToScene(this.threeDisplayObjectPreview);
+
+        let path = this.script.executeRangeNow(previewArgs, this.t);
+
+        for (let i = 0; i < path.length - 1; i++) {
+            let ptA = path[i];
+            let ptB = path[i + 1];
+            addSegmentinLine(this.threeDisplayObjectPreview, ptA, ptB, "#e1cf08");
         }
-
-        return this.threeDisplayObject;
-
     }
 
     hide() {
-        if (this.threeDisplayObject)
-            deleteFromScene(this.threeDisplayObject);
+        if (this.threeDisplayObjectPast)
+            deleteFromScene(this.threeDisplayObjectPast);
+
+        if (this.threeDisplayObjectPreview)
+            deleteFromScene(this.threeDisplayObjectPreview);
+    }
+
+    export() {
+        let exportData = {};
+
+        exportData["script"] = this.script.ID;
+        exportData["log"] = this.executionLog;
+
+        return exportData;
     }
 
 }

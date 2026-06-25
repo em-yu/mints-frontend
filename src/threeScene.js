@@ -102,7 +102,7 @@ export const deleteFromScene = (ob) => {
 
 const MAX_PATH_POINTS = 30000;
 
-export const initLine = (width = 2.0) => {
+export const initLine = (width = 5.0) => {
     let pathLineGeometry = new LineSegmentsGeometry();
     pathLineGeometry.setPositions(new Float32Array( MAX_PATH_POINTS * 3 ));
     pathLineGeometry.setColors(new Float32Array( MAX_PATH_POINTS * 3 ));

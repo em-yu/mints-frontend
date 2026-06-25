@@ -17,6 +17,7 @@
     // let sidePanelMode = $state(undefined);
     let openAddTrackModal = $state(false);
     let editingTrack = $state(undefined);
+    let dlAnchorElem = $state(undefined);
 
     function removeLastTrack() {
         trackQueue.pop();
@@ -39,6 +40,21 @@
             track.hide();
         }
         trackHistory.length = 0;
+    }
+
+    
+
+    function exportSession() {
+        let tracksData = [];
+        for (let track of trackHistory) {
+            tracksData.push(track.export())
+        }
+
+        let filename = `${new Date().toISOString()}_${applicationData.name}_tracks.json`;
+        let dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(tracksData));
+        dlAnchorElem.setAttribute("href",     dataStr     );
+        dlAnchorElem.setAttribute("download", filename);
+        dlAnchorElem.click();
     }
 
 </script>
@@ -112,6 +128,7 @@
 
 <!-- <svelte:window onkeydown={handleKeyDown} />  -->
 
+<a id="downloadAnchorElem" style="display:none" title="download" bind:this={dlAnchorElem}></a>
 
 <div class="container ui-block-left">
     <h2>Jog machine</h2>
@@ -152,6 +169,12 @@
                 <i class="material-symbols-outlined">delete_history</i>
             </IconButton>
             <span>clear history</span>
+        </div>
+        <div>
+            <IconButton onclick={() => {exportSession()}}>
+                <i class="material-symbols-outlined">file_save</i>
+            </IconButton>
+            <span>export history</span>
         </div>
     </div>
 

@@ -38,6 +38,10 @@ export class Variable {
         return this.value;
     }
 
+    copyValue() {
+        return structuredClone($state.snapshot(this.value));
+    }
+
     set(value) {
         this.value = value;
     }

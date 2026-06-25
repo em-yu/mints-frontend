@@ -30,6 +30,11 @@
         Object.keys(editTrack.arguments).forEach(key => editTrack.arguments[key] = updatedVariables[key].copy())
     }
 
+    function previewNow() {
+        if (editTrack)
+            editTrack.displayPreview(updatedVariables);
+    }
+
     // let selectedPreset = $state(undefined);
 
 
@@ -72,6 +77,7 @@
     <TrackVariablesEdit track={editTrack} bind:writeArgs={updatedVariables}/>
 
     <div class="track-edit-apply-ctrls">
+        <Button onclick={previewNow}>Preview</Button>
         <Button onclick={applyNow}>Apply now</Button>
 
         <!-- <div class="apply-ctrl">

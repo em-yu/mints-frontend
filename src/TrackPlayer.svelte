@@ -103,7 +103,7 @@
     function previewQueue() {
 
         if (playingTrack) {
-            playingTrack.display(undefined, "#D43939");
+            playingTrack.display("#D43939");
         }
 
         trackQueue.forEach((track, index) => {
@@ -114,7 +114,7 @@
             else {
                 startPt = trackQueue[index - 1].path[0];
             }
-            track.display(startPt);
+            track.display();
         })
     }
 
@@ -129,7 +129,7 @@
             // else {
             //     startPt = trackQueue[index - 1].getFirstPoint();
             // }
-            track.display(startPt, "#BFBFBF");
+            track.display("#BFBFBF");
         })
     }
 

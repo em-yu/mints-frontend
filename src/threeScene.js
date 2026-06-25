@@ -100,7 +100,7 @@ export const deleteFromScene = (ob) => {
     }
 }
 
-const MAX_PATH_POINTS = 10000;
+const MAX_PATH_POINTS = 30000;
 
 export const initLine = (width = 2.0) => {
     let pathLineGeometry = new LineSegmentsGeometry();

@@ -5,7 +5,7 @@
     import Parameter from "./ui-components/Parameter.svelte";
     import VariableInputUI from "./VariableInputUI.svelte";
 
-    let { track, writeArgs } = $props();
+    let { track, writeArgs = $bindable() } = $props();
 
     // let focusedScript = $state(undefined);
 
@@ -24,11 +24,15 @@
         // console.log(preset.args);
         // customTrack.preset = selectedPreset.copy();
         // track.preset = selectedPreset.copy();
-        track.loadPreset(selectedPreset);
+        // track.loadPreset(selectedPreset);
+        for (let argName of Object.keys(selectedPreset.args)) {
+            writeArgs[argName] = selectedPreset.args[argName];
+        }
+        // writeArgs = selectedPreset.copy().args;
         // writeArgs = track.arguments; // refresh
         // writeArgs = track.preset.args;
         // customTrack = new Track(focusedScript, selectedPreset.copy());
-        console.log(track.arguments);
+        console.log($state.snapshot(writeArgs));
     }
 
 </script>

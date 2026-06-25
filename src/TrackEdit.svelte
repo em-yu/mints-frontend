@@ -25,7 +25,7 @@
     })
 
     function applyNow() {
-        // console.log(updatedVariables);
+        console.log($state.snapshot(updatedVariables));
         // Apply copies
         Object.keys(editTrack.arguments).forEach(key => editTrack.arguments[key] = updatedVariables[key].copy())
     }
@@ -69,7 +69,7 @@
 <div class="pads-container">
 
 
-    <TrackVariablesEdit track={editTrack} writeArgs={updatedVariables}/>
+    <TrackVariablesEdit track={editTrack} bind:writeArgs={updatedVariables}/>
 
     <div class="track-edit-apply-ctrls">
         <Button onclick={applyNow}>Apply now</Button>

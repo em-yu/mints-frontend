@@ -24,9 +24,38 @@ import { programState, dimensions } from './ProgramState.svelte';
 //     }
 // }
 
+function norm(vector) {
+    let normSq = 0;
+    for (let x of vector) {
+        normSq += x**2
+    }
+
+    return Math.sqrt(normSq);
+}
+
+function distance(A, B) {
+    let vec = [];
+
+    for (let i = 0; i < Math.min(A.length, B.length); i++) {
+        vec.push(A[i] - B[i])
+    }
+
+    return norm(vec);
+}
+
+function add(a, b) {
+  let res = [];
+  for (let i = 0; i < a.length; i++) {
+    res.push(a[i] + b[i]);
+  }
+  return res;
+}
+
 const imports = [
     {name: "ImprovedNoise", value: ImprovedNoise}, 
-    // {name: "MoveTo", value: MoveTo}, 
+    {name: "norm", value: norm}, 
+    {name: "distance", value: distance}, 
+    {name: "add", value: add}
     // {name: "Marker", value: Marker}
 ];
 

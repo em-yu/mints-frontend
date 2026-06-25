@@ -131,7 +131,7 @@ export class Script {
         return variable;
     }
 
-    buildContext(inputArgs = {}) {
+    buildContext(inputArgs = {}, overrideMachineState=undefined) {
         let context = {};
         // Read the current values of each argument
         // let argumentValues = [];
@@ -152,9 +152,13 @@ export class Script {
         
         // Add machine position values for each axis
         for (let axis of dimensions) {
-            // allArgs.push("$" + axis);
-            // allArgsValue.push(programState.machine[axis]);
-            context["$" + axis] = programState.machine[axis];
+            if (overrideMachineState != undefined) {
+                context["$" + axis] = overrideMachineState[axis];
+
+            }
+            else {
+                context["$" + axis] = programState.machine[axis];
+            }
         }
 
         return context;
@@ -241,9 +245,17 @@ export class Script {
         this.compile(inputArgs);
 
         // Execute the whole path right now
+        // - we must update and store machine state, as if the machine was playing..
+        let simulatedMachineState = {};
+        for (let dim of dimensions) {
+            simulatedMachineState[dim] = programState.machine[dim];
+        }
         let path = this.commands.map(command => {
-            let commandCtxt = this.buildContext(inputArgs);
+            let commandCtxt = this.buildContext(inputArgs, simulatedMachineState);
             let pt = command(commandCtxt);
+            for (let dimIdx = 0; dimIdx < dimensions.length; dimIdx++) {
+                simulatedMachineState[dimensions[dimIdx]] = pt[dimIdx];
+            }
             return pt;
         })
 

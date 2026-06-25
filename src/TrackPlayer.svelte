@@ -299,7 +299,7 @@
             {#if focusedTrack == track}
             <div class="track-info">
                 <!-- preset = {track.preset.name}<br/> -->
-                {#each Object.entries(track.getCurrentArgs()) as [argName, variable]}
+                {#each Object.entries(track.arguments) as [argName, variable]}
                     {argName} = {variable.print()} <br/>
                 {/each}
             </div>

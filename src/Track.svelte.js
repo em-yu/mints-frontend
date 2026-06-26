@@ -85,6 +85,10 @@ export class Track {
         // Save a copy of the compile arguments
         this.compileContext = this.script.compile(this.script.buildContext(this.arguments));
 
+        // Reset display object
+        this.threeDisplayObjectPast = initLine(6.0);
+        addToScene(this.threeDisplayObjectPast);
+
         this.t = 0;
         this.executionLog = [];
         this.executionLog.push({
@@ -96,12 +100,24 @@ export class Track {
         this.commands = this.script.commands.map((command, commandIdx) => {
             let commandAction = new CommandAction("GO_TO", command, this);
             commandAction.addCancelCallback(this.interruptCallback);
+            commandAction.addCancelCallback(() => {
+                let currPt = Object.values(programState.machine);
+
+                // Update display
+                this.addSegmentToPastDisplay(this.executionLog[commandIdx].currentPt, currPt);
+            });
             commandAction.addResolveCallback(() => {
                 this.t = commandIdx + 1;
+
+                let currPt = Object.values(programState.machine);
+
+                // Update display
+                this.addSegmentToPastDisplay(this.executionLog[commandIdx].currentPt, currPt);
+
                 // Unless we're at the last point, log state for next command
                 if (commandIdx < this.script.commands.length - 1) {
                     this.executionLog.push({
-                        "currentPt": Object.values(programState.machine),
+                        "currentPt": currPt,
                         "argsNextPt": this.script.buildContext(this.arguments),
                         "time": Date.now(),
                         "t": this.t
@@ -137,7 +153,8 @@ export class Track {
     // - display currently planned future points (blue)
     // - would be awesome to also display a preview of a proposed parameter change (yellow)
     display() {
-        this.displayPast();
+        // this.displayPast();
+        // Toggle visibility of display object on/off
     }
 
 
@@ -156,6 +173,10 @@ export class Track {
         }
     }
 
+    addSegmentToPastDisplay(ptA, ptB) {
+        addSegmentinLine(this.threeDisplayObjectPast, ptA, ptB, "#a7a7a7");
+    }
+
     displayPreview(previewArgs) {
         // render path in three.js scene
         // this.compute();
@@ -163,7 +184,7 @@ export class Track {
 
         if (this.threeDisplayObjectPreview)
             deleteFromScene(this.threeDisplayObjectPreview);
-        this.threeDisplayObjectPreview = initLine();
+        this.threeDisplayObjectPreview = initLine(5.0, 5.0);
         addToScene(this.threeDisplayObjectPreview);
 
         // console.log(this.compileContext);
@@ -181,6 +202,11 @@ export class Track {
         if (this.threeDisplayObjectPast)
             deleteFromScene(this.threeDisplayObjectPast);
 
+        if (this.threeDisplayObjectPreview)
+            deleteFromScene(this.threeDisplayObjectPreview);
+    }
+
+    hidePreview() {
         if (this.threeDisplayObjectPreview)
             deleteFromScene(this.threeDisplayObjectPreview);
     }

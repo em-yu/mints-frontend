@@ -102,7 +102,7 @@ export const deleteFromScene = (ob) => {
 
 const MAX_PATH_POINTS = 30000;
 
-export const initLine = (width = 5.0) => {
+export const initLine = (width = 5.0, zOffset = 0.0) => {
     let pathLineGeometry = new LineSegmentsGeometry();
     pathLineGeometry.setPositions(new Float32Array( MAX_PATH_POINTS * 3 ));
     pathLineGeometry.setColors(new Float32Array( MAX_PATH_POINTS * 3 ));
@@ -113,6 +113,10 @@ export const initLine = (width = 5.0) => {
             worldUnits: false,
             vertexColors: true,
         });
+
+    pathLineMaterial.polygonOffset = true;
+    pathLineMaterial.polygonOffsetFactor = zOffset; // Pushes mesh away from the camera by zOffset
+    pathLineMaterial.polygonOffsetUnits = 1; 
 
     return new LineSegments2(pathLineGeometry, pathLineMaterial);
 }

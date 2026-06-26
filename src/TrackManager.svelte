@@ -50,6 +50,8 @@
         // console.log(resumeCurrent);
         mainQueue.reset();
 
+        trackQueue[$playBarIdx].hidePreview();
+
         // insert new track + continued current track
         trackQueue.splice($playBarIdx + 1, 0, track);
         if (resumeCurrent) {

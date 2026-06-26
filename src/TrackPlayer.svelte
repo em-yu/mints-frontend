@@ -74,7 +74,7 @@
                 playing = false;
             }
 
-            nextTrack.hide();
+            nextTrack.hidePreview();
         }));
 
         mainQueue.concatenate(queue);

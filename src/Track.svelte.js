@@ -2,18 +2,27 @@ import { initLine, addToScene, deleteFromScene, addSegmentinLine } from './three
 import { Action, CommandAction } from './ActionQueue';
 import { programState } from './ProgramState.svelte';
 
+export const QueueMode = Object.freeze({
+    QUEUE: 0,
+    INSERT: 1,
+    REPLACE: 2
+})
+
 export class Track {
     // constructor(script, preset) {
     constructor(script) {
         this.script = script;
         // this.preset = $state(preset);
-        this.t = 0;
+        this.t = -1;
         this.commands = [];
         this.arguments = $state({});
+        this.queueMode = QueueMode.QUEUE;
 
         this.compileContext = {};
 
         this.name = script.name;
+
+        this.interruptCallback = () => {};
 
         // if ("$t" in initArgs) {
         //     this.name = `${script.name} - ${initArgs["$t"].value}`;
@@ -38,8 +47,12 @@ export class Track {
         }
     }
 
-    getName() {
-        return this.name;
+    // getName() {
+    //     return this.name;
+    // }
+
+    setQueueMode(mode) {
+        this.queueMode = mode;
     }
 
     loadPreset(preset) {
@@ -77,17 +90,23 @@ export class Track {
         this.executionLog.push({
             "currentPt": Object.values(programState.machine),
             "argsNextPt": this.script.buildContext(this.arguments),
-            "time": Date.now()
+            "time": Date.now(),
+            "t": this.t
         })
         this.commands = this.script.commands.map((command, commandIdx) => {
             let commandAction = new CommandAction("GO_TO", command, this);
+            commandAction.addCancelCallback(this.interruptCallback);
             commandAction.addResolveCallback(() => {
                 this.t = commandIdx + 1;
-                this.executionLog.push({
-                    "currentPt": Object.values(programState.machine),
-                    "argsNextPt": this.script.buildContext(this.arguments),
-                    "time": Date.now()
-                })
+                // Unless we're at the last point, log state for next command
+                if (commandIdx < this.script.commands.length - 1) {
+                    this.executionLog.push({
+                        "currentPt": Object.values(programState.machine),
+                        "argsNextPt": this.script.buildContext(this.arguments),
+                        "time": Date.now(),
+                        "t": this.t
+                    })
+                }
             })
             return commandAction;
         });
@@ -169,8 +188,10 @@ export class Track {
     export() {
         let exportData = {};
 
-        exportData["script"] = this.script.ID;
-        exportData["log"] = this.executionLog;
+        exportData.script = this.script.ID;
+        exportData.log = this.executionLog;
+        exportData.compileContext = this.compileContext;
+        exportData.queueMode = this.queueMode;
 
         return exportData;
     }
@@ -178,7 +199,10 @@ export class Track {
 }
 
 
+import { writable } from 'svelte/store';
 
 export const trackHistory = $state([]);
 export const trackQueue = $state([]);
+export let playBarIdx = writable(-1);
+// export let playingTrack = $state(undefined);
 export const trackInterruptQueue = $state([]);

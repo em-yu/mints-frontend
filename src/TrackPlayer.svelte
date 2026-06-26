@@ -1,69 +1,79 @@
 <script>
-    import {trackQueue, trackHistory, trackInterruptQueue, Track} from "./Track.svelte";
+    import { untrack } from 'svelte';
+    import {trackQueue, Track, playBarIdx} from "./Track.svelte";
     import {CallbackAction, mainQueue, Action} from "./ActionQueue.js";
     import IconButton from "./ui-components/IconButton.svelte";
     import { programState } from "./ProgramState.svelte";
+    import TrackInfo from "./TrackInfo.svelte";
 
-    // let tracks = $state([]);
 
-    let {  editingTrack = $bindable() } = $props();
-
-    // let editingTrack = $bindable(undefined)
-
-    let playingTrack = $state(undefined);
-    let focusedTrack = $state(undefined);
-    // let editingTrack = $state(undefined);
+    let { editingTrack = $bindable()} = $props();
 
     let playing = $state(false);
 
     let previewActive = $state(false);
 
-    // let selectedQueue = trackQueue;
-
-    $effect(() => {
-        if (playing && trackQueue.length > 0 && playingTrack == undefined) {
-            console.log("playing next track");
-            playNextTrack();
-        }
-
-        if (trackQueue.length == 0 && playingTrack == undefined) {
-            playing = false;
-        }
-
-        if (trackInterruptQueue.length > 0) {
-            console.log("inserting interrupt queue");
-            insertInterruptTracks();
-        }
-
-        if (trackHistory.length > 0) {
-            if (trackHistory.includes(editingTrack))
-                editingTrack = undefined;
-        }
+    playBarIdx.subscribe((value) => {
+        console.log(value);
+        // console.log($playBarIdx);
+        play(value);
     })
 
-    function playNextTrack() {
-        let nextTrack = trackQueue[0];
-        // let path = nextTrack.execute();
-        // let queue = nextTrack.play();
-        if (nextTrack.t == 0)
+    // In the end I had to use a writable store in Track.svelte because the bindable prop solution had really weird updating behavior
+    // $effect(() => {
+    //     // This slightly cursed bit ensures that we always call "play" whenever the playBarIdx progresses
+    //     // currently two things trigger playBarIdx increment:
+    //     // - a track finishes (callback that triggers an increment)
+    //     // - the TrackManager increments playBarIdx to trigger a "next"
+    //     console.log(trackQueue.length);
+    //     console.log(playBarIdx);
+    //     if (playing && playBarIdx > -1 && playBarIdx < trackQueue.length) {
+    //         console.log("effect trigger");
+    //         untrack(() => play());
+    //     }
+    //     else {
+    //         playing = false;
+    //     }
+    // })
+
+
+    function play(idx) {
+        
+        // console.log("triggering play at:")
+        // console.log(idx);
+
+        if (idx < 0 || idx > trackQueue.length - 1) {
+            playing = false;
+            return;
+        }
+
+        let nextTrack = trackQueue[idx];
+        // console.log(nextTrack);
+
+        // nextTrack.interruptCallback = () => { playBarIdx++; play();};
+
+        // console.log(nextTrack.t);
+        if (nextTrack.t == -1)
             nextTrack.compile();
         let queue = nextTrack.getPlayActions();
-        // path.forEach(pt => {
-        //     queue.push(new Action("GO_TO", {"target": pt}));
-        // });
 
         // console.log("playing " + nextTrack.getName() + " from t = " + nextTrack.t);
 
         queue.unshift(new CallbackAction(() => {
-            trackQueue.shift();
-            playingTrack = nextTrack;
+            // trackQueue.shift();
             nextTrack.display();
         }));
 
         queue.push(new CallbackAction(() => {
-            // Move track from queue to history
-            trackHistory.push(playingTrack);
-            playingTrack = undefined;
+            // Go to the next item in playlist
+            // playBarIdx = playBarIdx +1;
+            // Changing the play bar index triggers the next play(...) call automatically
+            playBarIdx.set(idx + 1);
+            // console.log("in callback: " + idx);
+            if ($playBarIdx >= trackQueue.length) {
+                playing = false;
+            }
+
             nextTrack.hide();
         }));
 
@@ -75,120 +85,61 @@
 
         // Cancel current execution
         mainQueue.reset();
-
-        // Insert all interrupt tracks in queue
-        trackQueue.unshift(playingTrack);
-        playingTrack = undefined;
     }
 
     function resume() {
         // cancel any active action
         mainQueue.cancelCurrentAction();
+
+
+        // console.log($playBarIdx);
+        // console.log(trackQueue.length)
+
+        if ($playBarIdx == -1) {
+            playBarIdx.set(0);
+            playing = true;
+            return;
+        }
+
+        if ($playBarIdx < 0 || $playBarIdx > trackQueue.length - 1) {
+            playing = false;
+            return;
+        }
+
         playing = true;
+        play($playBarIdx);
+        // play();
     }
 
     function togglePreview() {
         previewActive = !previewActive;
 
         if (previewActive) {
-            previewHistory();
             previewQueue();
         }
         else {
             hideQueue();
-            hideHistory();
         }
     }
 
     function previewQueue() {
 
-        if (playingTrack) {
-            playingTrack.display("#D43939");
-        }
-
         trackQueue.forEach((track, index) => {
-            let startPt;
-            if (index == 0) {
-                startPt = [programState.machine.x, programState.machine.y, programState.machine.z];
-            }
-            else {
-                startPt = trackQueue[index - 1].path[0];
-            }
-            track.display();
-        })
-    }
-
-    function previewHistory() {
-        trackHistory.forEach((track, index) => {
-            let startPt;
-            // TODO: fix this
-            // if (index == 0) {
-            //     // startPt = [programState.machine.x, programState.machine.y, programState.machine.z];
-            //     startPt = undefined;
-            // }
-            // else {
-            //     startPt = trackQueue[index - 1].getFirstPoint();
-            // }
-            track.display("#BFBFBF");
+            track.display(index < $playBarIdx ? "#BFBFBF" : "#D43939");
         })
     }
 
     function hideQueue() {
-        if (playingTrack) {
-            playingTrack.hide();
-        }
         for (let track of trackQueue) {
             track.hide();
         }
     }
 
-    function hideHistory() {
-        for (let track of trackHistory) {
-            track.hide();
-        }
-    }
 
-    function stopAndCancel() {
-        // Hide all
-        hideQueue();
-
-        trackQueue.length = 0;
-
-        mainQueue.reset();
-        playingTrack = undefined;
-    }
-
-    function insertInterruptTracks() {
-        if (playingTrack == undefined) {
-            // If there is no current active track, then just transfer the interrupt queue to normal queue
-            trackQueue.push(...trackInterruptQueue);
-            trackInterruptQueue.splice(0);
-        }
-
-        else {
-
-            // Cancel current execution
-            mainQueue.reset();
-
-            // Insert all interrupt tracks in queue
-            trackQueue.unshift(...trackInterruptQueue, playingTrack);
-            playingTrack = undefined;
-
-            // Empty interrupt queue (it was handled)
-            trackInterruptQueue.splice(0);
-        }
-        
-
-    }
 
 </script>
 
 <style>
-    /* .container{
-        width: 100%;
-        height: 400px;
-        border-top: 4px solid #2495D1;
-    } */
 
     .track-list {
         /* border: 1px solid white; */
@@ -198,53 +149,12 @@
         /* padding: 5px; */
     }
 
-    .track {
-        background-color: rgb(42, 42, 42);
-        padding: 10px;
-        border: solid 1px black;
-        cursor: default;
-    }
-
-    .track-header {
-        display: flex;
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-    }
-/* 
-    .track.odd {
-        background-color: rgb(54, 54, 54);
-    } */
-
-    .track.playing {
-        background-color: #2495D1;
-    }
-
-    .track.editing {
-        background-color: #e1cf08;
-        color: black;
-    }
-
-    .track.history {
-        color: rgb(120, 120, 120);
-        background-color: rgb(54, 54, 54);
-    }
 
     .player-ctrls {
         display: flex;
         flex-direction: row;
     }
 
-    .track-actions {
-        display: flex;
-        flex-direction: row;
-        gap: 2px;
-    }
-
-    .track-info {
-        color: rgb(103, 103, 103);
-        font-size: 0.8em;
-    }
 
 </style>
 
@@ -257,9 +167,9 @@
         <i class="material-symbols-outlined">pause</i>
     </IconButton>
     
-    <IconButton onclick={() => {stopAndCancel()}}>
+    <!-- <IconButton onclick={() => {stopAndCancel()}}>
         <i class="material-symbols-outlined">stop</i>
-    </IconButton>
+    </IconButton> -->
 
     <IconButton onclick={() => {togglePreview()}}>
         <i class="material-symbols-outlined">
@@ -273,106 +183,18 @@
 </div>
 
 <div class="track-list">
-    {#if trackQueue.length == 0 && trackHistory.length == 0 && playingTrack == undefined}
+    {#if trackQueue.length == 0}
         <div class="track">No tracks in queue.</div>
     {/if}
 
-    {#each trackHistory as track, idx}
-        <div class="track history">
-            <div class="track-header">
-                {track.getName()}
-
-                {#if track instanceof Track}
-                <div class="track-actions">
-                    {#if focusedTrack != track}
-                        <IconButton onclick={() => {focusedTrack = track;}}>
-                            <i class="material-symbols-outlined">arrow_drop_down</i>
-                        </IconButton>
-                    {:else}
-                        <IconButton onclick={() => {focusedTrack = undefined}}>
-                            <i class="material-symbols-outlined">arrow_drop_up</i>
-                        </IconButton>
-                    {/if}
-                </div>
-                {/if}
-            </div>
-            {#if focusedTrack == track}
-            <div class="track-info">
-                <!-- preset = {track.preset.name}<br/> -->
-                {#each Object.entries(track.arguments) as [argName, variable]}
-                    {argName} = {variable.print()} <br/>
-                {/each}
-            </div>
-            {/if}
-        </div>
-    {/each}
-    {#if playingTrack != undefined}
-        <div class="track playing">
-            <div class="track-header">
-                {playingTrack.getName()}
-
-                {#if playingTrack instanceof Track}
-                <div class="track-actions">
-                    <IconButton onclick={() => {editingTrack = playingTrack;}}>
-                        <i class="material-symbols-outlined">edit</i>
-                    </IconButton>
-                    {#if focusedTrack != playingTrack}
-                        <IconButton onclick={() => {focusedTrack = playingTrack;}}>
-                            <i class="material-symbols-outlined">arrow_drop_down</i>
-                        </IconButton>
-                    {:else}
-                        <IconButton onclick={() => {focusedTrack = undefined}}>
-                            <i class="material-symbols-outlined">arrow_drop_up</i>
-                        </IconButton>
-                    {/if}
-                </div>
-                {/if}
-            </div>
-        </div>
-    {/if}
     {#each trackQueue as track, idx}
-        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-        <div class="track" 
-        // class:odd={(trackHistory.length + idx + (playingTrack == undefined ? 0 : 1)) % 2 != 0} 
-        class:playing={track == playingTrack}
-        class:editing={track == editingTrack}
-        // onclick={() => {
-        //     if (track instanceof Track) {
-        //         editingTrack = track; 
-        //         openTrackEditPanel(track)}
-        //     }
-        // }
-        >
-            <div class="track-header">
-                {track.getName()}
-
-                {#if track instanceof Track}
-                <div class="track-actions">
-                    <IconButton onclick={() => {editingTrack = track;}}>
-                        <i class="material-symbols-outlined">edit</i>
-                    </IconButton>
-                    {#if focusedTrack != track}
-                        <IconButton onclick={() => {focusedTrack = track;}}>
-                            <i class="material-symbols-outlined">arrow_drop_down</i>
-                        </IconButton>
-                    {:else}
-                        <IconButton onclick={() => {focusedTrack = undefined}}>
-                            <i class="material-symbols-outlined">arrow_drop_up</i>
-                        </IconButton>
-                    {/if}
-                </div>
-                {/if}
-            </div>
-            {#if focusedTrack == track}
-            <div class="track-info">
-                <!-- preset = {track.preset.name}<br/> -->
-                {#each Object.entries(track.arguments) as [argName, variable]}
-                    {argName} = {variable.print()} <br/>
-                {/each}
-            </div>
-            {/if}
-        </div>
-
+         <TrackInfo 
+            track={track} 
+            editable = {idx >= $playBarIdx} 
+            isPlaying = {idx == $playBarIdx}
+            isHistory = {idx < $playBarIdx}
+            isEditing={track == editingTrack} 
+            onEdit={() => editingTrack = track} />
     {/each}
 
 </div>

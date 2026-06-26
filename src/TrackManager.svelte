@@ -5,23 +5,26 @@
     import Parameter from "./ui-components/Parameter.svelte";
     import { onDestroy } from "svelte";
     import TrackPlayer from "./TrackPlayer.svelte";
-    import TrackCreate from "./TrackCreate.svelte";
     import IconButton from "./ui-components/IconButton.svelte";
-    import { trackHistory, trackQueue } from "./Track.svelte";
-    import SmallModal from "./ui-components/SmallModal.svelte";
+    import { trackQueue, playBarIdx } from "./Track.svelte";
     import JogUI from "./JogUI.svelte";
     import TrackLaunchpad from "./TrackLaunchpad.svelte";
     import TrackEdit from "./TrackEdit.svelte";
+    import SmallModal from "./ui-components/SmallModal.svelte";
 
 
     // let sidePanelMode = $state(undefined);
-    let openAddTrackModal = $state(false);
+    // let openAddTrackModal = $state(false);
     let editingTrack = $state(undefined);
     let dlAnchorElem = $state(undefined);
 
-    function removeLastTrack() {
-        trackQueue.pop();
-    }
+    let clearQueueOpen = $state(false);
+
+    // let playBarIdx = $state(-1);
+
+    // function removeLastTrack() {
+    //     trackQueue.pop();
+    // }
 
     // function clearQueue() {
     //     // Hide all
@@ -34,19 +37,37 @@
     //     mainQueue.reset();
     // }
 
-    function clearHistory() {
+    function clearQueue() {
         // Hide all
-        for (let track of trackHistory) {
+        for (let track of trackQueue) {
             track.hide();
         }
-        trackHistory.length = 0;
+        trackQueue.length = 0;
+        playBarIdx.set(-1);
+    }
+
+    function instantPlay(track, resumeCurrent) {
+        // console.log(resumeCurrent);
+        mainQueue.reset();
+
+        // insert new track + continued current track
+        trackQueue.splice($playBarIdx + 1, 0, track);
+        if (resumeCurrent) {
+            trackQueue.splice($playBarIdx + 2, 0, trackQueue[$playBarIdx]);
+        }
+        // else {
+        //     console.log("not resuming current")
+        // }
+        playBarIdx.set($playBarIdx + 1);
+        // console.log($playBarIdx);
+        // TODO: add current track back to the queue after inserted track
     }
 
     
 
     function exportSession() {
         let tracksData = [];
-        for (let track of trackHistory) {
+        for (let track of trackQueue) {
             tracksData.push(track.export())
         }
 
@@ -158,18 +179,32 @@
             </IconButton>
             <span>remove last</span>
         </div> -->
-        <!-- <div>
-            <IconButton onclick={() => {clearQueue()}}>
+        <div>
+            <IconButton onclick={() => {clearQueueOpen = true;}}>
                 <i class="material-symbols-outlined">clear_all</i>
             </IconButton>
             <span>clear all</span>
-        </div> -->
-        <div>
-            <IconButton onclick={() => {clearHistory()}}>
+        </div>
+        {#if clearQueueOpen}
+            <SmallModal 
+                label="Delete queue?" 
+                close={() => {clearQueueOpen = false;}}
+                actions={{"delete": () => {clearQueue(); clearQueueOpen = false}}}
+            />
+        {/if}
+        <!-- <div>
+            <IconButton onclick={() => {clearHistoryOpen = true;}}>
                 <i class="material-symbols-outlined">delete_history</i>
             </IconButton>
             <span>clear history</span>
         </div>
+        {#if clearHistoryOpen}
+            <SmallModal 
+                label="Delete history?" 
+                close={() => {clearHistoryOpen = false;}}
+                actions={{"delete": clearHistory()}}
+            />
+        {/if} -->
         <div>
             <IconButton onclick={() => {exportSession()}}>
                 <i class="material-symbols-outlined">file_save</i>
@@ -178,37 +213,8 @@
         </div>
     </div>
 
-    {#if openAddTrackModal}
-        <TrackCreate onDone={() => {openAddTrackModal = false;}}/>
-    {/if}
-
 </div>
-<!-- {#if sidePanelMode == "add"}
-    <div class="container ui-block">
-    <div class="header">
-        <div>Add track</div>
-        <IconButton onclick={() => {sidePanelMode = undefined;}}>
-            <i class="material-symbols-outlined">close</i>
-        </IconButton>
-    </div>
 
-        <TrackCreate/>
-
-    </div>
-{:else if sidePanelMode == "edit"} -->
-<!-- {#if editingTrack != undefined}
-    <div class="container ui-block">
-        <div class="header">
-            <div>Editing {editingTrack.getName()}</div>
-            
-            <IconButton onclick={() => {editingTrack = undefined;}}>
-                <i class="material-symbols-outlined">close</i>
-            </IconButton>
-        </div>
-
-        <TrackEdit track={editingTrack}/>
-    </div>
-{/if} -->
 
 <div class="container ui-block">
     <!-- <div class="header">
@@ -221,7 +227,7 @@
     {#if editingTrack == undefined}
     <h2>Track launchpad</h2>
 
-    <TrackLaunchpad/>
+    <TrackLaunchpad instantPlay={instantPlay}/>
 
     {:else}
     <div class="header">

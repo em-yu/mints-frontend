@@ -1,12 +1,15 @@
 <script>
+    import { mainQueue } from "./ActionQueue";
     import { applicationData } from "./ProgramState.svelte";
-    import { trackQueue, Track, trackInterruptQueue } from "./Track.svelte";
+    import { trackQueue, Track, trackInterruptQueue, QueueMode } from "./Track.svelte";
     import TrackVariablesEdit from "./TrackVariablesEdit.svelte";
     import IconButton from "./ui-components/IconButton.svelte";
     import Parameter from "./ui-components/Parameter.svelte";
     import VariableInputUI from "./VariableInputUI.svelte";
 
     // let focusedScript = $state(undefined);
+
+    let { instantPlay } = $props();
 
     let customTrack = $state(undefined);
 
@@ -36,16 +39,36 @@
     
     function addToQueue(track) {
         // console.log(track.preset.args);
+        track.setQueueMode(QueueMode.QUEUE);
         trackQueue.push(track);
 
-        close();
+        // close();
     }
 
     function insertInQueue(track) {
-        trackInterruptQueue.push(track);
+        track.setQueueMode(QueueMode.INSERT);
+        instantPlay(track, true); // resume current after
+
+        close();
+
+        // reinit custom track by copying this track
+        // let newTrack = new Track(script);
+        // newTrack.arguments = {};
+        // newTrack.
+    }
+
+    function endCurrentAndInsertInQueue(track) {
+        track.setQueueMode(QueueMode.REPLACE);
+        instantPlay(track, false); // do not resume current
 
         close();
     }
+
+    function quickReplace(script) {
+        let newTrack = new Track(script);
+        endCurrentAndInsertInQueue(newTrack);
+    }
+
 
     function quickAppend(script) {
         let newTrack = new Track(script);
@@ -87,9 +110,8 @@
     .pad-actions {
         display: flex;
         flex-direction: row;
+        align-items: center;
     }
-
-
 
     /* .var-input {
         display: flex;
@@ -104,8 +126,8 @@
 {#each Object.values(applicationData.scripts) as script}
     <div class="script-pad">
         <div class="pad-header">
-            {script.name}
             <div class="pad-actions">
+            {script.name}
                 {#if (customTrack == undefined || customTrack.script != script)}
                     <IconButton onclick={() => {customizeTrack(script)}}>
                         <i class="material-symbols-outlined">arrow_drop_down</i>
@@ -115,6 +137,15 @@
                         <i class="material-symbols-outlined">arrow_drop_up</i>
                     </IconButton>
                 {/if}
+            </div>
+            <div class="pad-actions">
+
+                <IconButton onclick={() => {
+                    if (customTrack == undefined || customTrack.script != script) quickReplace(script)
+                    else endCurrentAndInsertInQueue(customTrack)
+                    }}>
+                    <i class="material-symbols-outlined">fast_forward</i>
+                </IconButton>
                 <IconButton onclick={() => {
                     if (customTrack == undefined || customTrack.script != script) quickInsert(script)
                     else insertInQueue(customTrack)

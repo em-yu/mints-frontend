@@ -7,7 +7,8 @@
 
     // const defaultLoadApp = "06-22-test-potterbot";
     // const defaultLoadApp = "06-23-potterbot-live-droops";
-    const defaultLoadApp = "06-24-potterbot-wavy";
+    // const defaultLoadApp = "06-24-potterbot-wavy";
+    const defaultLoadApp = "06-25-potterbot-stacked-vase";
 
     // let currentAppName = $state("06-11-test");
     let currentAppName = $derived.by(() => {

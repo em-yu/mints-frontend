@@ -74,7 +74,7 @@
     }
 
     .arg-list {
-        overflow: scroll;
+        overflow: auto;
     }
 
     .variable-container {

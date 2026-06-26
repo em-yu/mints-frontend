@@ -11,6 +11,8 @@ export class Track {
         this.commands = [];
         this.arguments = $state({});
 
+        this.compileContext = {};
+
         this.name = script.name;
 
         // if ("$t" in initArgs) {
@@ -65,7 +67,11 @@ export class Track {
     compile() {
         // this.compute();
         // return this.path.map(pt => new Action("GO_TO", {"target": pt}));
-        this.script.compile(this.arguments);
+        
+
+        // Save a copy of the compile arguments
+        this.compileContext = this.script.compile(this.script.buildContext(this.arguments));
+
         this.t = 0;
         this.executionLog = [];
         this.executionLog.push({
@@ -141,7 +147,9 @@ export class Track {
         this.threeDisplayObjectPreview = initLine();
         addToScene(this.threeDisplayObjectPreview);
 
-        let path = this.script.executeRangeNow(previewArgs, this.t);
+        // console.log(this.compileContext);
+        // console.log($state.snapshot(previewArgs));
+        let path = this.script.executeRangeNow(previewArgs, this.compileContext, this.t);
 
         for (let i = 0; i < path.length - 1; i++) {
             let ptA = path[i];

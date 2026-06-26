@@ -51,11 +51,20 @@ function add(a, b) {
   return res;
 }
 
+function subtract(a, b) {
+    let res = [];
+  for (let i = 0; i < Math.min(a.length, b.length); i++) {
+    res.push(a[i] - b[i]);
+  }
+  return res;
+}
+
 const imports = [
     {name: "ImprovedNoise", value: ImprovedNoise}, 
     {name: "norm", value: norm}, 
     {name: "distance", value: distance}, 
-    {name: "add", value: add}
+    {name: "add", value: add},
+    {name: "subtract", value: subtract}
     // {name: "Marker", value: Marker}
 ];
 
@@ -164,9 +173,9 @@ export class Script {
         return context;
     }
 
-    compile(inputArgs = {}) {
+    compile(startCtxt) {
 
-        let startCtxt = this.buildContext(inputArgs);
+        // let startCtxt = this.buildContext(inputArgs);
         let startArgsName = Object.keys(startCtxt);
         let startArgsValue = Object.values(startCtxt);
 
@@ -224,6 +233,8 @@ export class Script {
         // console.log(allArgsValue);
         let fn = new Function(...startArgsName, compiledScriptBody);
         this.commands = fn(...startArgsValue);
+
+        return startCtxt;
     }
 
     executeNextCommand(inputArgs = {}) {
@@ -237,12 +248,17 @@ export class Script {
         return pt;
     }
 
-    executeRangeNow(inputArgs = {}, startIdx = 0, endIdx = -1) {
+    executeRangeNow(inputArgs = {}, compileContext = undefined, startIdx = 0, endIdx = -1) {
         // Evaluate expression
 
         // console.log($state.snapshot(inputArgs));
 
-        this.compile(inputArgs);
+        // If no context was explicitly provided, we assume that we want to build it right now
+        if (compileContext == undefined) {
+            compileContext = this.buildContext(inputArgs);
+        }
+
+        this.compile(compileContext);
 
         // Execute the whole path right now
         // - we must update and store machine state, as if the machine was playing..

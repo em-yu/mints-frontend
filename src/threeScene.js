@@ -27,7 +27,7 @@ export const initScene = (canvasDOM) => {
     // camera.updateMatrix();
 
 
-    let radius = 0.5;
+    let radius = 2;
     let geometry = new THREE.SphereGeometry( radius, 10, 10 );
 
     const material = new THREE.MeshBasicMaterial({color: 0x44aa88});

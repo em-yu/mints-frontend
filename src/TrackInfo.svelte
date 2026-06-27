@@ -3,7 +3,7 @@
     import IconButton from "./ui-components/IconButton.svelte";
 
 
-    let { track, isPlaying = false, isEditing = false, isHistory = false, editable = false, onEdit = () => {} } = $props();
+    let { track, isPlaying = false, isEditing = false, isHistory = false, editable = false, onEdit = () => {}, onDelete = () => {} } = $props();
 
     let showParams = $state(false);
 
@@ -81,6 +81,12 @@
                 <IconButton onclick={onEdit}>
                     <i class="material-symbols-outlined">edit</i>
                 </IconButton>
+
+                {#if !isPlaying}
+                <IconButton onclick={onDelete}>
+                    <i class="material-symbols-outlined">delete_forever</i>
+                </IconButton>
+                {/if}
             </div>
             {/if}
         </div>

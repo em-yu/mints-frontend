@@ -13,6 +13,8 @@
 
     let customTrack = $state(undefined);
 
+    let previewingTrack = $state(undefined);
+
     // let selectedPreset = $state(undefined);
 
     function close() {
@@ -42,12 +44,16 @@
         track.setQueueMode(QueueMode.QUEUE);
         trackQueue.push(track);
 
-        // close();
+        hidePreview();
+
+        close();
     }
 
     function insertInQueue(track) {
         track.setQueueMode(QueueMode.INSERT);
         instantPlay(track, true); // resume current after
+
+        hidePreview();
 
         close();
 
@@ -61,7 +67,29 @@
         track.setQueueMode(QueueMode.REPLACE);
         instantPlay(track, false); // do not resume current
 
+        hidePreview();
+
         close();
+    }
+
+    function preview(track) {
+        // can only preview one track at a time
+        if (previewingTrack != undefined)
+            previewingTrack.hidePreview();
+
+        previewingTrack = track;
+        track.displayPreview();
+    }
+
+    function hidePreview() {
+        if (previewingTrack != undefined)
+            previewingTrack.hidePreview();
+        previewingTrack = undefined;
+    }
+
+    function quickPreview(script) {
+        let newTrack = new Track(script);
+        preview(newTrack);
     }
 
     function quickReplace(script) {
@@ -139,7 +167,20 @@
                 {/if}
             </div>
             <div class="pad-actions">
-
+                {#if previewingTrack == undefined || previewingTrack.script != script}
+                <IconButton onclick={() => {
+                    if (customTrack == undefined || customTrack.script != script) quickPreview(script)
+                    else preview(customTrack)
+                    }}>
+                    <i class="material-symbols-outlined">preview</i>
+                </IconButton>
+                {:else}
+                <IconButton onclick={() => {
+                    hidePreview()
+                    }}>
+                    <i class="material-symbols-outlined">preview_off</i>
+                </IconButton>
+                {/if}
                 <IconButton onclick={() => {
                     if (customTrack == undefined || customTrack.script != script) quickReplace(script)
                     else endCurrentAndInsertInQueue(customTrack)

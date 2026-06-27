@@ -14,7 +14,7 @@
     let previewActive = $state(false);
 
     playBarIdx.subscribe((value) => {
-        console.log(value);
+        // console.log(value);
         // console.log($playBarIdx);
         play(value);
     })
@@ -38,6 +38,9 @@
 
 
     function play(idx) {
+
+        // Set playing flag to true if it's not already done (can happen if play is triggered from outside)
+        playing = true;
         
         // console.log("triggering play at:")
         // console.log(idx);
@@ -88,6 +91,10 @@
     }
 
     function resume() {
+        // avoid bug if we're already playing
+        if (playing)
+            return;
+
         // cancel any active action
         mainQueue.cancelCurrentAction();
 
@@ -133,6 +140,10 @@
         for (let track of trackQueue) {
             track.hide();
         }
+    }
+
+    function deleteTrack(idx) {
+        trackQueue.splice(idx, 1);
     }
 
 
@@ -194,7 +205,8 @@
             isPlaying = {idx == $playBarIdx}
             isHistory = {idx < $playBarIdx}
             isEditing={track == editingTrack} 
-            onEdit={() => editingTrack = track} />
+            onEdit={() => editingTrack = track} 
+            onDelete={() => deleteTrack(idx)}/>
     {/each}
 
 </div>

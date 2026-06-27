@@ -1,5 +1,5 @@
 <script>
-    import { applicationData, getNextScriptUID } from "./ProgramState.svelte";
+    import { applicationData, getNextScriptUID, programState } from "./ProgramState.svelte";
     import ScriptEdit from "./ScriptEdit.svelte";
     import Button from "./ui-components/Button.svelte";
     import Parameter from "./ui-components/Parameter.svelte";
@@ -7,6 +7,7 @@
     import { Script } from "./Script.svelte";
     import IconButton from "./ui-components/IconButton.svelte";
     import JogUI from "./JogUI.svelte";
+    import { onDestroy } from "svelte";
 
     let editScript = $state(undefined);
 
@@ -36,6 +37,12 @@
             editScript = undefined;
         delete applicationData.scripts[script.ID];
     }
+
+    onDestroy(() => {
+        for (let script of Object.values(applicationData.scripts)) {
+            script.hide();
+        }
+    })
 
 </script>
 

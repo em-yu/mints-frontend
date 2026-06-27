@@ -18,7 +18,7 @@ export class Track {
         this.arguments = $state({});
         this.queueMode = QueueMode.QUEUE;
 
-        this.compileContext = {};
+        this.compileContext = undefined;
 
         this.name = script.name;
 
@@ -182,6 +182,16 @@ export class Track {
         // this.compute();
         // let pts = this.path;
 
+        if (previewArgs == undefined) {
+            // use the default context
+            previewArgs = this.arguments;
+        }
+
+        // let ctxt = this.compileContext;
+        // if (this.compileContext == undefined) {
+        //     ctxt = this
+        // }
+
         if (this.threeDisplayObjectPreview)
             deleteFromScene(this.threeDisplayObjectPreview);
         this.threeDisplayObjectPreview = initLine(5.0, 5.0);
@@ -189,7 +199,7 @@ export class Track {
 
         // console.log(this.compileContext);
         // console.log($state.snapshot(previewArgs));
-        let path = this.script.executeRangeNow(previewArgs, this.compileContext, this.t);
+        let path = this.script.executeRangeNow(previewArgs, this.compileContext, this.t == -1 ? 0 : this.t);
 
         for (let i = 0; i < path.length - 1; i++) {
             let ptA = path[i];

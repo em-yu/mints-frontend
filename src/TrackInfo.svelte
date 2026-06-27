@@ -78,6 +78,16 @@
 
             {#if editable}
             <div class="track-actions">
+                {#if !track.previewing}
+                <IconButton onclick={() => {track.displayPreview(undefined, "#2495D1")}}>
+                    <i class="material-symbols-outlined">preview</i>
+                </IconButton>
+                {:else}
+                <IconButton onclick={() => {track.hidePreview()}}>
+                    <i class="material-symbols-outlined">preview_off</i>
+                </IconButton>
+                {/if}
+
                 <IconButton onclick={onEdit}>
                     <i class="material-symbols-outlined">edit</i>
                 </IconButton>

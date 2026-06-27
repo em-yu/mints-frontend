@@ -22,6 +22,8 @@ export class Track {
 
         this.name = script.name;
 
+        this.previewing = $state(false);
+
         this.interruptCallback = () => {};
 
         // if ("$t" in initArgs) {
@@ -86,7 +88,7 @@ export class Track {
         this.compileContext = this.script.compile(this.script.buildContext(this.arguments));
 
         // Reset display object
-        this.threeDisplayObjectPast = initLine(6.0);
+        this.threeDisplayObjectPast = initLine(10.0);
         addToScene(this.threeDisplayObjectPast);
 
         this.t = 0;
@@ -177,7 +179,7 @@ export class Track {
         addSegmentinLine(this.threeDisplayObjectPast, ptA, ptB, "#a7a7a7");
     }
 
-    displayPreview(previewArgs) {
+    displayPreview(previewArgs, color) {
         // render path in three.js scene
         // this.compute();
         // let pts = this.path;
@@ -187,6 +189,8 @@ export class Track {
             previewArgs = this.arguments;
         }
 
+        this.previewing = true;
+
         // let ctxt = this.compileContext;
         // if (this.compileContext == undefined) {
         //     ctxt = this
@@ -194,7 +198,7 @@ export class Track {
 
         if (this.threeDisplayObjectPreview)
             deleteFromScene(this.threeDisplayObjectPreview);
-        this.threeDisplayObjectPreview = initLine(5.0, 5.0);
+        this.threeDisplayObjectPreview = initLine(5.0, 10.0);
         addToScene(this.threeDisplayObjectPreview);
 
         // console.log(this.compileContext);
@@ -204,21 +208,25 @@ export class Track {
         for (let i = 0; i < path.length - 1; i++) {
             let ptA = path[i];
             let ptB = path[i + 1];
-            addSegmentinLine(this.threeDisplayObjectPreview, ptA, ptB, "#e1cf08");
+            addSegmentinLine(this.threeDisplayObjectPreview, ptA, ptB, color);
         }
     }
 
     hide() {
-        if (this.threeDisplayObjectPast)
+        if (this.threeDisplayObjectPast) {
             deleteFromScene(this.threeDisplayObjectPast);
+            this.threeDisplayObjectPast = undefined;
+        }
 
-        if (this.threeDisplayObjectPreview)
-            deleteFromScene(this.threeDisplayObjectPreview);
+        this.hidePreview();
     }
 
     hidePreview() {
-        if (this.threeDisplayObjectPreview)
+        this.previewing = false;
+        if (this.threeDisplayObjectPreview) {
             deleteFromScene(this.threeDisplayObjectPreview);
+            this.threeDisplayObjectPreview = undefined;
+        }
     }
 
     export() {

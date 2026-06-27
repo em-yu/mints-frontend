@@ -25,14 +25,15 @@
     })
 
     function applyNow() {
-        console.log($state.snapshot(updatedVariables));
+        // console.log($state.snapshot(updatedVariables));
         // Apply copies
         Object.keys(editTrack.arguments).forEach(key => editTrack.arguments[key] = updatedVariables[key].copy())
+        editTrack.hidePreview();
     }
 
     function previewNow() {
         if (editTrack)
-            editTrack.displayPreview(updatedVariables);
+            editTrack.displayPreview(updatedVariables, "#e1cf08");
     }
 
     // let selectedPreset = $state(undefined);

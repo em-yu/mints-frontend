@@ -78,7 +78,7 @@
             previewingTrack.hidePreview();
 
         previewingTrack = track;
-        track.displayPreview();
+        track.displayPreview(undefined, "#e1cf08");
     }
 
     function hidePreview() {

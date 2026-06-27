@@ -20,6 +20,12 @@
 
     let clearQueueOpen = $state(false);
 
+    onDestroy(() => {
+        for (let track of trackQueue) {
+            track.hide();
+        }
+    })
+
     // let playBarIdx = $state(-1);
 
     // function removeLastTrack() {
@@ -50,7 +56,9 @@
         // console.log(resumeCurrent);
         mainQueue.reset();
 
-        trackQueue[$playBarIdx].hidePreview();
+        // If the current track was previewing, hide it
+        if (trackQueue[$playBarIdx] != undefined)
+            trackQueue[$playBarIdx].hidePreview();
 
         // insert new track + continued current track
         trackQueue.splice($playBarIdx + 1, 0, track);

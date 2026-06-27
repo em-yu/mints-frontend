@@ -1,5 +1,5 @@
 <script>
-    import { untrack } from 'svelte';
+    import { onDestroy, onMount } from 'svelte';
     import {trackQueue, Track, playBarIdx} from "./Track.svelte";
     import {CallbackAction, mainQueue, Action} from "./ActionQueue.js";
     import IconButton from "./ui-components/IconButton.svelte";
@@ -11,12 +11,36 @@
 
     let playing = $state(false);
 
+    let currentlyPlayingIndex = -1;
+
     let previewActive = $state(false);
 
+    let isMounted = false;
+
+    onMount(() => {
+        // console.log("initializing player at idx: " + $playBarIdx);
+        // Initialize at whatever play index we were last time the player was used
+        currentlyPlayingIndex = $playBarIdx;
+        isMounted = true;
+    })
+
+    onDestroy(() => {
+        pause();
+    })
+
     playBarIdx.subscribe((value) => {
+        // Prevent triggering anything before the component is properly mounted
+        if (!isMounted)
+            return;
         // console.log(value);
-        // console.log($playBarIdx);
-        play(value);
+        if (value != currentlyPlayingIndex) {
+            console.log("trigger play through playbarIdx value")
+            console.log($playBarIdx);
+            play(value);
+        }
+        else {
+            console.log("avoided play re-trigger at idx " + value);
+        }
     })
 
     // In the end I had to use a writable store in Track.svelte because the bindable prop solution had really weird updating behavior
@@ -38,9 +62,10 @@
 
 
     function play(idx) {
-
+        // console.log("called play at " + idx);
         // Set playing flag to true if it's not already done (can happen if play is triggered from outside)
         playing = true;
+        currentlyPlayingIndex = idx;
         
         // console.log("triggering play at:")
         // console.log(idx);

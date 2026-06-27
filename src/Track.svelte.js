@@ -88,8 +88,8 @@ export class Track {
         this.compileContext = this.script.compile(this.script.buildContext(this.arguments));
 
         // Reset display object
-        this.threeDisplayObjectPast = initLine(10.0);
-        addToScene(this.threeDisplayObjectPast);
+        // this.threeDisplayObjectPast = initLine(10.0);
+        // addToScene(this.threeDisplayObjectPast);
 
         this.t = 0;
         this.executionLog = [];
@@ -176,6 +176,10 @@ export class Track {
     }
 
     addSegmentToPastDisplay(ptA, ptB) {
+        if (this.threeDisplayObjectPast == undefined) {
+            this.threeDisplayObjectPast = initLine(10.0);
+            addToScene(this.threeDisplayObjectPast);
+        }
         addSegmentinLine(this.threeDisplayObjectPast, ptA, ptB, "#a7a7a7");
     }
 

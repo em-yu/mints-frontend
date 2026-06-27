@@ -1,4 +1,5 @@
 <script>
+    import { onDestroy } from "svelte";
     import { mainQueue } from "./ActionQueue";
     import { applicationData } from "./ProgramState.svelte";
     import { trackQueue, Track, trackInterruptQueue, QueueMode } from "./Track.svelte";
@@ -16,6 +17,10 @@
     let previewingTrack = $state(undefined);
 
     // let selectedPreset = $state(undefined);
+
+    onDestroy(() => {
+        hidePreview();
+    })
 
     function close() {
         // focusedScript = undefined; 

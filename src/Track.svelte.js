@@ -237,6 +237,7 @@ export class Track {
         let exportData = {};
 
         exportData.script = this.script.ID;
+        // exportData.scriptCode = this.script.fn;
         exportData.log = this.executionLog;
         exportData.compileContext = this.compileContext;
         exportData.queueMode = this.queueMode;

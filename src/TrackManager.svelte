@@ -81,8 +81,14 @@
             tracksData.push(track.export())
         }
 
+        let scriptsData = Object.values(applicationData.scripts).map(script => script.toJSON());
+        let outData = {
+            "tracks": tracksData,
+            "scripts": scriptsData
+        }
+
         let filename = `${new Date().toISOString()}_${applicationData.name}_tracks.json`;
-        let dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(tracksData));
+        let dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(outData));
         dlAnchorElem.setAttribute("href",     dataStr     );
         dlAnchorElem.setAttribute("download", filename);
         dlAnchorElem.click();

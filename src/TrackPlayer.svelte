@@ -1,6 +1,6 @@
 <script>
     import { onDestroy, onMount } from 'svelte';
-    import {trackQueue, Track, playBarIdx} from "./Track.svelte";
+    import {trackQueue, Track, playBarIdx, trackHistory} from "./Track.svelte";
     import {CallbackAction, mainQueue, Action} from "./ActionQueue.js";
     import IconButton from "./ui-components/IconButton.svelte";
     import { programState } from "./ProgramState.svelte";
@@ -33,9 +33,10 @@
         if (!isMounted)
             return;
         // console.log(value);
-        if (value != currentlyPlayingIndex) {
-            console.log("trigger play through playbarIdx value")
-            console.log($playBarIdx);
+        if (value != currentlyPlayingIndex && value != $playBarIdx) {
+            // console.log("trigger play through playbarIdx value")
+            // console.log($playBarIdx);
+            playing = true;
             play(value);
         }
         else {
@@ -64,13 +65,16 @@
     function play(idx) {
         // console.log("called play at " + idx);
         // Set playing flag to true if it's not already done (can happen if play is triggered from outside)
-        playing = true;
+        // playing = true;
         currentlyPlayingIndex = idx;
         
         // console.log("triggering play at:")
         // console.log(idx);
 
+        // console.log(trackQueue.length);
+
         if (idx < 0 || idx > trackQueue.length - 1) {
+            console.log("pausing, done with queue")
             playing = false;
             return;
         }
@@ -85,7 +89,7 @@
             nextTrack.compile();
         let queue = nextTrack.getPlayActions();
 
-        // console.log("playing " + nextTrack.getName() + " from t = " + nextTrack.t);
+        console.log("playing " + nextTrack.name + " from t = " + nextTrack.t);
 
         queue.unshift(new CallbackAction(() => {
             // trackQueue.shift();
@@ -116,6 +120,7 @@
     }
 
     function resume() {
+        // console.log("resume clicked");
         // avoid bug if we're already playing
         if (playing)
             return;
@@ -128,6 +133,7 @@
         // console.log(trackQueue.length)
 
         if ($playBarIdx == -1) {
+            console.log("resumed at 0");
             playBarIdx.set(0);
             playing = true;
             return;
@@ -227,7 +233,7 @@
          <TrackInfo 
             track={track} 
             editable = {idx >= $playBarIdx} 
-            isPlaying = {idx == $playBarIdx}
+            isPlaying = {playing && idx == $playBarIdx}
             isHistory = {idx < $playBarIdx}
             isEditing={track == editingTrack} 
             onEdit={() => editingTrack = track} 

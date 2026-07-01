@@ -26,11 +26,11 @@
         if (e.key == 'a') vector[0] = -1;
         if (e.key == 'w') vector[1] = -1;
         if (e.key == 's') vector[1] = 1;
-        if (e.key == 'ArrowUp') vector[2] = 0.1;
-        if (e.key == 'ArrowDown') vector[2] = -0.1;
+        if (e.key == 'ArrowUp') vector[2] = 1;
+        if (e.key == 'ArrowDown') vector[2] = -1;
         if (vector.length > 3) {
-            if (e.key == 'ArrowLeft') vector[3] = 0.1;
-            if (e.key == 'ArrowRight') vector[3] = -0.1;
+            if (e.key == 'ArrowLeft') vector[3] = 1;
+            if (e.key == 'ArrowRight') vector[3] = -1;
         }
 
     }
@@ -89,7 +89,13 @@
         }
         active = true;
         let jogAction = new Action("Jog");
-        jogAction.addCancelCallback(() => { active = false;});
+        jogAction.addCancelCallback(() => { 
+            active = false;
+
+            // Stop listening for user input
+            if (animFrameReq)
+                cancelAnimationFrame(animFrameReq);
+        });
         mainQueue.append(jogAction);
         jogLoop();
     }

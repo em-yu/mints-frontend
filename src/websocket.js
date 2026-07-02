@@ -41,6 +41,8 @@ function processResponse(d) {
 
                 // Note: we need to set the entire attribute to trigger Svelte state update
                 programState.machine = machineData;
+
+                programState.dimensions = Object.keys(machineData);
                 // if ("x" in machineData)
                 //     programState.machine.x = machineData["x"];
                 // if ("y" in machineData)

@@ -3,7 +3,7 @@
     import { send } from "./websocket.js";
     import { mainQueue, CallbackAction, Action } from "./ActionQueue.js";
     import IconButton from './ui-components/IconButton.svelte';
-    import { dimensions } from './ProgramState.svelte.js';
+    import { programState } from './ProgramState.svelte.js';
 
     // let { switchProgram = () => {} } = $props();
     // let { switchActivated = true } = $props();
@@ -13,7 +13,7 @@
     // 4D
     let vector = [];
 
-    for (let dim of dimensions)
+    for (let dim of programState.dimensions)
         vector.push(0);
 
     let active = $state(false);

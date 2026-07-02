@@ -2,13 +2,18 @@
     import Parameter from "./ui-components/Parameter.svelte";
     import Button from "./ui-components/Button.svelte";
     import { send, saveApplicationData } from "./websocket.js";
-    import { applicationData } from "./ProgramState.svelte";
+    import { applicationData, programState } from "./ProgramState.svelte";
     import { onMount } from "svelte";
+    import SmallModal from "./ui-components/SmallModal.svelte";
 
     // const defaultLoadApp = "06-22-test-potterbot";
     // const defaultLoadApp = "06-23-potterbot-live-droops";
     // const defaultLoadApp = "06-24-potterbot-wavy";
-    const defaultLoadApp = "06-25-potterbot-stacked-vase-3mm";
+    // const defaultLoadApp = "06-25-potterbot-stacked-vase-3mm";
+    // const defaultLoadApp = "06-29-slip-drip-concentric";
+    // const defaultLoadApp = "06-30-slip-drip-cast";
+    // const defaultLoadApp = "07-01-slip-drip-cast-form";
+    const defaultLoadApp = "06-30-axidraw-ink-dip";
 
     // let currentAppName = $state("06-11-test");
     let currentAppName = $derived.by(() => {
@@ -17,6 +22,9 @@
         else
             return defaultLoadApp;
     });
+
+    let openSaveModal = $state(false);
+
     // let currentAppName = "row_by_row_params";
     // let currentAppName = "noisy_lines_dip_7x10";
 
@@ -33,6 +41,7 @@
     }
 
     function saveApplication() {
+        openSaveModal = false;
         saveApplicationData(currentAppName);
         loadApplication();
     }
@@ -77,9 +86,16 @@
             Load
         </Button>
 
-        <Button onclick={saveApplication}>
+        <Button onclick={() => openSaveModal = true}>
             Save
         </Button>
+        {#if openSaveModal}
+            <SmallModal 
+                label="Save {currentAppName}?"
+                close={() => openSaveModal = false}
+                actions={{"save": () => saveApplication()}}
+            />
+        {/if}
     </div>
 
 

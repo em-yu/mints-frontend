@@ -3,13 +3,12 @@
     import Button from "./ui-components/Button.svelte";
     import Parameter from "./ui-components/Parameter.svelte";
     import { createVariable, variableTypes } from "./Variable.svelte.js";
-    import { dimensions } from "./ProgramState.svelte";
 
     let newVarName = $state("");
     let newVarType = $state("PATH");
 
     function add() {
-        let variable = createVariable(newVarType, newVarName, dimensions);
+        let variable = createVariable(newVarType, newVarName);
         if (variable) {
             variable.setID(getNextVariableUID());
             applicationData.variables[variable.ID] = variable;

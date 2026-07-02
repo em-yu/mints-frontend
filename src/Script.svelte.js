@@ -2,7 +2,7 @@
 import { ImprovedNoise } from 'three/addons/math/ImprovedNoise.js';
 import { initLine, addToScene, deleteFromScene, addSegmentinLine } from './threeScene';
 import { createVariable, Variable } from './Variable.svelte';
-import { programState, dimensions } from './ProgramState.svelte';
+import { programState } from './ProgramState.svelte';
 
 // class Frame {
 //     constructor(idx) {
@@ -160,7 +160,7 @@ export class Script {
         // let allArgsValue = argumentValues.concat(imports.map(arg => arg.value));
         
         // Add machine position values for each axis
-        for (let axis of dimensions) {
+        for (let axis of programState.dimensions) {
             if (overrideMachineState != undefined) {
                 context["$" + axis] = overrideMachineState[axis];
 
@@ -263,7 +263,7 @@ export class Script {
         // Execute the whole path right now
         // - we must update and store machine state, as if the machine was playing..
         let simulatedMachineState = {};
-        for (let dim of dimensions) {
+        for (let dim of programState.dimensions) {
             simulatedMachineState[dim] = programState.machine[dim];
         }
 
@@ -275,8 +275,8 @@ export class Script {
         for (let i = startIdx; i < endIdx; i++) {
             let commandCtxt = this.buildContext(inputArgs, simulatedMachineState);
             let pt = this.commands[i](commandCtxt);
-            for (let dimIdx = 0; dimIdx < dimensions.length; dimIdx++) {
-                simulatedMachineState[dimensions[dimIdx]] = pt[dimIdx];
+            for (let dimIdx = 0; dimIdx < programState.dimensions.length; dimIdx++) {
+                simulatedMachineState[programState.dimensions[dimIdx]] = pt[dimIdx];
             }
 
             path.push(pt);

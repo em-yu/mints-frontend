@@ -1,11 +1,4 @@
 <script>
-    import { onDestroy, onMount, untrack } from 'svelte';
-    import Button from "./ui-components/Button.svelte";
-    import ToggleSelect from "./ui-components/ToggleSelect.svelte";
-    import { programState, dimensions } from './ProgramState.svelte';
-    import Parameter from './ui-components/Parameter.svelte';
-    import InputMachineUI from './InputMachineUI.svelte';
-    import InputNumericalUI from './InputNumericalUI.svelte';
     import InputCodeUI from './InputCodeUI.svelte';
     import ScriptVariableManager from './ScriptVariableManager.svelte';
     import IconButton from './ui-components/IconButton.svelte';

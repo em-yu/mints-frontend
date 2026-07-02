@@ -1,5 +1,4 @@
 <script>
-    import { applicationData, dimensions } from "./ProgramState.svelte";
     import Button from "./ui-components/Button.svelte";
     import Parameter from "./ui-components/Parameter.svelte";
     import SmallModal from "./ui-components/SmallModal.svelte";

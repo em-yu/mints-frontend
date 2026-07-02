@@ -1,5 +1,5 @@
 <script>
-    import { dimensions, programState } from "./ProgramState.svelte";
+    import { programState } from "./ProgramState.svelte";
     import IconButton from "./ui-components/IconButton.svelte";
     import ToggleSelect from "./ui-components/ToggleSelect.svelte";
     import VectorInput from "./ui-components/VectorInput.svelte";
@@ -53,7 +53,7 @@
         <!-- Multi dimensional input -->
         {#if type == "POINT" }
             <!-- <Parameter label="Point"> -->
-            <VectorInput step={1} min={-200} max={200} bind:values={value} labels={dimensions} update={updateVariable}/>
+            <VectorInput step={1} min={-200} max={200} bind:values={value} labels={programState.dimensions} update={updateVariable}/>
             <!-- </Parameter> -->
         {:else if (type == "VALUE")}
             <input bind:value={value} type="number" onchange={updateVariable}/>
@@ -66,7 +66,7 @@
             <!-- <div>
                 <ToggleSelect options={dimensions} bind:value={valueDimension}/>
             </div> -->
-            {#each dimensions as dim}
+            {#each programState.dimensions as dim}
                 <IconButton onclick={() => setVariableFromMachine(dim)}>
                     <i class="material-symbols-outlined">my_location</i> {dim}
                 </IconButton>

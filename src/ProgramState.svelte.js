@@ -8,6 +8,7 @@ export const programState = $state({
         status: "UNDEFINED",
     //     // data: {}
     },
+    dimensions: []
     // applicationStore: {
     //     "RETRACT_PATH": [["machine_x", "machine_y", 10]],
     //     "ENGAGE_PATH": [["machine_x", "machine_y", 10], ["machine_x", "machine_y", "machine_z"]],
@@ -27,8 +28,8 @@ export const applicationData = $state({
 });
 
 // TODO: auto change these depending on the machine axes (maybe they could be sent from the backend, or vice versa)
-// export const dimensions = ["x", "y", "z"];
-export const dimensions = ["x", "y", "z", "e"];
+// export let dimensions = ["x", "y", "z"];
+// export const dimensions = ["x", "y", "z", "e"];
 
 // let nextVarID = 0;
 // export const getNextVariableUID = () => {

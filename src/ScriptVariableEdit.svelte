@@ -2,7 +2,7 @@
     import { onDestroy, onMount, untrack } from 'svelte';
     import Button from "./ui-components/Button.svelte";
     import ToggleSelect from "./ui-components/ToggleSelect.svelte";
-    import { programState, dimensions } from './ProgramState.svelte';
+    import { programState } from './ProgramState.svelte';
     import Parameter from './ui-components/Parameter.svelte';
     import InputMachineUI from './InputMachineUI.svelte';
     import InputNumericalUI from './InputNumericalUI.svelte';
@@ -36,13 +36,13 @@
     function loadSavedValue() {
         if (variable.type == "POINT") {
             let val = [];
-            if (variable.value == undefined || variable.value.length != dimensions.length) {
-                for (let i = 0; i < dimensions.length; i++) {
+            if (variable.value == undefined || variable.value.length != programState.dimensions.length) {
+                for (let i = 0; i < programState.dimensions.length; i++) {
                     val.push(0);
                 }
             }
             else {
-                for (let i = 0; i < dimensions.length; i++) {
+                for (let i = 0; i < programState.dimensions.length; i++) {
                     val.push(variable.value[i]);
                 }
             }
@@ -51,7 +51,7 @@
 
         if (variable.type == "PATH") {
             let val = [];
-            for (let i = 0; i < dimensions.length; i++) {
+            for (let i = 0; i < programState.dimensions.length; i++) {
                 val.push(0);
             }
             return val;

@@ -119,6 +119,11 @@
         mainQueue.reset();
     }
 
+    function skipNext() {
+        mainQueue.reset();
+        playBarIdx.set($playBarIdx + 1);
+    }
+
     function resume() {
         // console.log("resume clicked");
         // avoid bug if we're already playing
@@ -207,6 +212,10 @@
 
     <IconButton onclick={() => {pause()}} disabled={!playing}>
         <i class="material-symbols-outlined">pause</i>
+    </IconButton>
+
+    <IconButton onclick={() => {skipNext()}} disabled={$playBarIdx == -1 || $playBarIdx == trackQueue.length - 1}>
+        <i class="material-symbols-outlined">skip_next</i>
     </IconButton>
     
     <!-- <IconButton onclick={() => {stopAndCancel()}}>

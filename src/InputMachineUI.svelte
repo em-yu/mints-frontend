@@ -2,7 +2,7 @@
     import { untrack } from "svelte";
     import JogUI from "./JogUI.svelte";
     import ToggleSelect from "./ui-components/ToggleSelect.svelte";
-    import { programState, dimensions } from './ProgramState.svelte';
+    import { programState } from './ProgramState.svelte';
     import Parameter from './ui-components/Parameter.svelte';
 
 
@@ -30,19 +30,19 @@
 
 <div>
 Machine position = 
-{#each dimensions as dim}
+{#each programState.dimensions as dim}
     {programState.machine[dim]}{' '}
 {/each}
 </div>
 
 {#if (type == "PATH" | type == "POINT")}
     Point = 
-    {#each dimensions as dim}
+    {#each programState.dimensions as dim}
         {programState.machine[dim]}{' '}
     {/each}
 {:else if type == "VALUE"}
     <div>
-        <ToggleSelect options={dimensions} bind:value={valueDimension}/>
+        <ToggleSelect options={programState.dimensions} bind:value={valueDimension}/>
         Value = {programState.machine[valueDimension]}
     </div>
 {:else}

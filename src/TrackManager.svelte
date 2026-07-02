@@ -62,7 +62,7 @@
 
         // insert new track + continued current track
         trackQueue.splice($playBarIdx + 1, 0, track);
-        if (resumeCurrent) {
+        if (resumeCurrent && trackQueue.length > 1) {
             trackQueue.splice($playBarIdx + 2, 0, trackQueue[$playBarIdx]);
         }
         // else {

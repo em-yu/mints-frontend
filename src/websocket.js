@@ -26,10 +26,19 @@ websocket.onclose = () => {
 }
 });
 
+export function testStart() {
+    send({"event": "TEST_START"});
+}
+
 function processResponse(d) {
 
 //   console.log("received ");
 //   console.log(d);
+
+    if ("type" in d && d["type"] == "TEST_START") {
+        send({"event": "TEST_STOP"});
+        return;
+    }
 
     if ("type" in d) {
         if (d["type"] == "INIT_APP_DATA") {

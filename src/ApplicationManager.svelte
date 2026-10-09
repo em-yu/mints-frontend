@@ -1,7 +1,7 @@
 <script>
     import Parameter from "./ui-components/Parameter.svelte";
     import Button from "./ui-components/Button.svelte";
-    import { send, saveApplicationData } from "./websocket.js";
+    import { send, saveApplicationData, testStart } from "./websocket.js";
     import { applicationData, programState } from "./ProgramState.svelte";
     import { onMount } from "svelte";
     import SmallModal from "./ui-components/SmallModal.svelte";
@@ -13,8 +13,8 @@
     // const defaultLoadApp = "06-29-slip-drip-concentric";
     // const defaultLoadApp = "06-30-slip-drip-cast";
     // const defaultLoadApp = "07-01-slip-drip-cast-form";
-    // const defaultLoadApp = "06-30-axidraw-ink-dip";
-    const defaultLoadApp = "07-15-slip-drip-demo";
+    const defaultLoadApp = "06-30-axidraw-ink-dip";
+    // const defaultLoadApp = "07-15-slip-drip-demo";
 
     // let currentAppName = $state("06-11-test");
     let currentAppName = $derived.by(() => {
@@ -97,6 +97,11 @@
                 actions={{"save": () => saveApplication()}}
             />
         {/if}
+
+        <!-- This was just used to test latency -->
+        <!-- <Button onclick={() => testStart()}>
+            Test ws latency
+        </Button> -->
     </div>
 
 

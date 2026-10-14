@@ -3,9 +3,7 @@
     import ApplicationManager from "./ApplicationManager.svelte";
     import ScriptManager from "./ScriptManager.svelte";
     import TrackManager from "./TrackManager.svelte";
-    import { onMount } from "svelte";
-    import { send } from "./websocket.js";
-    import JogUI from "./JogUI.svelte";
+    import DemoInkDip from "./DemoInkDip.svelte";
 
     let mode = $state("SETUP");
     // let mode = $state("PLAY");
@@ -100,6 +98,9 @@
             <button class:selected={mode == "PLAY"} onclick={() => { mode = "PLAY" }}>
                 play
             </button>
+            <button class:selected={mode == "DEMO"} onclick={() => { mode = "DEMO" }}>
+                demo
+            </button>
         </div>
         {#if mode == "SETUP"}
             <div class="mode-ui">
@@ -114,6 +115,11 @@
         {#if mode == "EDIT"}
             <div class="mode-ui">
                 <ScriptManager/>
+            </div>
+        {/if}
+        {#if mode == "DEMO"}
+            <div class="mode-ui">
+                <DemoInkDip/>
             </div>
         {/if}
     </div>

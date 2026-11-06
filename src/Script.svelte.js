@@ -1,5 +1,15 @@
-
+// Imported packages
 import { ImprovedNoise } from 'three/addons/math/ImprovedNoise.js';
+// import TextToSVG from 'text-to-svg';
+// import opentype from 'opentype.js'
+
+import dearPlotterFont from "./DearPlotter_single_line.svg";
+const parser = new DOMParser();
+const dearPlotterFontSVG = parser.parseFromString(dearPlotterFont, "image/svg+xml");
+const dearPlotterDefaultRescale = 1.0 / 750;
+const dearPlotterDefaultSpaceSize = 450;
+const dearPlotterDefaultLineSize = 850;
+
 import { initLine, addToScene, deleteFromScene, addSegmentinLine } from './threeScene';
 import { createVariable, Variable } from './Variable.svelte';
 import { programState } from './ProgramState.svelte';
@@ -59,14 +69,133 @@ function subtract(a, b) {
   return res;
 }
 
+function getGlyphPath(character, fontSize = 1) {
+    let node = dearPlotterFontSVG.querySelector(`glyph[unicode="${character}"]`);
+    let path = node.getAttribute("d");
+
+    let xAdvance = parseFloat(node.getAttribute("horiz-adv-x")) * dearPlotterDefaultRescale * fontSize;
+
+    let capHeight = parseFloat(dearPlotterFontSVG.querySelector("font-face").getAttribute("cap-height"));
+
+    let segments = [];
+    let currentSegment = [];
+
+    for (let command of path.match(/([A-Z][\s\d\.-]+)/g)) {
+        let cmdBlocks = command.split(" ");
+
+        if (cmdBlocks[0] == 'M' || cmdBlocks[0] == 'L') {
+            // Line or Move command
+            let x = parseFloat(cmdBlocks[1]) * dearPlotterDefaultRescale * fontSize;
+            let y = (capHeight - parseFloat(cmdBlocks[2])) * dearPlotterDefaultRescale * fontSize;
+
+            // new segment at a M command, only if the current segment is not empty AND the travel move is significant (ie, not staying in place)
+            if (cmdBlocks[0] == 'M' && currentSegment.length > 0 && (x != currentSegment[currentSegment.length - 1][0] || y != currentSegment[currentSegment.length - 1][1])) {
+                // if (currentSegment.length > 0)
+                segments.push(currentSegment);
+                currentSegment = [];
+            }
+            
+            currentSegment.push([x, y]);
+        }
+    }
+
+    if (currentSegment.length > 0)
+        segments.push(currentSegment);
+
+    return [segments, xAdvance];
+}
+
+function getTextPath(txt, fontSize, maxWidth) {
+
+    let segments = [];
+
+    let nextWordOrigin = [0, 0];
+
+    // for (let c of txt) {
+    //     // Space special case:
+    //     if (c == " ") {
+    //         nextCharOrigin[0] += dearPlotterDefaultSpaceSize * dearPlotterDefaultRescale * fontSize;
+    //     }
+    //     else {
+    //         let [glyphSegments, xAdvance] = getGlyphPath(c, fontSize);
+    //         let translatedGlyphSegments = glyphSegments.map(segment => segment.map(pt => [pt[0] + nextCharOrigin[0], pt[1] + nextCharOrigin[1]]));
+
+    //         segments.push(... translatedGlyphSegments);
+    //         // TODO: figure out if we should go to next line..
+    //         nextCharOrigin[0] += xAdvance;
+    //     }
+    // }
+
+    // Word-wise conversion (to arrange on multiple lines)
+    for (let word of txt.split(" ")) {
+        let wordSegments = [];
+        let wordCharXOffset = 0;
+        for (let c of word) {
+            // Space special case:
+            // if (c == " ") {
+            //     nextCharOrigin[0] += dearPlotterDefaultSpaceSize * dearPlotterDefaultRescale * fontSize;
+            // }
+            // else {
+            let [glyphSegments, xAdvance] = getGlyphPath(c, fontSize);
+            let translatedGlyphSegments = glyphSegments.map(segment => segment.map(pt => [pt[0] + wordCharXOffset, pt[1]]));
+
+            wordSegments.push(... translatedGlyphSegments);
+            // TODO: figure out if we should go to next line..
+            wordCharXOffset += xAdvance;
+            // }
+        }
+
+        // Now place the word on the page
+        let wordPageCoord = [0, 0];
+        // - can we add the word to the current line without going over maxWidth?
+        let wordWidth = wordCharXOffset;
+        if (nextWordOrigin[0] + wordWidth < maxWidth) {
+            wordPageCoord[0] = nextWordOrigin[0];
+            wordPageCoord[1] = nextWordOrigin[1];
+
+            // next word will be offseted by width of current word + space size
+            nextWordOrigin[0] += wordWidth + dearPlotterDefaultSpaceSize * dearPlotterDefaultRescale * fontSize;
+        }
+        else {
+            // We have to go to the next line
+            wordPageCoord[0] = 0;
+            wordPageCoord[1] = nextWordOrigin[1] + dearPlotterDefaultLineSize * dearPlotterDefaultRescale * fontSize;
+
+            nextWordOrigin[0] = wordWidth;
+            nextWordOrigin[1] = wordPageCoord[1];
+        }
+
+        // Translate the word to the correct place on page
+        let translatedWordSegments = wordSegments.map(segment => segment.map(pt => [pt[0] + wordPageCoord[0], pt[1] + wordPageCoord[1]]));
+        segments.push(...translatedWordSegments);
+    }
+
+    return segments;
+}
+
+
 const imports = [
     {name: "ImprovedNoise", value: ImprovedNoise}, 
+    // {name: "TextToSVG", value: TextToSVG}, 
+    // {name: "font", value: font}, 
+    // {name: "opentype", value: opentype},
+    {name: "getGlyphPath", value: getGlyphPath},
+    {name: "getTextPath", value: getTextPath},
     {name: "norm", value: norm}, 
     {name: "distance", value: distance}, 
     {name: "add", value: add},
     {name: "subtract", value: subtract}
     // {name: "Marker", value: Marker}
 ];
+
+// const buffer = fetch('/fonts/ReliefSingleLine-Regular_svg.otf').then(res => res.arrayBuffer());
+// const buffer = fetch('/fonts/DearPlotter-technical_pen-leather-2026_Nov_06_12_06_06-5623903335 (1).ttf').then(res => res.arrayBuffer());
+// // let font;
+// buffer.then(data => {
+//     let font = opentype.parse(data);
+//     console.log(font);
+//     imports.push({name: "font", value: font});
+// });
 
 export class Preset {
     constructor(name) {
@@ -233,6 +362,8 @@ export class Script {
         // console.log(allArgsValue);
         let fn = new Function(...startArgsName, compiledScriptBody);
         this.commands = fn(...startArgsValue);
+
+        console.log(this.commands);
 
         return startCtxt;
     }

@@ -117,11 +117,11 @@
                 <ScriptManager/>
             </div>
         {/if}
-        {#if mode == "DEMO"}
+        <!-- {#if mode == "DEMO"}
             <div class="mode-ui">
                 <DemoInkDip/>
             </div>
-        {/if}
+        {/if} -->
     </div>
     <Viewer/>
 

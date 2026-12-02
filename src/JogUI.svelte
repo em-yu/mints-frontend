@@ -125,7 +125,7 @@
     <IconButton onclick={activate}>
         <i class="material-symbols-outlined">joystick</i>
     </IconButton>
-    Click to start
+    Click to jog
     {:else}
     <IconButton onclick={deactivate}>
         <i class="material-symbols-outlined">stop_circle</i>

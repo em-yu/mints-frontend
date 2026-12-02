@@ -30,11 +30,15 @@
     const drawingScriptID = 2;
     const refillScriptID = 3;
 
+    let drawingIdx = 0;
+
     function startDrawing() {
         playing = true;
         let script = applicationData.scripts[drawingScriptID];
         let newTrack = new Track(script);
         newTrack.setQueueMode(QueueMode.QUEUE);
+        newTrack.arguments["noiseOffset"].value = drawingIdx;
+        drawingIdx++; // ensure each drawing is unique
         trackQueue.push(newTrack);
 
         noiseAmplitude = newTrack.arguments["noiseScale"].value;
@@ -204,6 +208,7 @@
     .track-ctrls {
         display: flex;
         flex-direction: column;
+        gap: 10px;
     }
 
     .track-ctrls > div {
@@ -233,17 +238,17 @@
     <div class="track-ctrls">
     {#if !playing}
         <div>
-            <IconButton onclick={startDrawing}>
+            <Button onclick={startDrawing}>
                 <i class="material-symbols-outlined">play_arrow</i>
-            </IconButton>
-            <span>start</span>
+                start
+            </Button>
         </div>
         {:else}
             <div>
-                <IconButton onclick={() => {resetModalOpen = true;}}>
+                <Button onclick={() => {resetModalOpen = true;}}>
                     <i class="material-symbols-outlined">stop</i>
-                </IconButton>
-                <span>stop and reset</span>
+                    stop and reset
+                </Button>
             </div>
             {#if resetModalOpen}
                 <SmallModal 
@@ -256,30 +261,30 @@
 
     </div>
 
-    {#if playing}
+    <!-- {#if playing} -->
         <h2>Ink refills</h2>
         <div class="track-ctrls">
             <div>
-                <IconButton onclick={() => refillInk('red')} disabled={isRefilling}>
+                <Button onclick={() => refillInk('red')} disabled={isRefilling}>
                     <i class="material-symbols-outlined" style="color:#d83434">water_drop</i>
-                </IconButton>
-                <span>Red</span>
+                    red
+                </Button>
             </div>
             <div>
-                <IconButton onclick={() => refillInk('green')} disabled={isRefilling}>
+                <Button onclick={() => refillInk('green')} disabled={isRefilling}>
                     <i class="material-symbols-outlined" style="color:#49dd49">water_drop</i>
-                </IconButton>
-                <span>Green</span>
+                    green
+                </Button>
             </div>
             <div>
-                <IconButton onclick={() => refillInk('blue')} disabled={isRefilling}>
+                <Button onclick={() => refillInk('blue')} disabled={isRefilling}>
                     <i class="material-symbols-outlined" style="color:#11478c">water_drop</i>
-                </IconButton>
-                <span>Blue</span>
+                    blue
+                </Button>
             </div>
         </div>
-    {/if}
-    {#if playing && !isRefilling}
+    <!-- {/if} -->
+    <!-- {#if playing && !isRefilling} -->
         <h2>Artwork parameters</h2>
         <div>
             <Parameter label="Noise amplitude">
@@ -300,6 +305,6 @@
                 </Button>
             </div>
         </div>
-    {/if}
+    <!-- {/if} -->
 
 </div>

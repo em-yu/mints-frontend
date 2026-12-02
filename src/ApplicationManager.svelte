@@ -14,10 +14,10 @@
     // const defaultLoadApp = "06-30-slip-drip-cast";
     // const defaultLoadApp = "07-01-slip-drip-cast-form";
     // const defaultLoadApp = "06-30-axidraw-ink-dip";
-    // const defaultLoadApp = "10-14-axidraw-ink-dip-a5";
+    const defaultLoadApp = "10-14-axidraw-ink-dip-a5";
     // const defaultLoadApp = "11-05-axidraw-write-a5";
     // const defaultLoadApp = "07-15-slip-drip-demo";
-    const defaultLoadApp = "11-09-slip-drip-vel-ctrl";
+    // const defaultLoadApp = "11-09-slip-drip-vel-ctrl";
 
     // let currentAppName = $state("06-11-test");
     let currentAppName = $derived.by(() => {

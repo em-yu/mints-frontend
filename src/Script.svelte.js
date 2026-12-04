@@ -1,7 +1,5 @@
 // Imported packages
 import { ImprovedNoise } from 'three/addons/math/ImprovedNoise.js';
-// import TextToSVG from 'text-to-svg';
-// import opentype from 'opentype.js'
 
 import dearPlotterFont from "./DearPlotter_single_line.svg";
 const parser = new DOMParser();
@@ -111,21 +109,6 @@ function getTextPath(txt, fontSize, maxWidth) {
 
     let nextWordOrigin = [0, 0];
 
-    // for (let c of txt) {
-    //     // Space special case:
-    //     if (c == " ") {
-    //         nextCharOrigin[0] += dearPlotterDefaultSpaceSize * dearPlotterDefaultRescale * fontSize;
-    //     }
-    //     else {
-    //         let [glyphSegments, xAdvance] = getGlyphPath(c, fontSize);
-    //         let translatedGlyphSegments = glyphSegments.map(segment => segment.map(pt => [pt[0] + nextCharOrigin[0], pt[1] + nextCharOrigin[1]]));
-
-    //         segments.push(... translatedGlyphSegments);
-    //         // TODO: figure out if we should go to next line..
-    //         nextCharOrigin[0] += xAdvance;
-    //     }
-    // }
-
     // Word-wise conversion (to arrange on multiple lines)
     for (let word of txt.split(" ")) {
         let wordSegments = [];
@@ -176,9 +159,6 @@ function getTextPath(txt, fontSize, maxWidth) {
 
 const imports = [
     {name: "ImprovedNoise", value: ImprovedNoise}, 
-    // {name: "TextToSVG", value: TextToSVG}, 
-    // {name: "font", value: font}, 
-    // {name: "opentype", value: opentype},
     {name: "getGlyphPath", value: getGlyphPath},
     {name: "getTextPath", value: getTextPath},
     {name: "norm", value: norm}, 

@@ -9,12 +9,12 @@
     // const defaultLoadApp = "06-22-test-potterbot";
     // const defaultLoadApp = "06-23-potterbot-live-droops";
     // const defaultLoadApp = "06-24-potterbot-wavy";
-    // const defaultLoadApp = "06-25-potterbot-stacked-vase-3mm";
+    const defaultLoadApp = "06-25-potterbot-stacked-vase-3mm";
     // const defaultLoadApp = "06-29-slip-drip-concentric";
     // const defaultLoadApp = "06-30-slip-drip-cast";
     // const defaultLoadApp = "07-01-slip-drip-cast-form";
     // const defaultLoadApp = "06-30-axidraw-ink-dip";
-    const defaultLoadApp = "10-14-axidraw-ink-dip-a5";
+    // const defaultLoadApp = "10-14-axidraw-ink-dip-a5";
     // const defaultLoadApp = "11-05-axidraw-write-a5";
     // const defaultLoadApp = "07-15-slip-drip-demo";
     // const defaultLoadApp = "11-09-slip-drip-vel-ctrl";

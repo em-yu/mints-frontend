@@ -1,5 +1,4 @@
 import { executeAction, cancelAction } from './websocket.js';
-// import { registerStatusChangeCallback } from './ProgramState.svelte.js';
 
 let ACTION_ID = 0;
 
@@ -14,7 +13,8 @@ export class Action {
     constructor(programKey, initProps = {}) {
         this.programKey = programKey;
         this.initProps = initProps;
-        // this.component = component;
+
+        // An action unique ID is used to identify it between frontend and backend
         this.ID = assignID();
 
         this.cancelCallback = () => {};
@@ -60,17 +60,8 @@ export class CommandAction extends Action {
     
     constructor(programKey, command, track) {
         super(programKey);
-        // this.programKey = programKey;
-        // this.initProps = initProps;
-        // this.initProps = {};
         this.command = command;
         this.track = track;
-        // this.component = component;
-        // this.ID = assignID();
-
-        // this.cancelCallback = () => {};
-
-        // this.onCancelCallbacks = [];
     }
 
     execute() {
@@ -149,32 +140,6 @@ class ExecutionQueue {
 
     concatenate(actionList) {
         actionList.forEach(action => this.append(action));
-    }
-
-    // I think this is unused...
-    // insert(insertedActions) {
-
-    //     // Copy the current queue and reset it first
-    //     let toResume = this.queue;
-    //     // let toResume = [];
-    //     // this.queue.forEach((action) => toResume.push(action));
-
-    //     this.reset();
-
-    //     // Add the inserted actions
-    //     insertedActions.forEach((action, idx) => this.append(action, `inserted action ${idx}`));
-
-    //     // Add back the rest of the queue after that
-    //     this.append(this.currentAction, "paused queue");
-    //     toResume.forEach((action, idx) => this.append(action, `prior to pause action ${idx}`));
-    // }
-
-    cancelCurrentAction() {
-        // let toResume = this.queue; // I think this is unused
-        this.reset();
-        // Add back the rest of the queue after that
-        // this.append(this.currentAction, "paused queue");
-        // toResume.forEach((action, idx) => this.append(action, `prior to pause action ${idx}`));
     }
 
     reset() {

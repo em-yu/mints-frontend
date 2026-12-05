@@ -12,25 +12,6 @@ import { initLine, addToScene, deleteFromScene, addSegmentinLine } from './three
 import { createVariable, Variable } from './Variable.svelte';
 import { programState } from './ProgramState.svelte';
 
-// class Frame {
-//     constructor(idx) {
-//         this.idx = idx;
-//     }
-// }
-
-// class MoveTo extends Frame {
-//     constructor(idx, target) {
-//         super(idx);
-//         this.target = target;
-//     }
-// }
-
-// class Marker extends Frame {
-//     constructor(idx, label) {
-//         super(idx);
-//         this.label = label;
-//     }
-// }
 
 function norm(vector) {
     let normSq = 0;
@@ -167,15 +148,6 @@ const imports = [
     {name: "subtract", value: subtract}
     // {name: "Marker", value: Marker}
 ];
-
-// const buffer = fetch('/fonts/ReliefSingleLine-Regular_svg.otf').then(res => res.arrayBuffer());
-// const buffer = fetch('/fonts/DearPlotter-technical_pen-leather-2026_Nov_06_12_06_06-5623903335 (1).ttf').then(res => res.arrayBuffer());
-// // let font;
-// buffer.then(data => {
-//     let font = opentype.parse(data);
-//     console.log(font);
-//     imports.push({name: "font", value: font});
-// });
 
 export class Preset {
     constructor(name) {

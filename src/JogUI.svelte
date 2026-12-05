@@ -102,7 +102,7 @@
 
     function deactivate() {
         active = false;
-        mainQueue.cancelCurrentAction();
+        mainQueue.reset();
 
         // Stop listening for user input
         if (animFrameReq)

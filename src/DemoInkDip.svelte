@@ -83,7 +83,7 @@
         playing = false;
 
         // - reset queue
-        mainQueue.cancelCurrentAction();
+        mainQueue.reset();
         trackQueue.length = 0;
         playBarIdx.set(-1);
 

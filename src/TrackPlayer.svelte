@@ -130,8 +130,8 @@
         if (playing)
             return;
 
-        // cancel any active action
-        mainQueue.cancelCurrentAction();
+        // cancel the queue
+        mainQueue.reset();
 
 
         // console.log($playBarIdx);

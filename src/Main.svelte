@@ -98,9 +98,9 @@
             <button class:selected={mode == "PLAY"} onclick={() => { mode = "PLAY" }}>
                 play
             </button>
-            <button class:selected={mode == "DEMO"} onclick={() => { mode = "DEMO" }}>
+            <!-- <button class:selected={mode == "DEMO"} onclick={() => { mode = "DEMO" }}>
                 demo
-            </button>
+            </button> -->
         </div>
         {#if mode == "SETUP"}
             <div class="mode-ui">
